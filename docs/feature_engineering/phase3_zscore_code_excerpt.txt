@@ -1,0 +1,121 @@
+﻿ 690:         # STEP 11: ROLLING WINDOW FEATURES
+ 691:         # ----------------------------------------------------
+ 692: 
+ 693:         print("\nCALCULATING ROLLING FEATURES...")
+ 694: 
+ 695:         for minutes in WINDOWS:
+ 696: 
+ 697:             print(f"Processing {minutes}-minute window...")
+ 698: 
+ 699:             # IMPORTANT:
+ 700:             # The window ends at -1.
+ 701:             # The current observation is excluded
+ 702:             # from historical baselines.
+ 703: 
+ 704:             rolling_window = (
+ 705:                 Window
+ 706:                 .partitionBy("symbol")
+ 707:                 .orderBy("open_time")
+ 708:                 .rowsBetween(-minutes, -1)
+ 709:             )
+ 710: 
+ 711:             # PRICE STATISTICS
+ 712: 
+ 713:             return_count = F.count(
+ 714:                 "log_return_1m"
+ 715:             ).over(rolling_window)
+ 716: 
+ 717:             return_mean = F.avg(
+ 718:                 "log_return_1m"
+ 719:             ).over(rolling_window)
+ 720: 
+ 721:             return_std = F.stddev_samp(
+ 722:                 "log_return_1m"
+ 723:             ).over(rolling_window)
+ 724: 
+ 725:             features = (
+ 726:                 features
+ 727: 
+ 728:                 .withColumn(
+ 729:                     f"volatility_{minutes}m",
+ 730:                     F.when(
+ 731:                         return_count == minutes,
+ 732:                         return_std
+ 733:                     )
+ 734:                 )
+ 735: 
+ 736:                 .withColumn(
+ 737:                     f"return_zscore_{minutes}m",
+ 738:                     F.when(
+ 739:                         (return_count == minutes)
+ 740:                         & (return_std > 0)
+ 741:                         & F.col("log_return_1m").isNotNull(),
+ 742: 
+ 743:                         (
+ 744:                             F.col("log_return_1m")
+ 745:                             - return_mean
+ 746:                         ) / return_std
+ 747:                     )
+ 748:                 )
+ 749:             )
+ 750: 
+ 751:             # VOLUME STATISTICS
+ 752: 
+ 753:             volume_count = F.count(
+ 754:                 "base_volume"
+ 755:             ).over(rolling_window)
+ 756: 
+ 757:             volume_mean = F.avg(
+ 758:                 "base_volume"
+ 759:             ).over(rolling_window)
+ 760: 
+ 761:             volume_std = F.stddev_samp(
+ 762:                 "base_volume"
+ 763:             ).over(rolling_window)
+ 764: 
+ 765:             features = features.withColumn(
+ 766:                 f"volume_zscore_{minutes}m",
+ 767:                 F.when(
+ 768:                     (volume_count == minutes)
+ 769:                     & (volume_std > 0),
+ 770: 
+ 771:                     (
+ 772:                         F.col("base_volume")
+ 773:                         - volume_mean
+ 774:                     ) / volume_std
+ 775:                 )
+ 776:             )
+ 777: 
+ 778:             # TRADE FREQUENCY STATISTICS
+ 779: 
+ 780:             trades_count = F.count(
+ 781:                 "trade_count"
+ 782:             ).over(rolling_window)
+ 783: 
+ 784:             trades_mean = F.avg(
+ 785:                 "trade_count"
+ 786:             ).over(rolling_window)
+ 787: 
+ 788:             trades_std = F.stddev_samp(
+ 789:                 "trade_count"
+ 790:             ).over(rolling_window)
+ 791: 
+ 792:             features = features.withColumn(
+ 793:                 f"trades_zscore_{minutes}m",
+ 794:                 F.when(
+ 795:                     (trades_count == minutes)
+ 796:                     & (trades_std > 0),
+ 797: 
+ 798:                     (
+ 799:                         F.col("trade_count")
+ 800:                         - trades_mean
+ 801:                     ) / trades_std
+ 802:                 )
+ 803:             )
+ 804: 
+ 805:         # ----------------------------------------------------
+ 806:         # STEP 12: REMOVE INTERNAL COLUMNS
+ 807:         # ----------------------------------------------------
+ 808: 
+ 809:         helper_columns = [
+ 810:             "previous_close",

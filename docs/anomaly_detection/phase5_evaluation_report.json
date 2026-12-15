@@ -1,0 +1,251 @@
+{
+  "phase": "Phase 5 \u2014 machine learning and evaluation",
+  "prepared_dataset": "/home/jovyan/lakehouse/gold/anomaly_detection/prepared",
+  "scored_dataset": "/home/jovyan/lakehouse/gold/anomaly_detection/scored",
+  "scored_rows": 1051078,
+  "model_artifacts": {
+    "BTCUSDT": "/home/jovyan/work/models/anomaly_detection/btcusdt_anomaly_models.joblib",
+    "ETHUSDT": "/home/jovyan/work/models/anomaly_detection/ethusdt_anomaly_models.joblib"
+  },
+  "models": [
+    "Transparent rolling-Z-score composite rule baseline",
+    "Isolation Forest (per-symbol, unsupervised)",
+    "MiniBatch K-Means distance (per-symbol, unsupervised)"
+  ],
+  "chronological_protocol": "Train/validation/test = 70/15/15 by timestamp per symbol. Within the train period, models fit on the first 80%; score thresholds are calibrated on the later 20%.",
+  "model_threshold_quantile": 0.995,
+  "test_score_quantile_relative_error": 0.0,
+  "evaluation": {
+    "validation_and_test_alert_rates": [
+      {
+        "split": "validation",
+        "symbol": "BTCUSDT",
+        "model": "rule",
+        "row_count": 78831,
+        "alert_count": 1017,
+        "alert_rate": 0.012901016097728051
+      },
+      {
+        "split": "validation",
+        "symbol": "BTCUSDT",
+        "model": "isolation_forest",
+        "row_count": 78831,
+        "alert_count": 322,
+        "alert_rate": 0.004084687496035824
+      },
+      {
+        "split": "validation",
+        "symbol": "BTCUSDT",
+        "model": "minibatch_kmeans",
+        "row_count": 78831,
+        "alert_count": 453,
+        "alert_rate": 0.005746470297218099
+      },
+      {
+        "split": "validation",
+        "symbol": "ETHUSDT",
+        "model": "rule",
+        "row_count": 78831,
+        "alert_count": 1265,
+        "alert_rate": 0.016046986591569307
+      },
+      {
+        "split": "validation",
+        "symbol": "ETHUSDT",
+        "model": "isolation_forest",
+        "row_count": 78831,
+        "alert_count": 368,
+        "alert_rate": 0.004668214281183798
+      },
+      {
+        "split": "validation",
+        "symbol": "ETHUSDT",
+        "model": "minibatch_kmeans",
+        "row_count": 78831,
+        "alert_count": 550,
+        "alert_rate": 0.006976950691986655
+      },
+      {
+        "split": "test",
+        "symbol": "BTCUSDT",
+        "model": "rule",
+        "row_count": 78830,
+        "alert_count": 948,
+        "alert_rate": 0.012025878472662692
+      },
+      {
+        "split": "test",
+        "symbol": "BTCUSDT",
+        "model": "isolation_forest",
+        "row_count": 78830,
+        "alert_count": 395,
+        "alert_rate": 0.005010782696942788
+      },
+      {
+        "split": "test",
+        "symbol": "BTCUSDT",
+        "model": "minibatch_kmeans",
+        "row_count": 78830,
+        "alert_count": 776,
+        "alert_rate": 0.009843968032474946
+      },
+      {
+        "split": "test",
+        "symbol": "ETHUSDT",
+        "model": "rule",
+        "row_count": 78830,
+        "alert_count": 1075,
+        "alert_rate": 0.01363694025117341
+      },
+      {
+        "split": "test",
+        "symbol": "ETHUSDT",
+        "model": "isolation_forest",
+        "row_count": 78830,
+        "alert_count": 470,
+        "alert_rate": 0.005962197133071166
+      },
+      {
+        "split": "test",
+        "symbol": "ETHUSDT",
+        "model": "minibatch_kmeans",
+        "row_count": 78830,
+        "alert_count": 815,
+        "alert_rate": 0.010338703539261702
+      }
+    ],
+    "test_model_overlap_jaccard": [
+      {
+        "symbol": "BTCUSDT",
+        "comparison": "rule_vs_isolation_forest",
+        "intersection_count": 293,
+        "union_count": 1050,
+        "jaccard": 0.27904761904761904
+      },
+      {
+        "symbol": "BTCUSDT",
+        "comparison": "rule_vs_kmeans",
+        "intersection_count": 281,
+        "union_count": 1443,
+        "jaccard": 0.19473319473319473
+      },
+      {
+        "symbol": "BTCUSDT",
+        "comparison": "isolation_forest_vs_kmeans",
+        "intersection_count": 331,
+        "union_count": 840,
+        "jaccard": 0.39404761904761904
+      },
+      {
+        "symbol": "ETHUSDT",
+        "comparison": "rule_vs_isolation_forest",
+        "intersection_count": 342,
+        "union_count": 1203,
+        "jaccard": 0.28428927680798005
+      },
+      {
+        "symbol": "ETHUSDT",
+        "comparison": "rule_vs_kmeans",
+        "intersection_count": 298,
+        "union_count": 1592,
+        "jaccard": 0.1871859296482412
+      },
+      {
+        "symbol": "ETHUSDT",
+        "comparison": "isolation_forest_vs_kmeans",
+        "intersection_count": 388,
+        "union_count": 897,
+        "jaccard": 0.43255295429208473
+      }
+    ],
+    "test_score_distributions": [
+      {
+        "symbol": "BTCUSDT",
+        "score": "iforest_score",
+        "p50": 0.4282805140795735,
+        "p95": 0.5300678304215213,
+        "p99": 0.6030983834404875,
+        "p995": 0.6313425072638851,
+        "p999": 0.6864278196560609
+      },
+      {
+        "symbol": "BTCUSDT",
+        "score": "kmeans_distance_score",
+        "p50": 1.1307685296824501,
+        "p95": 1.9053814819312624,
+        "p99": 2.9165550683354757,
+        "p995": 3.686691742247041,
+        "p999": 6.59495821296525
+      },
+      {
+        "symbol": "ETHUSDT",
+        "score": "iforest_score",
+        "p50": 0.4258697249187202,
+        "p95": 0.5235612972992506,
+        "p99": 0.6015783938498583,
+        "p995": 0.6340096267725968,
+        "p999": 0.6900388774578234
+      },
+      {
+        "symbol": "ETHUSDT",
+        "score": "kmeans_distance_score",
+        "p50": 1.1615589378827083,
+        "p95": 1.9549490295699843,
+        "p99": 2.9322066198924563,
+        "p995": 3.8204120028284523,
+        "p999": 6.484536933330727
+      }
+    ],
+    "real_event_case_studies": [
+      {
+        "symbol": "BTCUSDT",
+        "open_time": "2026-01-24 13:59:00",
+        "split": "train",
+        "rule_score": 3,
+        "rule_alert": 1,
+        "iforest_score": 0.7283261225948122,
+        "iforest_alert": 1,
+        "kmeans_distance_score": 5.566589816615214,
+        "kmeans_alert": 1,
+        "case_study_exclusion": 1,
+        "return_zscore_60m": -62.54468279814729,
+        "volume_zscore_15m": 72.74268238676225,
+        "volume_zscore_60m": 14.441500142735434,
+        "trades_zscore_15m": 64.02086745139289,
+        "trades_zscore_60m": 24.391458553742858,
+        "event": "2026-01-24 13:59 UTC",
+        "event_found_in_prepared_dataset": true
+      },
+      {
+        "symbol": "BTCUSDT",
+        "open_time": "2026-01-11 08:56:00",
+        "split": "train",
+        "rule_score": 3,
+        "rule_alert": 1,
+        "iforest_score": 0.6959220054818801,
+        "iforest_alert": 1,
+        "kmeans_distance_score": 3.6120709251177665,
+        "kmeans_alert": 1,
+        "case_study_exclusion": 1,
+        "return_zscore_60m": 6.568277425244999,
+        "volume_zscore_15m": 16.583897085729973,
+        "volume_zscore_60m": 9.981047363107916,
+        "trades_zscore_15m": 7.815589463340203,
+        "trades_zscore_60m": 3.8713541872772383,
+        "event": "2026-01-11 08:56 UTC",
+        "event_found_in_prepared_dataset": true
+      }
+    ]
+  },
+  "ground_truth_available": false,
+  "known_event_case_studies_are_independent_test_cases": false,
+  "known_event_case_study_note": "The two January events fall inside the chronological train period. Their +/-5-minute neighbourhoods are excluded from model fitting and threshold calibration, and the rows are scored for retrospective case-study review. They are not independent held-out test examples.",
+  "metrics_not_reported": [
+    "accuracy",
+    "precision",
+    "recall",
+    "F1",
+    "ROC-AUC"
+  ],
+  "interpretation": "This is an unsupervised study with no labelled anomaly ground truth. Alert rates, score distributions, model agreement, temporal holdout behaviour and the two manually selected event case studies are reported. These do not establish precision or recall. Review top-ranked events before treating alerts as operational incidents."
+}

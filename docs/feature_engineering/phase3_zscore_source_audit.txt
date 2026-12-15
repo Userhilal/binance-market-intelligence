@@ -1,0 +1,1091 @@
+﻿
+  analytics\profiling\01_descriptive_statistics.py:132:        F.min(column).alias(f"{column}_min"),
+  analytics\profiling\01_descriptive_statistics.py:133:        F.max(column).alias(f"{column}_max"),
+  analytics\profiling\01_descriptive_statistics.py:134:        F.avg(column).alias(f"{column}_mean"),
+> analytics\profiling\01_descriptive_statistics.py:135:        F.stddev_samp(column).alias(f"{column}_stddev")
+  analytics\profiling\01_descriptive_statistics.py:136:    ])
+  analytics\profiling\01_descriptive_statistics.py:137:
+  analytics\profiling\01_descriptive_statistics.py:138:# Median for the most important market indicators
+  analytics\profiling\01_descriptive_statistics.py:139:
+  analytics\profiling\01_descriptive_statistics.py:140:for column in [
+  analytics\profiling\02_returns_volatility.py:331:
+  analytics\profiling\02_returns_volatility.py:332:                F.col("count_returns_15m") == 15,
+  analytics\profiling\02_returns_volatility.py:333:
+> analytics\profiling\02_returns_volatility.py:334:                F.stddev_samp("log_return").over(window_15m)
+  analytics\profiling\02_returns_volatility.py:335:
+  analytics\profiling\02_returns_volatility.py:336:            )
+  analytics\profiling\02_returns_volatility.py:337:        )
+  analytics\profiling\02_returns_volatility.py:338:
+  analytics\profiling\02_returns_volatility.py:339:        .withColumn(
+  analytics\profiling\02_returns_volatility.py:343:
+  analytics\profiling\02_returns_volatility.py:344:                F.col("count_returns_60m") == 60,
+  analytics\profiling\02_returns_volatility.py:345:
+> analytics\profiling\02_returns_volatility.py:346:                F.stddev_samp("log_return").over(window_60m)
+  analytics\profiling\02_returns_volatility.py:347:
+  analytics\profiling\02_returns_volatility.py:348:            )
+  analytics\profiling\02_returns_volatility.py:349:        )
+  analytics\profiling\02_returns_volatility.py:350:
+  analytics\profiling\02_returns_volatility.py:351:    )
+  analytics\profiling\02_returns_volatility.py:388:
+  analytics\profiling\02_returns_volatility.py:389:            (
+  analytics\profiling\02_returns_volatility.py:390:
+> analytics\profiling\02_returns_volatility.py:391:                F.stddev_samp("simple_return") * 100
+  analytics\profiling\02_returns_volatility.py:392:
+> analytics\profiling\02_returns_volatility.py:393:            ).alias("stddev_simple_return_pct"),
+  analytics\profiling\02_returns_volatility.py:394:
+  analytics\profiling\02_returns_volatility.py:395:            (
+  analytics\profiling\02_returns_volatility.py:396:
+  analytics\profiling\02_returns_volatility.py:397:                F.avg("absolute_return") * 100
+  analytics\profiling\02_returns_volatility.py:398:
+  analytics\profiling\02_returns_volatility.py:412:
+  analytics\profiling\02_returns_volatility.py:413:            (
+  analytics\profiling\02_returns_volatility.py:414:
+> analytics\profiling\02_returns_volatility.py:415:                F.stddev_samp("log_return") * 100
+  analytics\profiling\02_returns_volatility.py:416:
+> analytics\profiling\02_returns_volatility.py:417:            ).alias("stddev_log_return_pct"),
+  analytics\profiling\02_returns_volatility.py:418:
+  analytics\profiling\02_returns_volatility.py:419:            (
+  analytics\profiling\02_returns_volatility.py:420:
+  analytics\profiling\02_returns_volatility.py:421:                F.avg(
+  analytics\profiling\02_returns_volatility.py:422:                    "rolling_volatility_15m"
+  analytics\profiling\03_volume_activity.py:557:
+  analytics\profiling\03_volume_activity.py:558:            .withColumn(
+  analytics\profiling\03_volume_activity.py:559:                "previous_60m_std_quote_volume",
+> analytics\profiling\03_volume_activity.py:560:                F.stddev_pop("quote_asset_volume").over(previous_60m)
+  analytics\profiling\03_volume_activity.py:561:            )
+  analytics\profiling\03_volume_activity.py:562:
+  analytics\profiling\03_volume_activity.py:563:            .withColumn(
+  analytics\profiling\03_volume_activity.py:564:                "previous_60m_avg_trades",
+  analytics\profiling\03_volume_activity.py:565:                F.avg("number_of_trades").over(previous_60m)
+  analytics\profiling\03_volume_activity.py:567:
+  analytics\profiling\03_volume_activity.py:568:            .withColumn(
+  analytics\profiling\03_volume_activity.py:569:                "previous_60m_std_trades",
+> analytics\profiling\03_volume_activity.py:570:                F.stddev_pop("number_of_trades").over(previous_60m)
+  analytics\profiling\03_volume_activity.py:571:            )
+  analytics\profiling\03_volume_activity.py:572:
+  analytics\profiling\03_volume_activity.py:573:            # Volume anomaly indicators (exploratory)
+  analytics\profiling\03_volume_activity.py:574:            .withColumn(
+  analytics\profiling\03_volume_activity.py:575:                "quote_volume_zscore_60m",
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:12:
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:13:
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:14:def rule_signals(
+> evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:15:    return_zscore_60m: float | None,
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:16:    volume_zscore_15m: float | None,
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:17:    volume_zscore_60m: float | None,
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:18:    trades_zscore_15m: float | None,
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:19:    trades_zscore_60m: float | None,
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:20:    threshold: float = 4.0,
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:37:        number = float(value)
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:38:        return number if math.isfinite(number) else 0.0
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:39:
+> evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:40:    price_strength = finite_abs(return_zscore_60m)
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:41:    volume_strength = max(
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:42:        finite_positive(volume_zscore_15m),
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:43:        finite_positive(volume_zscore_60m),
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:44:    )
+  evidence\legacy_phase4_phase5_package\machine_learning\common\anomaly_policy.py:45:    activity_strength = max(
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:24:    "log_return_1m", "abs_log_return", "volume_change_1m",
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:25:    "trades_change_1m", "taker_buy_ratio", "hour_sin", "hour_cos",
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:26:    "volatility_5m", "volatility_15m", "volatility_60m",
+> evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:27:    "return_zscore_60m", "volume_zscore_5m", "volume_zscore_15m",
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:28:    "volume_zscore_60m", "trades_zscore_5m", "trades_zscore_15m",
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:29:    "trades_zscore_60m",
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:30:]
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:31:ML_FEATURES = [f"ml__{name}" for name in BASE_FEATURES]
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:32:EVENTS = [
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:384:                "iforest_score", "iforest_alert",
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:385:                "kmeans_distance_score", "kmeans_alert",
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:386:                "case_study_exclusion",
+> evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:387:                "return_zscore_60m", "volume_zscore_15m",
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:388:                "volume_zscore_60m", "trades_zscore_15m",
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:389:                "trades_zscore_60m",
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:390:            )
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:391:            .limit(1).collect()
+  evidence\legacy_phase4_phase5_package\machine_learning\detection\01_train_evaluate_anomaly_models.py:392:        )
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:28:    "volatility_5m",
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:29:    "volatility_15m",
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:30:    "volatility_60m",
+> evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:31:    "return_zscore_60m",
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:32:    "volume_zscore_5m",
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:33:    "volume_zscore_15m",
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:34:    "volume_zscore_60m",
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:35:    "trades_zscore_5m",
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:36:    "trades_zscore_15m",
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:37:    "trades_zscore_60m",
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:38:]
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:39:SIGNED_LOG_FEATURES = {
+> evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:40:    "volume_change_1m", "trades_change_1m", "return_zscore_60m",
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:41:    "volume_zscore_5m", "volume_zscore_15m", "volume_zscore_60m",
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:42:    "trades_zscore_5m", "trades_zscore_15m", "trades_zscore_60m",
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:43:}
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:44:ML_FEATURES = [f"ml__{name}" for name in BASE_FEATURES]
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:45:MINUTE_US = 60_000_000
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:125:        z_threshold = float(config["rule_zscore_threshold"])
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:126:        extreme_threshold = float(config["extreme_price_zscore_threshold"])
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:127:
+> evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:128:        price_strength = F.abs(F.col("return_zscore_60m"))
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:129:        volume_strength = F.greatest(
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:130:            F.col("volume_zscore_15m"), F.col("volume_zscore_60m")
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:131:        )
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:132:        activity_strength = F.greatest(
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:133:            F.col("trades_zscore_15m"), F.col("trades_zscore_60m")
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:230:
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:231:        sensitivity_rows = []
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:232:        for candidate_threshold in (3.0, 4.0, 5.0, 6.0):
+> evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:233:            candidate_price = F.abs(F.col("return_zscore_60m")) >= candidate_threshold
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:234:            candidate_volume = F.greatest(
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:235:                F.col("volume_zscore_15m"), F.col("volume_zscore_60m")
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:236:            ) >= candidate_threshold
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:237:            candidate_activity = F.greatest(
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:238:                F.col("trades_zscore_15m"), F.col("trades_zscore_60m")
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:244:                    + candidate_activity.cast("int")
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:245:                ) >= 2
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:246:            ) | (
+> evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:247:                F.abs(F.col("return_zscore_60m"))
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:248:                >= extreme_threshold
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:249:            )
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:250:            sensitivity = (
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:251:                prepared.groupBy("symbol", "split")
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:252:                .agg(
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:315:            "rule_policy": {
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:316:                "zscore_threshold": z_threshold,
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:317:                "extreme_price_zscore_threshold": extreme_threshold,
+> evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:318:                "price_signal": "abs(return_zscore_60m) >= threshold",
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:319:                "volume_signal": (
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:320:                    "max(volume_zscore_15m, volume_zscore_60m) >= threshold"
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:321:                ),
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:322:                "activity_signal": (
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:323:                    "max(trades_zscore_15m, trades_zscore_60m) >= threshold"
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:326:                    "at least two signal families, OR extreme 60m price "
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:327:                    "Z-score override"
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:328:                ),
+> evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:329:                "return_zscore_5m_excluded": True,
+> evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:330:                "return_zscore_15m_excluded_from_model_inputs": True,
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:331:            },
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:332:            "split_summary": summary_rows,
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:333:            "threshold_sensitivity_report": (
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:334:                "docs/anomaly_detection/threshold_sensitivity.csv"
+  evidence\legacy_phase4_phase5_package\machine_learning\preparation\01_prepare_detection_dataset.py:335:            ),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:23:     "timestamp": "2026-01-11 08:56"},
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:24:]
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:25:Z_COLUMNS = [
+> evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:26:    "return_zscore_5m", "return_zscore_15m", "return_zscore_60m",
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:27:    "volume_zscore_5m", "volume_zscore_15m", "volume_zscore_60m",
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:28:    "trades_zscore_5m", "trades_zscore_15m", "trades_zscore_60m",
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:29:]
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:30:
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:31:
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:136:        )
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:137:        ret_count = F.count("_recomputed_log_return").over(rolling)
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:138:        ret_mean = F.avg("_recomputed_log_return").over(rolling)
+> evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:139:        ret_std = F.stddev_samp("_recomputed_log_return").over(rolling)
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:140:        vol_count = F.count("base_volume").over(rolling)
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:141:        vol_mean = F.avg("base_volume").over(rolling)
+> evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:142:        vol_std = F.stddev_samp("base_volume").over(rolling)
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:143:        trade_count = F.count("trade_count").over(rolling)
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:144:        trade_mean = F.avg("trade_count").over(rolling)
+> evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:145:        trade_std = F.stddev_samp("trade_count").over(rolling)
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:146:
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:147:        history = (
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:148:            history
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:149:            .withColumn(
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:150:                f"_recomputed_volatility_{minutes}m",
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:151:                F.when(ret_count == minutes, ret_std),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:152:            )
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:153:            .withColumn(
+> evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:154:                f"_recomputed_return_zscore_{minutes}m",
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:155:                F.when(
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:156:                    (ret_count == minutes) & (ret_std > 0)
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:157:                    & F.col("_recomputed_log_return").isNotNull(),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:158:                    (F.col("_recomputed_log_return") - ret_mean) / ret_std,
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:159:                ),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:193:    for minutes in (5, 15, 60):
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:194:        pairs = [
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:195:            (f"volatility_{minutes}m", f"_recomputed_volatility_{minutes}m"),
+> evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:196:            (f"return_zscore_{minutes}m", f"_recomputed_return_zscore_{minutes}m"),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:197:            (f"volume_zscore_{minutes}m", f"_recomputed_volume_zscore_{minutes}m"),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:198:            (f"trades_zscore_{minutes}m", f"_recomputed_trades_zscore_{minutes}m"),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:199:        ]
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:200:        for stored_name, recomputed_name in pairs:
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:201:            checks[stored_name] = compare(
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:210:        "open_time", "open", "high", "low", "close",
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:211:        "base_volume", "trade_count", "taker_buy_ratio",
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:212:        "log_return_1m", "_recomputed_log_return",
+> evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:213:        "return_zscore_60m", "volume_zscore_15m",
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:214:        "volume_zscore_60m", "trades_zscore_15m", "trades_zscore_60m",
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:215:    ).orderBy("open_time_us").collect()
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:216:
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:217:    result = {
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:218:        "event": event["label"],
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:236:            f"{name}": row.get(name) for name in Z_COLUMNS
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:237:        },
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:238:        "recomputed_zscores": {
+> evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:239:            f"return_zscore_{m}m": row.get(f"_recomputed_return_zscore_{m}m")
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:240:            for m in (5, 15, 60)
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:241:        } | {
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:242:            f"volume_zscore_{m}m": row.get(f"_recomputed_volume_zscore_{m}m")
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:243:            for m in (5, 15, 60)
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:244:        } | {
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:352:                "close": item.get("close"),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:353:                "base_volume": item.get("base_volume"),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:354:                "trade_count": item.get("trade_count"),
+> evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:355:                "return_zscore_60m": item.get("stored_zscores", {}).get("return_zscore_60m"),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:356:                "volume_zscore_15m": item.get("stored_zscores", {}).get("volume_zscore_15m"),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:357:                "volume_zscore_60m": item.get("stored_zscores", {}).get("volume_zscore_60m"),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:358:                "trades_zscore_15m": item.get("stored_zscores", {}).get("trades_zscore_15m"),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:359:                "trades_zscore_60m": item.get("stored_zscores", {}).get("trades_zscore_60m"),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:360:            } for item in event_results]
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:372:            "symbols": symbol_rows,
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:373:            "rolling_windows_minutes": config["rolling_windows_minutes"],
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:374:            "low_std_floor_decimal_diagnostic_only": low_std_floor,
+> evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:375:            "short_window_return_zscore_policy": (
+> evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:376:                "return_zscore_5m is excluded from the primary rule detector "
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:377:                "because event checks show the need to diagnose near-zero "
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:378:                "short-window return standard deviations."
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:379:            ),
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:380:            "event_checks_pass": checks_pass,
+  evidence\legacy_phase4_phase5_package\machine_learning\validation\02_validate_zscores_and_events.py:381:            "events": event_results,
+  evidence\legacy_phase4_phase5_package\tests\test_phase45_policy.py:31:        result = rule_signals(1.0, 5.0, 1.0, 1.0, 1.0)
+  evidence\legacy_phase4_phase5_package\tests\test_phase45_policy.py:32:        self.assertEqual(result, (0, 1, 0, 0))
+  evidence\legacy_phase4_phase5_package\tests\test_phase45_policy.py:33:
+> evidence\legacy_phase4_phase5_package\tests\test_phase45_policy.py:34:    def test_short_window_return_zscore_is_not_an_input(self):
+  evidence\legacy_phase4_phase5_package\tests\test_phase45_policy.py:35:        # The function has no 5m-return-Z-score parameter by design.
+  evidence\legacy_phase4_phase5_package\tests\test_phase45_policy.py:36:        result = rule_signals(2.0, 1.0, 1.0, 1.0, 1.0)
+  evidence\legacy_phase4_phase5_package\tests\test_phase45_policy.py:37:        self.assertEqual(result, (0, 0, 0, 0))
+  evidence\legacy_phase4_phase5_package\tests\test_phase45_policy.py:38:
+  evidence\legacy_phase4_phase5_package\tests\test_phase45_policy.py:39:    def test_chronological_split(self):
+  machine_learning\common\anomaly_policy.py:12:
+  machine_learning\common\anomaly_policy.py:13:
+  machine_learning\common\anomaly_policy.py:14:def rule_signals(
+> machine_learning\common\anomaly_policy.py:15:    return_zscore_60m: float | None,
+  machine_learning\common\anomaly_policy.py:16:    volume_zscore_15m: float | None,
+  machine_learning\common\anomaly_policy.py:17:    volume_zscore_60m: float | None,
+  machine_learning\common\anomaly_policy.py:18:    trades_zscore_15m: float | None,
+  machine_learning\common\anomaly_policy.py:19:    trades_zscore_60m: float | None,
+  machine_learning\common\anomaly_policy.py:20:    threshold: float = 4.0,
+  machine_learning\common\anomaly_policy.py:37:        number = float(value)
+  machine_learning\common\anomaly_policy.py:38:        return number if math.isfinite(number) else 0.0
+  machine_learning\common\anomaly_policy.py:39:
+> machine_learning\common\anomaly_policy.py:40:    price_strength = finite_abs(return_zscore_60m)
+  machine_learning\common\anomaly_policy.py:41:    volume_strength = max(
+  machine_learning\common\anomaly_policy.py:42:        finite_positive(volume_zscore_15m),
+  machine_learning\common\anomaly_policy.py:43:        finite_positive(volume_zscore_60m),
+  machine_learning\common\anomaly_policy.py:44:    )
+  machine_learning\common\anomaly_policy.py:45:    activity_strength = max(
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:24:    "log_return_1m", "abs_log_return", "volume_change_1m",
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:25:    "trades_change_1m", "taker_buy_ratio", "hour_sin", "hour_cos",
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:26:    "volatility_5m", "volatility_15m", "volatility_60m",
+> machine_learning\detection\01_train_evaluate_anomaly_models.py:27:    "return_zscore_60m", "volume_zscore_5m", "volume_zscore_15m",
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:28:    "volume_zscore_60m", "trades_zscore_5m", "trades_zscore_15m",
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:29:    "trades_zscore_60m",
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:30:]
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:31:ML_FEATURES = [f"ml__{name}" for name in BASE_FEATURES]
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:32:EVENTS = [
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:384:                "iforest_score", "iforest_alert",
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:385:                "kmeans_distance_score", "kmeans_alert",
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:386:                "case_study_exclusion",
+> machine_learning\detection\01_train_evaluate_anomaly_models.py:387:                "return_zscore_60m", "volume_zscore_15m",
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:388:                "volume_zscore_60m", "trades_zscore_15m",
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:389:                "trades_zscore_60m",
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:390:            )
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:391:            .limit(1).collect()
+  machine_learning\detection\01_train_evaluate_anomaly_models.py:392:        )
+  machine_learning\features\01_build_market_features.py:718:                "log_return_1m"
+  machine_learning\features\01_build_market_features.py:719:            ).over(rolling_window)
+  machine_learning\features\01_build_market_features.py:720:
+> machine_learning\features\01_build_market_features.py:721:            return_std = F.stddev_samp(
+  machine_learning\features\01_build_market_features.py:722:                "log_return_1m"
+  machine_learning\features\01_build_market_features.py:723:            ).over(rolling_window)
+  machine_learning\features\01_build_market_features.py:724:
+  machine_learning\features\01_build_market_features.py:725:            features = (
+  machine_learning\features\01_build_market_features.py:726:                features
+  machine_learning\features\01_build_market_features.py:734:                )
+  machine_learning\features\01_build_market_features.py:735:
+  machine_learning\features\01_build_market_features.py:736:                .withColumn(
+> machine_learning\features\01_build_market_features.py:737:                    f"return_zscore_{minutes}m",
+  machine_learning\features\01_build_market_features.py:738:                    F.when(
+  machine_learning\features\01_build_market_features.py:739:                        (return_count == minutes)
+  machine_learning\features\01_build_market_features.py:740:                        & (return_std > 0)
+  machine_learning\features\01_build_market_features.py:741:                        & F.col("log_return_1m").isNotNull(),
+  machine_learning\features\01_build_market_features.py:742:
+  machine_learning\features\01_build_market_features.py:758:                "base_volume"
+  machine_learning\features\01_build_market_features.py:759:            ).over(rolling_window)
+  machine_learning\features\01_build_market_features.py:760:
+> machine_learning\features\01_build_market_features.py:761:            volume_std = F.stddev_samp(
+  machine_learning\features\01_build_market_features.py:762:                "base_volume"
+  machine_learning\features\01_build_market_features.py:763:            ).over(rolling_window)
+  machine_learning\features\01_build_market_features.py:764:
+  machine_learning\features\01_build_market_features.py:765:            features = features.withColumn(
+  machine_learning\features\01_build_market_features.py:766:                f"volume_zscore_{minutes}m",
+  machine_learning\features\01_build_market_features.py:785:                "trade_count"
+  machine_learning\features\01_build_market_features.py:786:            ).over(rolling_window)
+  machine_learning\features\01_build_market_features.py:787:
+> machine_learning\features\01_build_market_features.py:788:            trades_std = F.stddev_samp(
+  machine_learning\features\01_build_market_features.py:789:                "trade_count"
+  machine_learning\features\01_build_market_features.py:790:            ).over(rolling_window)
+  machine_learning\features\01_build_market_features.py:791:
+  machine_learning\features\01_build_market_features.py:792:            features = features.withColumn(
+  machine_learning\features\01_build_market_features.py:793:                f"trades_zscore_{minutes}m",
+  machine_learning\features\01_build_market_features.py:834:
+  machine_learning\features\01_build_market_features.py:835:            feature_columns.extend([
+  machine_learning\features\01_build_market_features.py:836:                f"volatility_{minutes}m",
+> machine_learning\features\01_build_market_features.py:837:                f"return_zscore_{minutes}m",
+  machine_learning\features\01_build_market_features.py:838:                f"volume_zscore_{minutes}m",
+  machine_learning\features\01_build_market_features.py:839:                f"trades_zscore_{minutes}m"
+  machine_learning\features\01_build_market_features.py:840:            ])
+  machine_learning\features\01_build_market_features.py:841:
+  machine_learning\features\01_build_market_features.py:842:        # ----------------------------------------------------
+  machine_learning\features\01_build_market_features.py:985:                    "abs_log_return"
+  machine_learning\features\01_build_market_features.py:986:                ).alias("mean_abs_log_return"),
+  machine_learning\features\01_build_market_features.py:987:
+> machine_learning\features\01_build_market_features.py:988:                F.stddev_samp(
+  machine_learning\features\01_build_market_features.py:989:                    "log_return_1m"
+> machine_learning\features\01_build_market_features.py:990:                ).alias("stddev_log_return"),
+  machine_learning\features\01_build_market_features.py:991:
+  machine_learning\features\01_build_market_features.py:992:                F.avg(
+  machine_learning\features\01_build_market_features.py:993:                    "base_volume"
+  machine_learning\features\01_build_market_features.py:994:                ).alias("mean_base_volume"),
+  machine_learning\features\01_build_market_features.py:995:
+  machine_learning\features\01_build_market_features.py:1006:                ).alias("mean_taker_buy_ratio"),
+  machine_learning\features\01_build_market_features.py:1007:
+  machine_learning\features\01_build_market_features.py:1008:                F.count(
+> machine_learning\features\01_build_market_features.py:1009:                    "return_zscore_5m"
+> machine_learning\features\01_build_market_features.py:1010:                ).alias("valid_return_zscore_5m"),
+  machine_learning\features\01_build_market_features.py:1011:
+  machine_learning\features\01_build_market_features.py:1012:                F.count(
+  machine_learning\features\01_build_market_features.py:1013:                    "volume_zscore_5m"
+  machine_learning\features\01_build_market_features.py:1014:                ).alias("valid_volume_zscore_5m"),
+  machine_learning\features\01_build_market_features.py:1015:
+  machine_learning\preparation\01_prepare_detection_dataset.py:28:    "volatility_5m",
+  machine_learning\preparation\01_prepare_detection_dataset.py:29:    "volatility_15m",
+  machine_learning\preparation\01_prepare_detection_dataset.py:30:    "volatility_60m",
+> machine_learning\preparation\01_prepare_detection_dataset.py:31:    "return_zscore_60m",
+  machine_learning\preparation\01_prepare_detection_dataset.py:32:    "volume_zscore_5m",
+  machine_learning\preparation\01_prepare_detection_dataset.py:33:    "volume_zscore_15m",
+  machine_learning\preparation\01_prepare_detection_dataset.py:34:    "volume_zscore_60m",
+  machine_learning\preparation\01_prepare_detection_dataset.py:35:    "trades_zscore_5m",
+  machine_learning\preparation\01_prepare_detection_dataset.py:36:    "trades_zscore_15m",
+  machine_learning\preparation\01_prepare_detection_dataset.py:37:    "trades_zscore_60m",
+  machine_learning\preparation\01_prepare_detection_dataset.py:38:]
+  machine_learning\preparation\01_prepare_detection_dataset.py:39:SIGNED_LOG_FEATURES = {
+> machine_learning\preparation\01_prepare_detection_dataset.py:40:    "volume_change_1m", "trades_change_1m", "return_zscore_60m",
+  machine_learning\preparation\01_prepare_detection_dataset.py:41:    "volume_zscore_5m", "volume_zscore_15m", "volume_zscore_60m",
+  machine_learning\preparation\01_prepare_detection_dataset.py:42:    "trades_zscore_5m", "trades_zscore_15m", "trades_zscore_60m",
+  machine_learning\preparation\01_prepare_detection_dataset.py:43:}
+  machine_learning\preparation\01_prepare_detection_dataset.py:44:ML_FEATURES = [f"ml__{name}" for name in BASE_FEATURES]
+  machine_learning\preparation\01_prepare_detection_dataset.py:45:MINUTE_US = 60_000_000
+  machine_learning\preparation\01_prepare_detection_dataset.py:125:        z_threshold = float(config["rule_zscore_threshold"])
+  machine_learning\preparation\01_prepare_detection_dataset.py:126:        extreme_threshold = float(config["extreme_price_zscore_threshold"])
+  machine_learning\preparation\01_prepare_detection_dataset.py:127:
+> machine_learning\preparation\01_prepare_detection_dataset.py:128:        price_strength = F.abs(F.col("return_zscore_60m"))
+  machine_learning\preparation\01_prepare_detection_dataset.py:129:        volume_strength = F.greatest(
+  machine_learning\preparation\01_prepare_detection_dataset.py:130:            F.col("volume_zscore_15m"), F.col("volume_zscore_60m")
+  machine_learning\preparation\01_prepare_detection_dataset.py:131:        )
+  machine_learning\preparation\01_prepare_detection_dataset.py:132:        activity_strength = F.greatest(
+  machine_learning\preparation\01_prepare_detection_dataset.py:133:            F.col("trades_zscore_15m"), F.col("trades_zscore_60m")
+  machine_learning\preparation\01_prepare_detection_dataset.py:230:
+  machine_learning\preparation\01_prepare_detection_dataset.py:231:        sensitivity_rows = []
+  machine_learning\preparation\01_prepare_detection_dataset.py:232:        for candidate_threshold in (3.0, 4.0, 5.0, 6.0):
+> machine_learning\preparation\01_prepare_detection_dataset.py:233:            candidate_price = F.abs(F.col("return_zscore_60m")) >= candidate_threshold
+  machine_learning\preparation\01_prepare_detection_dataset.py:234:            candidate_volume = F.greatest(
+  machine_learning\preparation\01_prepare_detection_dataset.py:235:                F.col("volume_zscore_15m"), F.col("volume_zscore_60m")
+  machine_learning\preparation\01_prepare_detection_dataset.py:236:            ) >= candidate_threshold
+  machine_learning\preparation\01_prepare_detection_dataset.py:237:            candidate_activity = F.greatest(
+  machine_learning\preparation\01_prepare_detection_dataset.py:238:                F.col("trades_zscore_15m"), F.col("trades_zscore_60m")
+  machine_learning\preparation\01_prepare_detection_dataset.py:244:                    + candidate_activity.cast("int")
+  machine_learning\preparation\01_prepare_detection_dataset.py:245:                ) >= 2
+  machine_learning\preparation\01_prepare_detection_dataset.py:246:            ) | (
+> machine_learning\preparation\01_prepare_detection_dataset.py:247:                F.abs(F.col("return_zscore_60m"))
+  machine_learning\preparation\01_prepare_detection_dataset.py:248:                >= extreme_threshold
+  machine_learning\preparation\01_prepare_detection_dataset.py:249:            )
+  machine_learning\preparation\01_prepare_detection_dataset.py:250:            sensitivity = (
+  machine_learning\preparation\01_prepare_detection_dataset.py:251:                prepared.groupBy("symbol", "split")
+  machine_learning\preparation\01_prepare_detection_dataset.py:252:                .agg(
+  machine_learning\preparation\01_prepare_detection_dataset.py:315:            "rule_policy": {
+  machine_learning\preparation\01_prepare_detection_dataset.py:316:                "zscore_threshold": z_threshold,
+  machine_learning\preparation\01_prepare_detection_dataset.py:317:                "extreme_price_zscore_threshold": extreme_threshold,
+> machine_learning\preparation\01_prepare_detection_dataset.py:318:                "price_signal": "abs(return_zscore_60m) >= threshold",
+  machine_learning\preparation\01_prepare_detection_dataset.py:319:                "volume_signal": (
+  machine_learning\preparation\01_prepare_detection_dataset.py:320:                    "max(volume_zscore_15m, volume_zscore_60m) >= threshold"
+  machine_learning\preparation\01_prepare_detection_dataset.py:321:                ),
+  machine_learning\preparation\01_prepare_detection_dataset.py:322:                "activity_signal": (
+  machine_learning\preparation\01_prepare_detection_dataset.py:323:                    "max(trades_zscore_15m, trades_zscore_60m) >= threshold"
+  machine_learning\preparation\01_prepare_detection_dataset.py:326:                    "at least two signal families, OR extreme 60m price "
+  machine_learning\preparation\01_prepare_detection_dataset.py:327:                    "Z-score override"
+  machine_learning\preparation\01_prepare_detection_dataset.py:328:                ),
+> machine_learning\preparation\01_prepare_detection_dataset.py:329:                "return_zscore_5m_excluded": True,
+> machine_learning\preparation\01_prepare_detection_dataset.py:330:                "return_zscore_15m_excluded_from_model_inputs": True,
+  machine_learning\preparation\01_prepare_detection_dataset.py:331:            },
+  machine_learning\preparation\01_prepare_detection_dataset.py:332:            "split_summary": summary_rows,
+  machine_learning\preparation\01_prepare_detection_dataset.py:333:            "threshold_sensitivity_report": (
+  machine_learning\preparation\01_prepare_detection_dataset.py:334:                "docs/anomaly_detection/threshold_sensitivity.csv"
+  machine_learning\preparation\01_prepare_detection_dataset.py:335:            ),
+  machine_learning\validation\01_feature_readiness_audit.py:27:    "hour_sin",
+  machine_learning\validation\01_feature_readiness_audit.py:28:    "hour_cos",
+  machine_learning\validation\01_feature_readiness_audit.py:29:    "volatility_5m",
+> machine_learning\validation\01_feature_readiness_audit.py:30:    "return_zscore_5m",
+  machine_learning\validation\01_feature_readiness_audit.py:31:    "volume_zscore_5m",
+  machine_learning\validation\01_feature_readiness_audit.py:32:    "trades_zscore_5m",
+  machine_learning\validation\01_feature_readiness_audit.py:33:    "volatility_15m",
+> machine_learning\validation\01_feature_readiness_audit.py:34:    "return_zscore_15m",
+  machine_learning\validation\01_feature_readiness_audit.py:35:    "volume_zscore_15m",
+  machine_learning\validation\01_feature_readiness_audit.py:36:    "trades_zscore_15m",
+  machine_learning\validation\01_feature_readiness_audit.py:37:    "volatility_60m",
+> machine_learning\validation\01_feature_readiness_audit.py:38:    "return_zscore_60m",
+  machine_learning\validation\01_feature_readiness_audit.py:39:    "volume_zscore_60m",
+  machine_learning\validation\01_feature_readiness_audit.py:40:    "trades_zscore_60m"
+  machine_learning\validation\01_feature_readiness_audit.py:41:]
+  machine_learning\validation\01_feature_readiness_audit.py:42:
+  machine_learning\validation\01_feature_readiness_audit.py:43:
+  machine_learning\validation\01_feature_readiness_audit.py:151:                    F.when(finite, c)
+  machine_learning\validation\01_feature_readiness_audit.py:152:                ).alias(f"{name}__mean"),
+  machine_learning\validation\01_feature_readiness_audit.py:153:
+> machine_learning\validation\01_feature_readiness_audit.py:154:                F.stddev_samp(
+  machine_learning\validation\01_feature_readiness_audit.py:155:                    F.when(finite, c)
+> machine_learning\validation\01_feature_readiness_audit.py:156:                ).alias(f"{name}__stddev"),
+  machine_learning\validation\01_feature_readiness_audit.py:157:
+  machine_learning\validation\01_feature_readiness_audit.py:158:                F.min(
+  machine_learning\validation\01_feature_readiness_audit.py:159:                    F.when(finite, c)
+  machine_learning\validation\01_feature_readiness_audit.py:160:                ).alias(f"{name}__min"),
+  machine_learning\validation\01_feature_readiness_audit.py:161:
+  machine_learning\validation\01_feature_readiness_audit.py:201:
+  machine_learning\validation\01_feature_readiness_audit.py:202:                "mean": stats[f"{name}__mean"],
+  machine_learning\validation\01_feature_readiness_audit.py:203:
+> machine_learning\validation\01_feature_readiness_audit.py:204:                "stddev": stats[f"{name}__stddev"],
+  machine_learning\validation\01_feature_readiness_audit.py:205:
+  machine_learning\validation\01_feature_readiness_audit.py:206:                "min": stats[f"{name}__min"],
+  machine_learning\validation\01_feature_readiness_audit.py:207:
+  machine_learning\validation\01_feature_readiness_audit.py:208:                "p01": values[0] if len(values) > 0 else None,
+  machine_learning\validation\01_feature_readiness_audit.py:209:
+  machine_learning\validation\02_validate_zscores_and_events.py:23:     "timestamp": "2026-01-11 08:56"},
+  machine_learning\validation\02_validate_zscores_and_events.py:24:]
+  machine_learning\validation\02_validate_zscores_and_events.py:25:Z_COLUMNS = [
+> machine_learning\validation\02_validate_zscores_and_events.py:26:    "return_zscore_5m", "return_zscore_15m", "return_zscore_60m",
+  machine_learning\validation\02_validate_zscores_and_events.py:27:    "volume_zscore_5m", "volume_zscore_15m", "volume_zscore_60m",
+  machine_learning\validation\02_validate_zscores_and_events.py:28:    "trades_zscore_5m", "trades_zscore_15m", "trades_zscore_60m",
+  machine_learning\validation\02_validate_zscores_and_events.py:29:]
+  machine_learning\validation\02_validate_zscores_and_events.py:30:
+  machine_learning\validation\02_validate_zscores_and_events.py:31:
+  machine_learning\validation\02_validate_zscores_and_events.py:136:        )
+  machine_learning\validation\02_validate_zscores_and_events.py:137:        ret_count = F.count("_recomputed_log_return").over(rolling)
+  machine_learning\validation\02_validate_zscores_and_events.py:138:        ret_mean = F.avg("_recomputed_log_return").over(rolling)
+> machine_learning\validation\02_validate_zscores_and_events.py:139:        ret_std = F.stddev_samp("_recomputed_log_return").over(rolling)
+  machine_learning\validation\02_validate_zscores_and_events.py:140:        vol_count = F.count("base_volume").over(rolling)
+  machine_learning\validation\02_validate_zscores_and_events.py:141:        vol_mean = F.avg("base_volume").over(rolling)
+> machine_learning\validation\02_validate_zscores_and_events.py:142:        vol_std = F.stddev_samp("base_volume").over(rolling)
+  machine_learning\validation\02_validate_zscores_and_events.py:143:        trade_count = F.count("trade_count").over(rolling)
+  machine_learning\validation\02_validate_zscores_and_events.py:144:        trade_mean = F.avg("trade_count").over(rolling)
+> machine_learning\validation\02_validate_zscores_and_events.py:145:        trade_std = F.stddev_samp("trade_count").over(rolling)
+  machine_learning\validation\02_validate_zscores_and_events.py:146:
+  machine_learning\validation\02_validate_zscores_and_events.py:147:        history = (
+  machine_learning\validation\02_validate_zscores_and_events.py:148:            history
+  machine_learning\validation\02_validate_zscores_and_events.py:149:            .withColumn(
+  machine_learning\validation\02_validate_zscores_and_events.py:150:                f"_recomputed_volatility_{minutes}m",
+  machine_learning\validation\02_validate_zscores_and_events.py:151:                F.when(ret_count == minutes, ret_std),
+  machine_learning\validation\02_validate_zscores_and_events.py:152:            )
+  machine_learning\validation\02_validate_zscores_and_events.py:153:            .withColumn(
+> machine_learning\validation\02_validate_zscores_and_events.py:154:                f"_recomputed_return_zscore_{minutes}m",
+  machine_learning\validation\02_validate_zscores_and_events.py:155:                F.when(
+  machine_learning\validation\02_validate_zscores_and_events.py:156:                    (ret_count == minutes) & (ret_std > 0)
+  machine_learning\validation\02_validate_zscores_and_events.py:157:                    & F.col("_recomputed_log_return").isNotNull(),
+  machine_learning\validation\02_validate_zscores_and_events.py:158:                    (F.col("_recomputed_log_return") - ret_mean) / ret_std,
+  machine_learning\validation\02_validate_zscores_and_events.py:159:                ),
+  machine_learning\validation\02_validate_zscores_and_events.py:193:    for minutes in (5, 15, 60):
+  machine_learning\validation\02_validate_zscores_and_events.py:194:        pairs = [
+  machine_learning\validation\02_validate_zscores_and_events.py:195:            (f"volatility_{minutes}m", f"_recomputed_volatility_{minutes}m"),
+> machine_learning\validation\02_validate_zscores_and_events.py:196:            (f"return_zscore_{minutes}m", f"_recomputed_return_zscore_{minutes}m"),
+  machine_learning\validation\02_validate_zscores_and_events.py:197:            (f"volume_zscore_{minutes}m", f"_recomputed_volume_zscore_{minutes}m"),
+  machine_learning\validation\02_validate_zscores_and_events.py:198:            (f"trades_zscore_{minutes}m", f"_recomputed_trades_zscore_{minutes}m"),
+  machine_learning\validation\02_validate_zscores_and_events.py:199:        ]
+  machine_learning\validation\02_validate_zscores_and_events.py:200:        for stored_name, recomputed_name in pairs:
+  machine_learning\validation\02_validate_zscores_and_events.py:201:            checks[stored_name] = compare(
+  machine_learning\validation\02_validate_zscores_and_events.py:210:        "open_time", "open", "high", "low", "close",
+  machine_learning\validation\02_validate_zscores_and_events.py:211:        "base_volume", "trade_count", "taker_buy_ratio",
+  machine_learning\validation\02_validate_zscores_and_events.py:212:        "log_return_1m", "_recomputed_log_return",
+> machine_learning\validation\02_validate_zscores_and_events.py:213:        "return_zscore_60m", "volume_zscore_15m",
+  machine_learning\validation\02_validate_zscores_and_events.py:214:        "volume_zscore_60m", "trades_zscore_15m", "trades_zscore_60m",
+  machine_learning\validation\02_validate_zscores_and_events.py:215:    ).orderBy("open_time_us").collect()
+  machine_learning\validation\02_validate_zscores_and_events.py:216:
+  machine_learning\validation\02_validate_zscores_and_events.py:217:    result = {
+  machine_learning\validation\02_validate_zscores_and_events.py:218:        "event": event["label"],
+  machine_learning\validation\02_validate_zscores_and_events.py:236:            f"{name}": row.get(name) for name in Z_COLUMNS
+  machine_learning\validation\02_validate_zscores_and_events.py:237:        },
+  machine_learning\validation\02_validate_zscores_and_events.py:238:        "recomputed_zscores": {
+> machine_learning\validation\02_validate_zscores_and_events.py:239:            f"return_zscore_{m}m": row.get(f"_recomputed_return_zscore_{m}m")
+  machine_learning\validation\02_validate_zscores_and_events.py:240:            for m in (5, 15, 60)
+  machine_learning\validation\02_validate_zscores_and_events.py:241:        } | {
+  machine_learning\validation\02_validate_zscores_and_events.py:242:            f"volume_zscore_{m}m": row.get(f"_recomputed_volume_zscore_{m}m")
+  machine_learning\validation\02_validate_zscores_and_events.py:243:            for m in (5, 15, 60)
+  machine_learning\validation\02_validate_zscores_and_events.py:244:        } | {
+  machine_learning\validation\02_validate_zscores_and_events.py:352:                "close": item.get("close"),
+  machine_learning\validation\02_validate_zscores_and_events.py:353:                "base_volume": item.get("base_volume"),
+  machine_learning\validation\02_validate_zscores_and_events.py:354:                "trade_count": item.get("trade_count"),
+> machine_learning\validation\02_validate_zscores_and_events.py:355:                "return_zscore_60m": item.get("stored_zscores", {}).get("return_zscore_60m"),
+  machine_learning\validation\02_validate_zscores_and_events.py:356:                "volume_zscore_15m": item.get("stored_zscores", {}).get("volume_zscore_15m"),
+  machine_learning\validation\02_validate_zscores_and_events.py:357:                "volume_zscore_60m": item.get("stored_zscores", {}).get("volume_zscore_60m"),
+  machine_learning\validation\02_validate_zscores_and_events.py:358:                "trades_zscore_15m": item.get("stored_zscores", {}).get("trades_zscore_15m"),
+  machine_learning\validation\02_validate_zscores_and_events.py:359:                "trades_zscore_60m": item.get("stored_zscores", {}).get("trades_zscore_60m"),
+  machine_learning\validation\02_validate_zscores_and_events.py:360:            } for item in event_results]
+  machine_learning\validation\02_validate_zscores_and_events.py:372:            "symbols": symbol_rows,
+  machine_learning\validation\02_validate_zscores_and_events.py:373:            "rolling_windows_minutes": config["rolling_windows_minutes"],
+  machine_learning\validation\02_validate_zscores_and_events.py:374:            "low_std_floor_decimal_diagnostic_only": low_std_floor,
+> machine_learning\validation\02_validate_zscores_and_events.py:375:            "short_window_return_zscore_policy": (
+> machine_learning\validation\02_validate_zscores_and_events.py:376:                "return_zscore_5m is excluded from the primary rule detector "
+  machine_learning\validation\02_validate_zscores_and_events.py:377:                "because event checks show the need to diagnose near-zero "
+  machine_learning\validation\02_validate_zscores_and_events.py:378:                "short-window return standard deviations."
+  machine_learning\validation\02_validate_zscores_and_events.py:379:            ),
+  machine_learning\validation\02_validate_zscores_and_events.py:380:            "event_checks_pass": checks_pass,
+  machine_learning\validation\02_validate_zscores_and_events.py:381:            "events": event_results,
+  machine_learning\validation\02_zscore_stability_audit.py:247:            print("=" * 70)
+  machine_learning\validation\02_zscore_stability_audit.py:248:
+  machine_learning\validation\02_zscore_stability_audit.py:249:            stored_column = (
+> machine_learning\validation\02_zscore_stability_audit.py:250:                f"return_zscore_{minutes}m"
+  machine_learning\validation\02_zscore_stability_audit.py:251:            )
+  machine_learning\validation\02_zscore_stability_audit.py:252:
+  machine_learning\validation\02_zscore_stability_audit.py:253:            if stored_column not in df.columns:
+  machine_learning\validation\02_zscore_stability_audit.py:254:                raise ValueError(
+  machine_learning\validation\02_zscore_stability_audit.py:255:                    f"Missing stored feature: {stored_column}"
+  machine_learning\validation\02_zscore_stability_audit.py:295:
+  machine_learning\validation\02_zscore_stability_audit.py:296:                .withColumn(
+  machine_learning\validation\02_zscore_stability_audit.py:297:                    "_past_std",
+> machine_learning\validation\02_zscore_stability_audit.py:298:                    F.stddev_samp(
+  machine_learning\validation\02_zscore_stability_audit.py:299:                        "log_return_1m"
+  machine_learning\validation\02_zscore_stability_audit.py:300:                    ).over(rolling_window),
+  machine_learning\validation\02_zscore_stability_audit.py:301:                )
+  machine_learning\validation\02_zscore_stability_audit.py:302:
+  machine_learning\validation\02_zscore_stability_audit.py:303:                .withColumn(
+  machine_learning\validation\03_inspect_extreme_events.py:57:        "volatility_5m",
+  machine_learning\validation\03_inspect_extreme_events.py:58:        "volatility_15m",
+  machine_learning\validation\03_inspect_extreme_events.py:59:        "volatility_60m",
+> machine_learning\validation\03_inspect_extreme_events.py:60:        "return_zscore_5m",
+> machine_learning\validation\03_inspect_extreme_events.py:61:        "return_zscore_15m",
+> machine_learning\validation\03_inspect_extreme_events.py:62:        "return_zscore_60m",
+  machine_learning\validation\03_inspect_extreme_events.py:63:        "volume_zscore_15m",
+  machine_learning\validation\03_inspect_extreme_events.py:64:        "volume_zscore_60m",
+  machine_learning\validation\03_inspect_extreme_events.py:65:        "trades_zscore_15m",
+  machine_learning\validation\03_inspect_extreme_events.py:66:        "trades_zscore_60m",
+  machine_learning\validation\03_inspect_extreme_events.py:67:    ]
+  machine_learning\validation\04_audit_august_event.py:33:    wanted = [
+  machine_learning\validation\04_audit_august_event.py:34:        "symbol", "open_time", "open_time_us", "split",
+  machine_learning\validation\04_audit_august_event.py:35:        "close", "base_volume", "trade_count",
+> machine_learning\validation\04_audit_august_event.py:36:        "log_return_1m", "return_zscore_5m",
+> machine_learning\validation\04_audit_august_event.py:37:        "return_zscore_15m", "return_zscore_60m",
+  machine_learning\validation\04_audit_august_event.py:38:        "volume_zscore_15m", "volume_zscore_60m",
+  machine_learning\validation\04_audit_august_event.py:39:        "trades_zscore_15m", "trades_zscore_60m",
+  machine_learning\validation\04_audit_august_event.py:40:        "rule_score", "rule_alert",
+  machine_learning\validation\04_audit_august_event.py:41:        "iforest_score", "iforest_alert",
+  machine_learning\validation\04_audit_august_event.py:42:        "kmeans_distance_score", "kmeans_alert"
+  machine_learning\validation\04_extract_low_std_observations.py:40:    )
+  machine_learning\validation\04_extract_low_std_observations.py:41:    .withColumn(
+  machine_learning\validation\04_extract_low_std_observations.py:42:        "past_std",
+> machine_learning\validation\04_extract_low_std_observations.py:43:        F.stddev_samp("log_return_1m").over(window)
+  machine_learning\validation\04_extract_low_std_observations.py:44:    )
+  machine_learning\validation\04_extract_low_std_observations.py:45:    .withColumn(
+  machine_learning\validation\04_extract_low_std_observations.py:46:        "recomputed_zscore",
+  machine_learning\validation\04_extract_low_std_observations.py:47:        (F.col("log_return_1m") - F.col("past_mean"))
+  machine_learning\validation\04_extract_low_std_observations.py:48:        / F.col("past_std")
+  machine_learning\validation\04_inspect_low_variance_event.py:58:        F.max("close").alias("maximum_close"),
+  machine_learning\validation\04_inspect_low_variance_event.py:59:        F.sum("base_volume").alias("total_base_volume"),
+  machine_learning\validation\04_inspect_low_variance_event.py:60:        F.sum("trade_count").alias("total_trades"),
+> machine_learning\validation\04_inspect_low_variance_event.py:61:        F.stddev_samp("log_return_1m").alias(
+  machine_learning\validation\04_inspect_low_variance_event.py:62:            "recomputed_std"
+  machine_learning\validation\04_inspect_low_variance_event.py:63:        ),
+  machine_learning\validation\04_inspect_low_variance_event.py:64:        F.min("base_volume").alias("minimum_volume"),
+  machine_learning\validation\04_inspect_low_variance_event.py:65:        F.max("base_volume").alias("maximum_volume"),
+  machine_learning\validation\04_inspect_low_variance_event.py:66:    ).show(truncate=False)
+  machine_learning\validation\04_inspect_low_variance_event.py:77:            "open_time", "open", "high", "low", "close",
+  machine_learning\validation\04_inspect_low_variance_event.py:78:            "base_volume", "quote_volume", "trade_count",
+  machine_learning\validation\04_inspect_low_variance_event.py:79:            "log_return_1m", "volatility_60m",
+> machine_learning\validation\04_inspect_low_variance_event.py:80:            "return_zscore_60m"
+  machine_learning\validation\04_inspect_low_variance_event.py:81:        ]
+  machine_learning\validation\04_inspect_low_variance_event.py:82:        if c in df.columns
+  machine_learning\validation\04_inspect_low_variance_event.py:83:    ]
+  machine_learning\validation\04_inspect_low_variance_event.py:84:
+  machine_learning\validation\04_inspect_low_variance_event.py:85:    event.select(*event_columns).show(
+  machine_learning\validation\05_inspect_low_std_scored_rows.py:22:columns_to_inspect = [
+  machine_learning\validation\05_inspect_low_std_scored_rows.py:23:    "symbol",
+  machine_learning\validation\05_inspect_low_std_scored_rows.py:24:    "open_time",
+> machine_learning\validation\05_inspect_low_std_scored_rows.py:25:    "return_zscore_60m",
+  machine_learning\validation\05_inspect_low_std_scored_rows.py:26:    "volume_zscore_15m",
+  machine_learning\validation\05_inspect_low_std_scored_rows.py:27:    "volume_zscore_60m",
+  machine_learning\validation\05_inspect_low_std_scored_rows.py:28:    "trades_zscore_15m",
+  machine_learning\validation\05_inspect_low_std_scored_rows.py:29:    "trades_zscore_60m",
+  machine_learning\validation\05_inspect_low_std_scored_rows.py:30:    "rule_score",
+  machine_learning\validation\06_volatility_floor_sensitivity.py:20:    "volume_change_1m", "trades_change_1m",
+  machine_learning\validation\06_volatility_floor_sensitivity.py:21:    "taker_buy_ratio", "hour_sin", "hour_cos",
+  machine_learning\validation\06_volatility_floor_sensitivity.py:22:    "volatility_5m", "volatility_15m",
+> machine_learning\validation\06_volatility_floor_sensitivity.py:23:    "volatility_60m", "return_zscore_60m",
+  machine_learning\validation\06_volatility_floor_sensitivity.py:24:    "volume_zscore_5m", "volume_zscore_15m",
+  machine_learning\validation\06_volatility_floor_sensitivity.py:25:    "volume_zscore_60m", "trades_zscore_5m",
+  machine_learning\validation\06_volatility_floor_sensitivity.py:26:    "trades_zscore_15m", "trades_zscore_60m",
+  machine_learning\validation\06_volatility_floor_sensitivity.py:27:]
+  machine_learning\validation\06_volatility_floor_sensitivity.py:28:
+  machine_learning\validation\06_volatility_floor_sensitivity.py:66:        )
+  machine_learning\validation\06_volatility_floor_sensitivity.py:67:        .withColumn(
+  machine_learning\validation\06_volatility_floor_sensitivity.py:68:            "_past_std",
+> machine_learning\validation\06_volatility_floor_sensitivity.py:69:            F.stddev_samp("log_return_1m").over(window)
+  machine_learning\validation\06_volatility_floor_sensitivity.py:70:        )
+  machine_learning\validation\06_volatility_floor_sensitivity.py:71:    )
+  machine_learning\validation\06_volatility_floor_sensitivity.py:72:
+  machine_learning\validation\06_volatility_floor_sensitivity.py:73:    # Apply the same strict finite/non-null policy.
+  machine_learning\validation\06_volatility_floor_sensitivity.py:74:    valid = []
+  machine_learning\validation\06_volatility_floor_sensitivity.py:118:    )
+  machine_learning\validation\06_volatility_floor_sensitivity.py:119:
+  machine_learning\validation\06_volatility_floor_sensitivity.py:120:    # Original rule signals.
+> machine_learning\validation\06_volatility_floor_sensitivity.py:121:    original_z = F.col("return_zscore_60m")
+  machine_learning\validation\06_volatility_floor_sensitivity.py:122:
+  machine_learning\validation\06_volatility_floor_sensitivity.py:123:    volume_signal = (
+  machine_learning\validation\06_volatility_floor_sensitivity.py:124:        F.greatest(
+  machine_learning\validation\06_volatility_floor_sensitivity.py:125:            F.col("volume_zscore_15m"),
+  machine_learning\validation\06_volatility_floor_sensitivity.py:126:            F.col("volume_zscore_60m")
+  machine_learning\validation\06_volatility_floor_sensitivity.py:256:            "symbol",
+  machine_learning\validation\06_volatility_floor_sensitivity.py:257:            "open_time",
+  machine_learning\validation\06_volatility_floor_sensitivity.py:258:            "floor",
+> machine_learning\validation\06_volatility_floor_sensitivity.py:259:            "return_zscore_60m",
+  machine_learning\validation\06_volatility_floor_sensitivity.py:260:            "_adjusted_z",
+  machine_learning\validation\06_volatility_floor_sensitivity.py:261:            "_original_alert",
+  machine_learning\validation\06_volatility_floor_sensitivity.py:262:            "_candidate_alert",
+  machine_learning\validation\06_volatility_floor_sensitivity.py:263:            "_adjusted_score"
+  machine_learning\validation\06_volatility_floor_sensitivity.py:264:        )
+  machine_learning\validation\07_training_volatility_distribution_audit.py:138:                    F.min("std").alias("minimum"),
+  machine_learning\validation\07_training_volatility_distribution_audit.py:139:                    F.max("std").alias("maximum"),
+  machine_learning\validation\07_training_volatility_distribution_audit.py:140:                    F.avg("std").alias("mean"),
+> machine_learning\validation\07_training_volatility_distribution_audit.py:141:                    F.stddev_samp("std").alias("stddev")
+  machine_learning\validation\07_training_volatility_distribution_audit.py:142:                )
+  machine_learning\validation\07_training_volatility_distribution_audit.py:143:                .first()
+  machine_learning\validation\07_training_volatility_distribution_audit.py:144:                .asDict()
+  machine_learning\validation\07_training_volatility_distribution_audit.py:145:            )
+  machine_learning\validation\07_training_volatility_distribution_audit.py:146:
+  machine_learning\validation\07_training_volatility_distribution_audit.py:158:                "minimum_positive_std": stats["minimum"],
+  machine_learning\validation\07_training_volatility_distribution_audit.py:159:                "maximum_positive_std": stats["maximum"],
+  machine_learning\validation\07_training_volatility_distribution_audit.py:160:                "mean_std": stats["mean"],
+> machine_learning\validation\07_training_volatility_distribution_audit.py:161:                "stddev_of_volatility": stats["stddev"]
+  machine_learning\validation\07_training_volatility_distribution_audit.py:162:            }
+  machine_learning\validation\07_training_volatility_distribution_audit.py:163:
+  machine_learning\validation\07_training_volatility_distribution_audit.py:164:            for name, value in zip(
+  machine_learning\validation\07_training_volatility_distribution_audit.py:165:                PERCENTILE_NAMES,
+  machine_learning\validation\07_training_volatility_distribution_audit.py:166:                quantile_values
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:46:
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:47:        required = {
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:48:            "symbol", "split", "open_time_us",
+> machine_learning\validation\08_low_volatility_floor_impact_audit.py:49:            "volatility_60m", "return_zscore_60m",
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:50:            "volume_zscore_15m", "volume_zscore_60m",
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:51:            "trades_zscore_15m", "trades_zscore_60m"
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:52:        }
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:53:
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:54:        missing = required - set(df.columns)
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:64:        )
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:65:
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:66:        std = F.col("volatility_60m").cast("double")
+> machine_learning\validation\08_low_volatility_floor_impact_audit.py:67:        z = F.col("return_zscore_60m").cast("double")
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:68:        abs_z = F.abs(z)
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:69:
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:70:        price = F.when(
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:71:            abs_z >= threshold, 1
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:72:        ).otherwise(0)
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:195:            )
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:196:            .select(
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:197:                "symbol", "split", "open_time_us",
+> machine_learning\validation\08_low_volatility_floor_impact_audit.py:198:                "volatility_60m", "return_zscore_60m"
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:199:            )
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:200:            .collect()
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:201:        )
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:202:
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:203:        event_results = []
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:207:            event_data = event.asDict()
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:208:
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:209:            std_value = event_data["volatility_60m"]
+> machine_learning\validation\08_low_volatility_floor_impact_audit.py:210:            z_value = event_data["return_zscore_60m"]
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:211:
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:212:            for floor in FLOORS:
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:213:
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:214:                reliable = (
+  machine_learning\validation\08_low_volatility_floor_impact_audit.py:215:                    std_value is not None
+  streaming\common\phase6_contract.py:18:    "volatility_5m",
+  streaming\common\phase6_contract.py:19:    "volatility_15m",
+  streaming\common\phase6_contract.py:20:    "volatility_60m",
+> streaming\common\phase6_contract.py:21:    "return_zscore_60m",
+  streaming\common\phase6_contract.py:22:    "volume_zscore_5m",
+  streaming\common\phase6_contract.py:23:    "volume_zscore_15m",
+  streaming\common\phase6_contract.py:24:    "volume_zscore_60m",
+  streaming\common\phase6_contract.py:25:    "trades_zscore_5m",
+  streaming\common\phase6_contract.py:26:    "trades_zscore_15m",
+  streaming\common\phase6_contract.py:30:SIGNED_LOG_FEATURES = {
+  streaming\common\phase6_contract.py:31:    "volume_change_1m",
+  streaming\common\phase6_contract.py:32:    "trades_change_1m",
+> streaming\common\phase6_contract.py:33:    "return_zscore_60m",
+  streaming\common\phase6_contract.py:34:    "volume_zscore_5m",
+  streaming\common\phase6_contract.py:35:    "volume_zscore_15m",
+  streaming\common\phase6_contract.py:36:    "volume_zscore_60m",
+  streaming\common\phase6_contract.py:37:    "trades_zscore_5m",
+  streaming\common\phase6_contract.py:38:    "trades_zscore_15m",
+  streaming\scripts\phase6_runtime_probe.py:23:    bundles = pipeline._load_models(str(ROOT / "models/anomaly_detection"), config["symbols"])
+  streaming\scripts\phase6_runtime_probe.py:24:    feature_audit = json.loads((ROOT / "docs/feature_engineering/feature_audit.json").read_text(encoding="utf-8"))
+  streaming\scripts\phase6_runtime_probe.py:25:    raw_features = feature_audit["feature_columns"]
+> streaming\scripts\phase6_runtime_probe.py:26:    if set(raw_features) != set(BASE_FEATURES) | {"hour_utc", "simple_return_1m", "return_zscore_5m", "return_zscore_15m"}:
+  streaming\scripts\phase6_runtime_probe.py:27:        raise ValueError("Historical feature list differs from the 21-feature contract")
+  streaming\scripts\phase6_runtime_probe.py:28:
+  streaming\scripts\phase6_runtime_probe.py:29:    spark = (SparkSession.builder.appName("BinancePhase6RuntimeIntegrationTest")
+  streaming\scripts\phase6_runtime_probe.py:30:             .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+  streaming\scripts\phase6_runtime_probe.py:31:             .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+  streaming\scripts\phase6_runtime_probe.py:64:                    raise ValueError(f"{row.symbol} {row.open_time} {name}: {target} expected, got {value}")
+  streaming\scripts\phase6_runtime_probe.py:65:                max_diff[name] = max(max_diff[name], abs(value - target))
+  streaming\scripts\phase6_runtime_probe.py:66:            expected_flags = rule_signals(
+> streaming\scripts\phase6_runtime_probe.py:67:                ref.return_zscore_60m, ref.volume_zscore_15m, ref.volume_zscore_60m,
+  streaming\scripts\phase6_runtime_probe.py:68:                ref.trades_zscore_15m, ref.trades_zscore_60m,
+  streaming\scripts\phase6_runtime_probe.py:69:                config["rule_zscore_threshold"], config["extreme_price_zscore_threshold"])
+  streaming\scripts\phase6_runtime_probe.py:70:            if expected_flags != (row.rule_price_signal, row.rule_volume_signal, row.rule_activity_signal, row.rule_alert):
+  streaming\scripts\phase6_runtime_probe.py:71:                raise ValueError(f"Rule mismatch for {row.symbol} at {row.open_time}")
+  streaming\scripts\phase6_runtime_probe.py:72:
+  streaming\spark\03_run_phase6_pipeline.py:463:        rolling = Window.partitionBy("symbol").orderBy("open_time").rowsBetween(-minutes, -1)
+  streaming\spark\03_run_phase6_pipeline.py:464:        return_count = F.count("log_return_1m").over(rolling)
+  streaming\spark\03_run_phase6_pipeline.py:465:        return_mean = F.avg("log_return_1m").over(rolling)
+> streaming\spark\03_run_phase6_pipeline.py:466:        return_std = F.stddev_samp("log_return_1m").over(rolling)
+  streaming\spark\03_run_phase6_pipeline.py:467:        volume_count = F.count("_volume_for_stats").over(rolling)
+  streaming\spark\03_run_phase6_pipeline.py:468:        volume_mean = F.avg("_volume_for_stats").over(rolling)
+> streaming\spark\03_run_phase6_pipeline.py:469:        volume_std = F.stddev_samp("_volume_for_stats").over(rolling)
+  streaming\spark\03_run_phase6_pipeline.py:470:        trades_count = F.count("_trades_for_stats").over(rolling)
+  streaming\spark\03_run_phase6_pipeline.py:471:        trades_mean = F.avg("_trades_for_stats").over(rolling)
+> streaming\spark\03_run_phase6_pipeline.py:472:        trades_std = F.stddev_samp("_trades_for_stats").over(rolling)
+  streaming\spark\03_run_phase6_pipeline.py:473:        enriched = (enriched
+  streaming\spark\03_run_phase6_pipeline.py:474:            .withColumn(
+  streaming\spark\03_run_phase6_pipeline.py:475:                f"volatility_{minutes}m",
+  streaming\spark\03_run_phase6_pipeline.py:476:                F.when(F.col("_consecutive_minute") & (return_count == minutes), return_std),
+  streaming\spark\03_run_phase6_pipeline.py:477:            )
+  streaming\spark\03_run_phase6_pipeline.py:492:        # The short return Z-scores are diagnostic columns only. The trained
+  streaming\spark\03_run_phase6_pipeline.py:493:        # 17-element vector deliberately excludes these unstable inputs.
+  streaming\spark\03_run_phase6_pipeline.py:494:        enriched = enriched.withColumn(
+> streaming\spark\03_run_phase6_pipeline.py:495:            f"return_zscore_{minutes}m",
+  streaming\spark\03_run_phase6_pipeline.py:496:            F.when(
+  streaming\spark\03_run_phase6_pipeline.py:497:                F.col("_consecutive_minute") & (return_count == minutes) & (return_std > 0),
+  streaming\spark\03_run_phase6_pipeline.py:498:                (F.col("log_return_1m") - return_mean) / return_std,
+  streaming\spark\03_run_phase6_pipeline.py:499:            ),
+  streaming\spark\03_run_phase6_pipeline.py:500:        )
+  streaming\spark\03_run_phase6_pipeline.py:517:    low_std_floor = float(config["low_std_floor_decimal"])
+  streaming\spark\03_run_phase6_pipeline.py:518:    price_usable = F.col("volatility_60m") >= F.lit(low_std_floor)
+  streaming\spark\03_run_phase6_pipeline.py:519:    # Phase 4 records the floor as a diagnostic only. Preserve its exact rule.
+> streaming\spark\03_run_phase6_pipeline.py:520:    price_strength = F.abs(F.col("return_zscore_60m"))
+  streaming\spark\03_run_phase6_pipeline.py:521:    volume_strength = F.greatest(F.col("volume_zscore_15m"), F.col("volume_zscore_60m"))
+  streaming\spark\03_run_phase6_pipeline.py:522:    activity_strength = F.greatest(F.col("trades_zscore_15m"), F.col("trades_zscore_60m"))
+  streaming\spark\03_run_phase6_pipeline.py:523:    enriched = (enriched
+  streaming\spark\03_run_phase6_pipeline.py:524:        .withColumn("price_zscore_usable", price_usable.cast("int"))
+  streaming\spark\03_run_phase6_pipeline.py:525:        .withColumn("rule_price_signal", (price_strength >= z_threshold).cast("int"))
+  streaming\tests\test_phase6_contract.py:15:class Phase6FeatureContractTests(unittest.TestCase):
+  streaming\tests\test_phase6_contract.py:16:    def test_feature_order_matches_phase5_contract(self):
+  streaming\tests\test_phase6_contract.py:17:        self.assertEqual(len(BASE_FEATURES), 17)
+> streaming\tests\test_phase6_contract.py:18:        self.assertEqual(ML_FEATURES[10], "ml__return_zscore_60m")
+  streaming\tests\test_phase6_contract.py:19:        preparation = Path(__file__).resolve().parents[2] / "machine_learning/preparation/01_prepare_detection_dataset.py"
+  streaming\tests\test_phase6_contract.py:20:        constants = {}
+  streaming\tests\test_phase6_contract.py:21:        for node in ast.parse(preparation.read_text(encoding="utf-8")).body:
+  streaming\tests\test_phase6_contract.py:22:            if isinstance(node, ast.Assign):
+  streaming\tests\test_phase6_contract.py:23:                for target in node.targets:
+  tests\audit_feature_dataset.py:37:for n in (5, 15, 60):
+  tests\audit_feature_dataset.py:38:    features.extend([
+  tests\audit_feature_dataset.py:39:        f"volatility_{n}m",
+> tests\audit_feature_dataset.py:40:        f"return_zscore_{n}m",
+  tests\audit_feature_dataset.py:41:        f"volume_zscore_{n}m",
+  tests\audit_feature_dataset.py:42:        f"trades_zscore_{n}m",
+  tests\audit_feature_dataset.py:43:    ])
+  tests\audit_feature_dataset.py:44:
+  tests\audit_feature_dataset.py:45:try:
+  tests\compare_zscore_lookbacks.py:24:
+  tests\compare_zscore_lookbacks.py:25:    required = [
+  tests\compare_zscore_lookbacks.py:26:        "symbol", "open_time_us", "log_return_1m",
+> tests\compare_zscore_lookbacks.py:27:        "return_zscore_5m", "close",
+  tests\compare_zscore_lookbacks.py:28:        "base_volume", "trade_count"
+  tests\compare_zscore_lookbacks.py:29:    ]
+  tests\compare_zscore_lookbacks.py:30:
+  tests\compare_zscore_lookbacks.py:31:    missing = [c for c in required if c not in df.columns]
+  tests\compare_zscore_lookbacks.py:32:
+  tests\compare_zscore_lookbacks.py:54:            )
+  tests\compare_zscore_lookbacks.py:55:            .withColumn(
+  tests\compare_zscore_lookbacks.py:56:                "_std",
+> tests\compare_zscore_lookbacks.py:57:                F.stddev_samp("log_return_1m").over(w)
+  tests\compare_zscore_lookbacks.py:58:            )
+  tests\compare_zscore_lookbacks.py:59:            .withColumn(
+  tests\compare_zscore_lookbacks.py:60:                "_min_close",
+  tests\compare_zscore_lookbacks.py:61:                F.min("close").over(w)
+  tests\compare_zscore_lookbacks.py:62:            )
+  tests\compare_zscore_lookbacks.py:98:
+  tests\compare_zscore_lookbacks.py:99:                F.sum(
+  tests\compare_zscore_lookbacks.py:100:                    F.when(zero, 1).otherwise(0)
+> tests\compare_zscore_lookbacks.py:101:                ).alias("zero_stddev"),
+  tests\compare_zscore_lookbacks.py:102:
+  tests\compare_zscore_lookbacks.py:103:                F.sum(
+  tests\compare_zscore_lookbacks.py:104:                    F.when(
+  tests\compare_zscore_lookbacks.py:105:                        zero &
+  tests\compare_zscore_lookbacks.py:106:                        (F.abs(
+  tests\diagnose_phase3_nulls.py:8:    "simple_return_1m", "log_return_1m", "abs_log_return",
+  tests\diagnose_phase3_nulls.py:9:    "volume_change_1m", "trades_change_1m",
+  tests\diagnose_phase3_nulls.py:10:    "taker_buy_ratio", "hour_utc", "hour_sin", "hour_cos",
+> tests\diagnose_phase3_nulls.py:11:    "volatility_5m", "return_zscore_5m",
+  tests\diagnose_phase3_nulls.py:12:    "volume_zscore_5m", "trades_zscore_5m",
+> tests\diagnose_phase3_nulls.py:13:    "volatility_15m", "return_zscore_15m",
+  tests\diagnose_phase3_nulls.py:14:    "volume_zscore_15m", "trades_zscore_15m",
+> tests\diagnose_phase3_nulls.py:15:    "volatility_60m", "return_zscore_60m",
+  tests\diagnose_phase3_nulls.py:16:    "volume_zscore_60m", "trades_zscore_60m"
+  tests\diagnose_phase3_nulls.py:17:]
+  tests\diagnose_phase3_nulls.py:18:
+  tests\diagnose_phase3_nulls.py:19:spark = (
+  tests\diagnose_phase3_nulls.py:20:    SparkSession.builder
+  tests\diagnose_return_zscore5.py:38:        )
+  tests\diagnose_return_zscore5.py:39:        .withColumn(
+  tests\diagnose_return_zscore5.py:40:            "_std_samp",
+> tests\diagnose_return_zscore5.py:41:            F.stddev_samp("log_return_1m").over(w)
+  tests\diagnose_return_zscore5.py:42:        )
+  tests\diagnose_return_zscore5.py:43:        .withColumn(
+  tests\diagnose_return_zscore5.py:44:            "_std_pop",
+> tests\diagnose_return_zscore5.py:45:            F.stddev_pop("log_return_1m").over(w)
+  tests\diagnose_return_zscore5.py:46:        )
+  tests\diagnose_return_zscore5.py:47:        .withColumn(
+  tests\diagnose_return_zscore5.py:48:            "_history_min",
+  tests\diagnose_return_zscore5.py:49:            F.min("log_return_1m").over(w)
+  tests\diagnose_return_zscore5.py:50:        )
+  tests\diagnose_return_zscore5.py:73:        )
+  tests\diagnose_return_zscore5.py:74:        .when(
+  tests\diagnose_return_zscore5.py:75:            F.col("_std_samp").isNull(),
+> tests\diagnose_return_zscore5.py:76:            "STDDEV_NULL"
+  tests\diagnose_return_zscore5.py:77:        )
+  tests\diagnose_return_zscore5.py:78:        .when(
+  tests\diagnose_return_zscore5.py:79:            F.isnan("_std_samp"),
+> tests\diagnose_return_zscore5.py:80:            "STDDEV_NAN"
+  tests\diagnose_return_zscore5.py:81:        )
+  tests\diagnose_return_zscore5.py:82:        .when(
+  tests\diagnose_return_zscore5.py:83:            F.col("_std_samp") == 0,
+> tests\diagnose_return_zscore5.py:84:            "ZERO_STDDEV"
+  tests\diagnose_return_zscore5.py:85:        )
+  tests\diagnose_return_zscore5.py:86:        .otherwise("OTHER_NULL")
+  tests\diagnose_return_zscore5.py:87:    )
+  tests\diagnose_return_zscore5.py:88:
+  tests\diagnose_return_zscore5.py:89:    nulls = (
+  tests\diagnose_return_zscore5.py:90:        diagnosed
+> tests\diagnose_return_zscore5.py:91:        .filter(F.col("return_zscore_5m").isNull())
+  tests\diagnose_return_zscore5.py:92:        .withColumn("reason", reason)
+  tests\diagnose_return_zscore5.py:93:    )
+  tests\diagnose_return_zscore5.py:94:
+  tests\diagnose_return_zscore5.py:95:    print("\n========== NULL REASONS ==========")
+  tests\diagnose_return_zscore5.py:96:
+  tests\diagnose_return_zscore5.py:159:            "history_count": r["_history_count"],
+  tests\diagnose_return_zscore5.py:160:            "previous_5_returns": history,
+  tests\diagnose_return_zscore5.py:161:            "history_mean": r["_history_mean"],
+> tests\diagnose_return_zscore5.py:162:            "sample_stddev": r["_std_samp"],
+> tests\diagnose_return_zscore5.py:163:            "population_stddev": r["_std_pop"],
+  tests\diagnose_return_zscore5.py:164:            "history_min": r["_history_min"],
+  tests\diagnose_return_zscore5.py:165:            "history_max": r["_history_max"]
+  tests\diagnose_return_zscore5.py:166:        }
+  tests\diagnose_return_zscore5.py:167:
+  tests\diagnose_return_zscore5.py:168:        details.append(item)
+  tests\diagnose_return_zscore5.py:170:        print(json.dumps(item, indent=2))
+  tests\diagnose_return_zscore5.py:171:
+  tests\diagnose_return_zscore5.py:172:    report = {
+> tests\diagnose_return_zscore5.py:173:        "feature": "return_zscore_5m",
+  tests\diagnose_return_zscore5.py:174:        "reason_counts": summary,
+  tests\diagnose_return_zscore5.py:175:        "examples": details,
+  tests\diagnose_return_zscore5.py:176:        "status": "DIAGNOSTIC_COMPLETED"
+  tests\diagnose_return_zscore5.py:177:    }
+  tests\diagnose_return_zscore5.py:178:
+  tests\diagnose_return_zscore5.py:179:    output = Path(
+  tests\diagnose_return_zscore5.py:180:        "/home/jovyan/work/docs/feature_engineering/"
+> tests\diagnose_return_zscore5.py:181:        "return_zscore_5m_investigation.json"
+  tests\diagnose_return_zscore5.py:182:    )
+  tests\diagnose_return_zscore5.py:183:
+  tests\diagnose_return_zscore5.py:184:    output.write_text(json.dumps(report, indent=2))
+  tests\diagnose_return_zscore5.py:185:
+  tests\diagnose_return_zscore5.py:186:    print("\nREPORT:", output)
+> tests\diagnose_return_zscore5.py:187:    print("RETURN_ZSCORE_INVESTIGATION_COMPLETED")
+  tests\diagnose_return_zscore5.py:188:
+  tests\diagnose_return_zscore5.py:189:finally:
+  tests\diagnose_return_zscore5.py:190:    spark.stop()
+  tests\evaluate_zscore_candidates.py:24:
+  tests\evaluate_zscore_candidates.py:25:    required = [
+  tests\evaluate_zscore_candidates.py:26:        "symbol", "open_time_us",
+> tests\evaluate_zscore_candidates.py:27:        "log_return_1m", "return_zscore_5m"
+  tests\evaluate_zscore_candidates.py:28:    ]
+  tests\evaluate_zscore_candidates.py:29:
+  tests\evaluate_zscore_candidates.py:30:    missing = [c for c in required if c not in df.columns]
+  tests\evaluate_zscore_candidates.py:31:
+  tests\evaluate_zscore_candidates.py:32:    if missing:
+  tests\evaluate_zscore_candidates.py:37:        F.col("log_return_1m").cast("double")
+  tests\evaluate_zscore_candidates.py:38:    ).withColumn(
+  tests\evaluate_zscore_candidates.py:39:        "_stored_zscore",
+> tests\evaluate_zscore_candidates.py:40:        F.col("return_zscore_5m").cast("double")
+  tests\evaluate_zscore_candidates.py:41:    ).cache()
+  tests\evaluate_zscore_candidates.py:42:
+  tests\evaluate_zscore_candidates.py:43:    df.count()
+  tests\evaluate_zscore_candidates.py:44:
+  tests\evaluate_zscore_candidates.py:45:    results = {}
+  tests\evaluate_zscore_candidates.py:63:            )
+  tests\evaluate_zscore_candidates.py:64:            .withColumn(
+  tests\evaluate_zscore_candidates.py:65:                "_std",
+> tests\evaluate_zscore_candidates.py:66:                F.stddev_samp("log_return_1m").over(w)
+  tests\evaluate_zscore_candidates.py:67:            )
+  tests\evaluate_zscore_candidates.py:68:            .withColumn(
+  tests\evaluate_zscore_candidates.py:69:                "_zscore",
+  tests\evaluate_zscore_candidates.py:70:                F.when(
+  tests\evaluate_zscore_candidates.py:71:                    (F.col("_history_count") == n)
+  tests\evaluate_zscore_candidates.py:108:                        (F.col("_history_count") == n)
+  tests\evaluate_zscore_candidates.py:109:                        & (F.col("_std") == 0), 1
+  tests\evaluate_zscore_candidates.py:110:                    ).otherwise(0)
+> tests\evaluate_zscore_candidates.py:111:                ).alias("zero_stddev"),
+  tests\evaluate_zscore_candidates.py:112:
+  tests\evaluate_zscore_candidates.py:113:                F.sum(
+  tests\evaluate_zscore_candidates.py:114:                    F.when(valid, 1).otherwise(0)
+  tests\evaluate_zscore_candidates.py:115:                ).alias("valid_zscores"),
+  tests\evaluate_zscore_candidates.py:116:
+  tests\evaluate_zscore_candidates.py:163:                for key in [
+  tests\evaluate_zscore_candidates.py:164:                    "total_candles",
+  tests\evaluate_zscore_candidates.py:165:                    "insufficient_history",
+> tests\evaluate_zscore_candidates.py:166:                    "zero_stddev",
+  tests\evaluate_zscore_candidates.py:167:                    "valid_zscores",
+  tests\evaluate_zscore_candidates.py:168:                    "abs_zscore_gt_2",
+  tests\evaluate_zscore_candidates.py:169:                    "abs_zscore_gt_3",
+  tests\evaluate_zscore_candidates.py:170:                    "abs_zscore_gt_5"
+  tests\evaluate_zscore_candidates.py:171:                ]
+  tests\inspect_feature_events.py:65:    for minutes in WINDOWS:
+  tests\inspect_feature_events.py:66:        required.update({
+  tests\inspect_feature_events.py:67:            f"volatility_{minutes}m",
+> tests\inspect_feature_events.py:68:            f"return_zscore_{minutes}m",
+  tests\inspect_feature_events.py:69:            f"volume_zscore_{minutes}m",
+  tests\inspect_feature_events.py:70:            f"trades_zscore_{minutes}m",
+  tests\inspect_feature_events.py:71:        })
+  tests\inspect_feature_events.py:72:
+  tests\inspect_feature_events.py:73:    missing = sorted(required - set(df.columns))
+  tests\inspect_feature_events.py:183:
+  tests\inspect_feature_events.py:184:        ret_count = F.count("recomputed_log_return_1m").over(rolling)
+  tests\inspect_feature_events.py:185:        ret_mean = F.avg("recomputed_log_return_1m").over(rolling)
+> tests\inspect_feature_events.py:186:        ret_std = F.stddev_samp("recomputed_log_return_1m").over(rolling)
+  tests\inspect_feature_events.py:187:
+  tests\inspect_feature_events.py:188:        vol_count = F.count("base_volume").over(rolling)
+  tests\inspect_feature_events.py:189:        vol_mean = F.avg("base_volume").over(rolling)
+> tests\inspect_feature_events.py:190:        vol_std = F.stddev_samp("base_volume").over(rolling)
+  tests\inspect_feature_events.py:191:
+  tests\inspect_feature_events.py:192:        trades_count = F.count("trade_count").over(rolling)
+  tests\inspect_feature_events.py:193:        trades_mean = F.avg("trade_count").over(rolling)
+> tests\inspect_feature_events.py:194:        trades_std = F.stddev_samp("trade_count").over(rolling)
+  tests\inspect_feature_events.py:195:
+  tests\inspect_feature_events.py:196:        history = (
+  tests\inspect_feature_events.py:197:            history
+  tests\inspect_feature_events.py:198:            # Baseline statistics, useful for diagnosing tiny standard deviations.
+  tests\inspect_feature_events.py:199:            .withColumn(f"baseline_return_count_{minutes}m", ret_count)
+  tests\inspect_feature_events.py:212:                F.when(ret_count == minutes, ret_std),
+  tests\inspect_feature_events.py:213:            )
+  tests\inspect_feature_events.py:214:            .withColumn(
+> tests\inspect_feature_events.py:215:                f"recomputed_return_zscore_{minutes}m",
+  tests\inspect_feature_events.py:216:                F.when(
+  tests\inspect_feature_events.py:217:                    (ret_count == minutes)
+  tests\inspect_feature_events.py:218:                    & (ret_std > 0)
+  tests\inspect_feature_events.py:219:                    & F.col("recomputed_log_return_1m").isNotNull(),
+  tests\inspect_feature_events.py:220:                    (F.col("recomputed_log_return_1m") - ret_mean) / ret_std,
+  tests\inspect_feature_events.py:287:                event_row.get(f"recomputed_volatility_{minutes}m"),
+  tests\inspect_feature_events.py:288:            ),
+  tests\inspect_feature_events.py:289:            compare_value(
+> tests\inspect_feature_events.py:290:                f"return_zscore_{minutes}m",
+> tests\inspect_feature_events.py:291:                event_row.get(f"return_zscore_{minutes}m"),
+> tests\inspect_feature_events.py:292:                event_row.get(f"recomputed_return_zscore_{minutes}m"),
+  tests\inspect_feature_events.py:293:            ),
+  tests\inspect_feature_events.py:294:            compare_value(
+  tests\inspect_feature_events.py:295:                f"volume_zscore_{minutes}m",
+  tests\inspect_feature_events.py:296:                event_row.get(f"volume_zscore_{minutes}m"),
+  tests\inspect_feature_events.py:297:                event_row.get(f"recomputed_volume_zscore_{minutes}m"),
+  tests\inspect_feature_events.py:314:        "open_time", "open", "high", "low", "close",
+  tests\inspect_feature_events.py:315:        "base_volume", "trade_count", "taker_buy_ratio",
+  tests\inspect_feature_events.py:316:        "log_return_1m", "recomputed_log_return_1m",
+> tests\inspect_feature_events.py:317:        "return_zscore_5m", "recomputed_return_zscore_5m",
+  tests\inspect_feature_events.py:318:        "volume_zscore_5m", "recomputed_volume_zscore_5m",
+  tests\inspect_feature_events.py:319:        "trades_zscore_5m", "recomputed_trades_zscore_5m",
+  tests\inspect_feature_events.py:320:    ).orderBy("open_time_us").show(truncate=False)
+  tests\inspect_feature_events.py:321:
+  tests\inspect_feature_events.py:322:    comparison_passed = all(checks)
+  tests\inspect_feature_nulls.py:35:    for n in (5, 15, 60):
+  tests\inspect_feature_nulls.py:36:        features.extend([
+  tests\inspect_feature_nulls.py:37:            f"volatility_{n}m",
+> tests\inspect_feature_nulls.py:38:            f"return_zscore_{n}m",
+  tests\inspect_feature_nulls.py:39:            f"volume_zscore_{n}m",
+  tests\inspect_feature_nulls.py:40:            f"trades_zscore_{n}m",
+  tests\inspect_feature_nulls.py:41:        ])
+  tests\inspect_feature_nulls.py:42:
+  tests\inspect_feature_nulls.py:43:    metrics = []
+  tests\investigate_zscore_ohlcv.py:24:
+  tests\investigate_zscore_ohlcv.py:25:    required = [
+  tests\investigate_zscore_ohlcv.py:26:        "symbol", "open_time_us",
+> tests\investigate_zscore_ohlcv.py:27:        "log_return_1m", "return_zscore_5m"
+  tests\investigate_zscore_ohlcv.py:28:    ]
+  tests\investigate_zscore_ohlcv.py:29:
+  tests\investigate_zscore_ohlcv.py:30:    missing = [c for c in required if c not in df.columns]
+  tests\investigate_zscore_ohlcv.py:31:    if missing:
+  tests\investigate_zscore_ohlcv.py:32:        raise ValueError(f"Missing columns: {missing}")
+  tests\investigate_zscore_ohlcv.py:75:                F.collect_list(F.struct(*fields)).over(w)
+  tests\investigate_zscore_ohlcv.py:76:            )
+  tests\investigate_zscore_ohlcv.py:77:        )
+> tests\investigate_zscore_ohlcv.py:78:        .filter(F.col("return_zscore_5m").isNull())
+  tests\investigate_zscore_ohlcv.py:79:    )
+  tests\investigate_zscore_ohlcv.py:80:
+  tests\investigate_zscore_ohlcv.py:81:    rows = diagnosed.select(
+  tests\investigate_zscore_ohlcv.py:82:        "symbol", "open_time_us", "_window"
+  tests\investigate_zscore_ohlcv.py:83:    ).collect()
+  tests\investigate_zscore_ohlcv.py:174:        print(json.dumps(item, indent=2, default=str))
+  tests\investigate_zscore_ohlcv.py:175:
+  tests\investigate_zscore_ohlcv.py:176:    report = {
+> tests\investigate_zscore_ohlcv.py:177:        "investigation": "return_zscore_5m",
+  tests\investigate_zscore_ohlcv.py:178:        "total_nulls": len(results),
+  tests\investigate_zscore_ohlcv.py:179:        "available_fields": available,
+  tests\investigate_zscore_ohlcv.py:180:        "summary": summary,
+  tests\investigate_zscore_ohlcv.py:181:        "records": results,
+  tests\investigate_zscore_ohlcv.py:182:        "status": "COMPLETED"
+  tests\investigate_zscore_ohlcv.py:184:
+  tests\investigate_zscore_ohlcv.py:185:    output = Path(
+  tests\investigate_zscore_ohlcv.py:186:        "/home/jovyan/work/docs/feature_engineering/"
+> tests\investigate_zscore_ohlcv.py:187:        "return_zscore_5m_root_cause.json"
+  tests\investigate_zscore_ohlcv.py:188:    )
+  tests\investigate_zscore_ohlcv.py:189:
+  tests\investigate_zscore_ohlcv.py:190:    output.write_text(json.dumps(report, indent=2, default=str))
+  tests\investigate_zscore_ohlcv.py:191:
+  tests\investigate_zscore_ohlcv.py:192:    print("\nREPORT:", output)
+  tests\test_phase45_policy.py:31:        result = rule_signals(1.0, 5.0, 1.0, 1.0, 1.0)
+  tests\test_phase45_policy.py:32:        self.assertEqual(result, (0, 1, 0, 0))
+  tests\test_phase45_policy.py:33:
+> tests\test_phase45_policy.py:34:    def test_short_window_return_zscore_is_not_an_input(self):
+  tests\test_phase45_policy.py:35:        # The function has no 5m-return-Z-score parameter by design.
+  tests\test_phase45_policy.py:36:        result = rule_signals(2.0, 1.0, 1.0, 1.0, 1.0)
+  tests\test_phase45_policy.py:37:        self.assertEqual(result, (0, 0, 0, 0))
+  tests\test_phase45_policy.py:38:
+  tests\test_phase45_policy.py:39:    def test_chronological_split(self):
+  tests\validate_feature_formulas.py:116:
+  tests\validate_feature_formulas.py:117:                    features.update({
+  tests\validate_feature_formulas.py:118:                        f"volatility_{n}m": sd,
+> tests\validate_feature_formulas.py:119:                        f"return_zscore_{n}m": rz,
+  tests\validate_feature_formulas.py:120:                        f"volume_zscore_{n}m": vz,
+  tests\validate_feature_formulas.py:121:                        f"trades_zscore_{n}m": tz
+  tests\validate_feature_formulas.py:122:                    })
+  tests\validate_feature_formulas.py:123:
+  tests\validate_feature_formulas.py:124:                assert len(features) == 21
+  tests\verify_history.py:66:        (stats_file, {"row_count": len(close), "close_mean": close.mean(), "close_min": close.min(),
+  tests\verify_history.py:67:                      "close_max": close.max()}),
+  tests\verify_history.py:68:        (returns_file,
+> tests\verify_history.py:69:         {"valid_returns": len(returns), "stddev_log_return_pct": returns.std(ddof=1) * 100}),
+  tests\verify_history.py:70:        (profile / "volume_activity/volume_activity_summary.csv",
+  tests\verify_history.py:71:         {"total_base_volume": volume.sum(), "total_quote_volume_usdt": quote.sum(),
+  tests\verify_history.py:72:          "total_trades": trades.sum()}),
+  tests\verify_history.py:73:    ]:
+  tests\verify_history.py:74:        (row,) = [r for r in records(path) if r["symbol"] == symbol]
+  tests\verify_history.py:127:    stability = records(FEATURES / "zscore_stability_audit.csv")
+  tests\verify_history.py:128:    for n in (5, 15, 60):
+  tests\verify_history.py:129:        (row,) = [r for r in stability if r["symbol"] == symbol and int(r["window_minutes"]) == n]
+> tests\verify_history.py:130:        vol, z = cols[f"volatility_{n}m"], cols[f"return_zscore_{n}m"]
+  tests\verify_history.py:131:        check(np.isnan(vol).sum() == int(row["insufficient_history_rows"]) == n + 1
+  tests\verify_history.py:132:              and (vol == 0).sum() == int(row["zero_std_windows"])
+  tests\verify_history.py:133:              and ((vol > 0) & (vol < 1e-6)).sum() == int(row["positive_std_below_1e-06"])
+  tests\verify_history.py:134:              and np.isclose(np.nanmax(np.abs(z)), float(row["maximum_absolute_zscore"]), rtol=1e-8)
+  tests\verify_history.py:135:              and int(row["null_mismatches"]) == int(row["value_mismatches"]) == 0,
+  tests\verify_history.py:144:    warmup = max(config["rolling_windows_minutes"]) + 1
+  tests\verify_history.py:145:    check(np.array_equal(np.flatnonzero(~valid), np.arange(warmup)), f"{symbol} exclusions beyond warm-up")
+  tests\verify_history.py:146:    threshold = config["rule_zscore_threshold"]
+> tests\verify_history.py:147:    price = np.abs(cols["return_zscore_60m"])
+  tests\verify_history.py:148:    score = (price >= threshold).astype(int)
+  tests\verify_history.py:149:    for kind in ["volume", "trades"]:
+  tests\verify_history.py:150:        score += np.maximum(cols[f"{kind}_zscore_15m"], cols[f"{kind}_zscore_60m"]) >= threshold
+  tests\verify_history.py:151:    flags = (score >= 2) | (price >= config["extreme_price_zscore_threshold"])
+  tests\verify_history.py:152:    total = int(valid.sum())
+
+
+

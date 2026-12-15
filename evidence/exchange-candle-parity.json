@@ -1,0 +1,21 @@
+{
+  "date_utc": "2026-12-12",
+  "matched": {
+    "BTCUSDT": 72,
+    "ETHUSDT": 72
+  },
+  "max_absolute_difference": {
+    "open": 0.0,
+    "high": 0.0,
+    "low": 0.0,
+    "close": 0.0,
+    "base_volume": 5.161382432561368e-11,
+    "quote_volume": 2.0489096641540527e-08,
+    "trade_count": 0.0,
+    "taker_buy_ratio": 1.9761969838327786e-14
+  },
+  "mismatches": {},
+  "data_origins": [
+    "historical_replay"
+  ]
+}

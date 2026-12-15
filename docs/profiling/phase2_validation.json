@@ -1,0 +1,20 @@
+{
+  "phase": 2,
+  "verified_at": "2026-12-14T22:51:34.829021+00:00",
+  "checks": {
+    "descriptive_counts": true,
+    "returns_counts": true,
+    "volume_counts": true,
+    "valid_returns": true,
+    "monthly_coverage": true,
+    "monthly_counts": true,
+    "volume_reconciliation": true,
+    "trade_reconciliation": true,
+    "volume_quality": true,
+    "delta_rows": true
+  },
+  "status": "PASS",
+  "open_points": [
+    "Z-score numerical stability: Phase 4"
+  ]
+}

@@ -1,0 +1,451 @@
+﻿**********************
+Début de la transcription Windows PowerShell
+Heure de début : 20261215232146
+Nom d'utilisateur : HIND_HILAL_\hindh
+Utilisateur runAs :  HIND_HILAL_\hindh
+Nom de la configuration : 
+Ordinateur : HIND_HILAL_ (Microsoft Windows NT 10.0.26300.0)
+Application hôte : C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+ID de processus : 4536
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+PS C:\Users\hindh\desktop\Binance_Market_Intelligence_Consolide>
+PS C:\Users\hindh\desktop\Binance_Market_Intelligence_Consolide>
+(.venv) try {
+    Write-Host "`n========== 1. PROJECT STATUS =========="
+
+    Get-Location
+    git status --short
+    git branch --show-current
+
+    Write-Host "`n========== 2. DOCKER STATUS =========="
+
+    docker compose ps
+    docker stats --no-stream
+
+    Write-Host "`n========== 3. WINDOWS PROCESSES =========="
+
+    Get-CimInstance Win32_Process |
+        Where-Object {
+            $_.CommandLine -match 'binance_trade_producer|run_phase8_all|03_run_phase6'
+        } |
+        Select-Object ProcessId, ParentProcessId, Name,
+                      CreationDate, CommandLine |
+        Format-List
+
+    Write-Host "`n========== 4. SPARK PROCESSES =========="
+
+    docker compose exec -T spark sh -c `
+      'ps -eo pid,ppid,etime,stat,pcpu,pmem,args | grep -E "03_run_phase6|spark-submit|train.py|score.py|export_snapshot.py|verify_holdout.py" | grep -v grep || true'
+
+    Write-Host "`n========== 5. KAFKA OFFSETS =========="
+
+    docker compose exec -T kafka `
+      /opt/kafka/bin/kafka-get-offsets.sh `
+      --bootstrap-server kafka:9092 `
+      --topic binance.trades.realtime.v1 `
+      --time -1
+
+    Write-Host "`n========== 6. CHECKPOINTS / DELTA / ARTIFACTS =========="
+
+    $py = @'
+from pathlib import Path
+import json
+from datetime import datetime
+
+stages = {
+    "BRONZE": (
+        "/home/jovyan/lakehouse/checkpoints/binance_trades_realtime_v3",
+        "/home/jovyan/lakehouse/bronze/binance_trades_realtime_v3"
+    ),
+    "SILVER": (
+        "/home/jovyan/lakehouse/checkpoints/binance_silver_realtime_v3",
+        "/home/jovyan/lakehouse/silver/binance_trades_realtime_v3"
+    ),
+    "GOLD": (
+        "/home/jovyan/lakehouse/checkpoints/binance_gold_realtime_v3",
+        "/home/jovyan/lakehouse/gold/binance_candles_1m_v3"
+    )
+}
+
+for name, (cp, data) in stages.items():
+    print("\n---", name, "---")
+    for folder in ("offsets", "commits"):
+        p = Path(cp) / folder
+        files = [x for x in p.glob("*") if x.is_file() and x.name.isdigit()] if p.exists() else []
+        if files:
+            f = max(files, key=lambda x: int(x.name))
+            print(folder, f.name, datetime.fromtimestamp(f.stat().st_mtime))
+            print(f.read_text(errors="replace")[-1000:])
+        else:
+            print(folder, "MISSING")
+
+    log = Path(data) / "_delta_log"
+    files = sorted(
+        [x for x in log.glob("*.json") if x.stem.isdigit()],
+        key=lambda x: int(x.stem)
+    ) if log.exists() else []
+
+    print("DELTA VERSION:", files[-1].stem if files else "MISSING")
+    if files:
+        print("LAST DELTA TIME:", datetime.fromtimestamp(files[-1].stat().st_mtime))
+
+artifacts = {
+    "MODEL": "/home/jovyan/lakehouse/models/volatility-rf",
+    "METRICS": "/home/jovyan/work/monitoring/forecast-metrics.json",
+    "HOLDOUT": "/home/jovyan/lakehouse/gold/binance_volatility_holdout",
+    "HOLDOUT_REPORT": "/home/jovyan/work/monitoring/phase8_holdout_verification.json",
+    "LIVE_FORECAST": "/home/jovyan/lakehouse/gold/binance_volatility_forecast_live",
+    "UNIFIED_GOLD": "/home/jovyan/lakehouse/gold/binance_unified_candles",
+    "SNAPSHOT": "/home/jovyan/work/monitoring/snapshot.json",
+    "HEALTH": "/home/jovyan/work/monitoring/stream-health.json"
+}
+
+print("\n========== PHASE 8 ARTIFACTS ==========")
+for name, path in artifacts.items():
+    p = Path(path)
+    print(name, "EXISTS:", p.exists())
+    if p.exists():
+        print("MODIFIED:", datetime.fromtimestamp(p.stat().st_mtime))
+
+for name in ("METRICS", "SNAPSHOT", "HEALTH"):
+    p = Path(artifacts[name])
+    if not p.is_file():
+        continue
+    print("\n---", name, "---")
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if name == "METRICS":
+            for k in ("target", "classifier", "split_rows",
+                      "fit_rows", "test_random_forest",
+                      "test_recent_volatility_baseline"):
+                print(k, d.get(k))
+        elif name == "SNAPSHOT":
+            f = d.get("forecasts") or {}
+            rows = f.get("rows", []) if isinstance(f, dict) else []
+            live = [r for r in rows if r.get("data_origin") == "live_stream"]
+            print("TOTAL FORECASTS:", len(rows))
+            print("LIVE FORECASTS:", len(live))
+            for symbol in ("BTCUSDT", "ETHUSDT"):
+                items = [r for r in live if r.get("symbol") == symbol]
+                print(symbol, "LIVE ROWS:", len(items))
+                if items:
+                    print("LATEST:", items[-1])
+        else:
+            print("FILE MODIFIED:", datetime.fromtimestamp(p.stat().st_mtime))
+            print(json.dumps(d, indent=2))
+    except Exception as e:
+        print("READ ERROR:", repr(e))
+'@
+
+    $py | docker compose exec -T spark python -
+
+    Write-Host "`n========== 7. PHASE 8 LOGS =========="
+
+    $logs = Get-ChildItem .\logs -File |
+        Where-Object { $_.Name -match 'phase8|phase6|producer' } |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 8
+
+    foreach ($f in $logs) {
+        Write-Host "`n--- $($f.Name) ---"
+        Get-Content $f.FullName -Tail 60
+    }
+
+    Write-Host "`n========== 8. IMPORTANT ERRORS =========="
+
+    Get-ChildItem .\logs -Filter '*.log' -File |
+        Select-String -Pattern `
+        'ERROR|Exception|Traceback|FORECAST_NOT_AVAILABLE|FATAL|Killed|PHASE8_ACCEPTED' |
+        Select-Object -Last 60
+
+    Write-Host "`n========== 9. PHASE 8 CONTROL FLOW =========="
+
+    Select-String -Path .\run_phase8_all.ps1 `
+        -Pattern 'LiveWaitMinutes|Ensure-Phase6Live|Invoke-Phase8Train|Invoke-Phase8Score|Invoke-Phase8Export|Get-LiveForecastStatus|WatchOnly|Start-Process|throw' `
+        -Context 2,4
+
+    Write-Host "`n========== 10. PHASE 6 STARTUP SCRIPT =========="
+
+    if (Test-Path .\streaming\scripts\run_phase6_pipeline.ps1) {
+        Get-Content .\streaming\scripts\run_phase6_pipeline.ps1
+    }
+
+    Write-Host "`n========== 11. FORECAST SCORING CONTRACT =========="
+
+    if (Test-Path .\machine_learning\forecast\score.py) {
+        Select-String -Path .\machine_learning\forecast\score.py `
+            -Pattern 'consecutive|FORECAST_NOT_AVAILABLE|last.minutes|62|observed|output|watermark|prediction|write' `
+            -Context 3,5
+    }
+
+}
+finally {
+    Stop-Transcript | Out-Null
+}
+
+========== 1. PROJECT STATUS ==========
+
+
+
+
+========== 2. DOCKER STATUS ==========
+
+
+
+========== 3. WINDOWS PROCESSES ==========
+Path
+----
+C:\Users\hindh\desktop\Binance_Market_Intelligence_Consolide
+
+
+
+
+ProcessId       : 30552
+ParentProcessId : 23444
+Name            : python.exe
+CreationDate    : 15/12/2026 21:15:03
+CommandLine     : "C:\Users\hindh\Desktop\Binance_Market_Intelligence_Consolide\.venv\Scripts\python.exe" -u .\streaming\producer\binance_trade_producer.py
+
+ProcessId       : 15248
+ParentProcessId : 30552
+Name            : python.exe
+CreationDate    : 15/12/2026 21:15:03
+CommandLine     : "C:\Users\hindh\AppData\Local\Programs\Python\Python311\python.exe" -u .\streaming\producer\binance_trade_producer.py
+
+
+
+
+========== 4. SPARK PROCESSES ==========
+
+
+========== 5. KAFKA OFFSETS ==========
+
+
+========== 6. CHECKPOINTS / DELTA / ARTIFACTS ==========
+
+
+========== 7. PHASE 8 LOGS ==========
+
+--- phase8_all.log ---
+26/12/15 22:43:15 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-d000e346-3311-436b-9e06-7b15767a40a3
+26/12/15 22:43:15 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/15 22:43:15 INFO JettyUtils: Start Jetty 127.0.0.1:4040 for SparkUI
+26/12/15 22:43:15 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/12/15 22:43:15 INFO Utils: Successfully started service 'SparkUI' on port 4041.
+26/12/15 22:43:15 INFO SparkContext: Added JAR file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-spark_2.13-4.0.0.jar at spark://localhost:40797/jars/io.delta_delta-spark_2.13-4.0.0.jar with timestamp 1797374594117
+26/12/15 22:43:15 INFO SparkContext: Added JAR file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-storage-4.0.0.jar at spark://localhost:40797/jars/io.delta_delta-storage-4.0.0.jar with timestamp 1797374594117
+26/12/15 22:43:15 INFO SparkContext: Added JAR file:///home/jovyan/.ivy2.5.2/jars/org.antlr_antlr4-runtime-4.13.1.jar at spark://localhost:40797/jars/org.antlr_antlr4-runtime-4.13.1.jar with timestamp 1797374594117
+26/12/15 22:43:15 INFO SparkContext: Added file file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-spark_2.13-4.0.0.jar at file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-spark_2.13-4.0.0.jar with timestamp 1797374594117
+26/12/15 22:43:15 INFO Utils: Copying /home/jovyan/.ivy2.5.2/jars/io.delta_delta-spark_2.13-4.0.0.jar to /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/io.delta_delta-spark_2.13-4.0.0.jar
+26/12/15 22:43:16 INFO SparkContext: Added file file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-storage-4.0.0.jar at file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-storage-4.0.0.jar with timestamp 1797374594117
+26/12/15 22:43:16 INFO Utils: Copying /home/jovyan/.ivy2.5.2/jars/io.delta_delta-storage-4.0.0.jar to /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/io.delta_delta-storage-4.0.0.jar
+26/12/15 22:43:16 INFO SparkContext: Added file file:///home/jovyan/.ivy2.5.2/jars/org.antlr_antlr4-runtime-4.13.1.jar at file:///home/jovyan/.ivy2.5.2/jars/org.antlr_antlr4-runtime-4.13.1.jar with timestamp 1797374594117
+26/12/15 22:43:16 INFO Utils: Copying /home/jovyan/.ivy2.5.2/jars/org.antlr_antlr4-runtime-4.13.1.jar to /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/org.antlr_antlr4-runtime-4.13.1.jar
+26/12/15 22:43:16 INFO SecurityManager: Changing view acls to: jovyan
+26/12/15 22:43:16 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/15 22:43:16 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/15 22:43:16 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/15 22:43:16 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/15 22:43:16 INFO Executor: Starting executor ID driver on host localhost
+26/12/15 22:43:16 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/15 22:43:16 INFO Executor: Java version 17.0.16
+26/12/15 22:43:16 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/15 22:43:16 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@6dbd405b for default.
+26/12/15 22:43:16 INFO Executor: Fetching file:///home/jovyan/.ivy2.5.2/jars/org.antlr_antlr4-runtime-4.13.1.jar with timestamp 1797374594117
+26/12/15 22:43:16 INFO Utils: /home/jovyan/.ivy2.5.2/jars/org.antlr_antlr4-runtime-4.13.1.jar has been previously copied to /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/org.antlr_antlr4-runtime-4.13.1.jar
+26/12/15 22:43:16 INFO Executor: Fetching file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-spark_2.13-4.0.0.jar with timestamp 1797374594117
+26/12/15 22:43:16 INFO Utils: /home/jovyan/.ivy2.5.2/jars/io.delta_delta-spark_2.13-4.0.0.jar has been previously copied to /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/io.delta_delta-spark_2.13-4.0.0.jar
+26/12/15 22:43:16 INFO Executor: Fetching file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-storage-4.0.0.jar with timestamp 1797374594117
+26/12/15 22:43:16 INFO Utils: /home/jovyan/.ivy2.5.2/jars/io.delta_delta-storage-4.0.0.jar has been previously copied to /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/io.delta_delta-storage-4.0.0.jar
+26/12/15 22:43:16 INFO Executor: Fetching spark://localhost:40797/jars/org.antlr_antlr4-runtime-4.13.1.jar with timestamp 1797374594117
+26/12/15 22:43:16 INFO TransportClientFactory: Successfully created connection to localhost/127.0.0.1:40797 after 79 ms (0 ms spent in bootstraps)
+26/12/15 22:43:16 INFO Utils: Fetching spark://localhost:40797/jars/org.antlr_antlr4-runtime-4.13.1.jar to /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/fetchFileTemp7240631842944389008.tmp
+26/12/15 22:43:16 INFO Utils: /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/fetchFileTemp7240631842944389008.tmp has been previously copied to /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/org.antlr_antlr4-runtime-4.13.1.jar
+26/12/15 22:43:16 INFO Executor: Adding file:/tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/org.antlr_antlr4-runtime-4.13.1.jar to class loader default
+26/12/15 22:43:16 INFO Executor: Fetching spark://localhost:40797/jars/io.delta_delta-spark_2.13-4.0.0.jar with timestamp 1797374594117
+26/12/15 22:43:16 INFO Utils: Fetching spark://localhost:40797/jars/io.delta_delta-spark_2.13-4.0.0.jar to /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/fetchFileTemp1068773367956455639.tmp
+26/12/15 22:43:17 INFO Utils: /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/fetchFileTemp1068773367956455639.tmp has been previously copied to /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/io.delta_delta-spark_2.13-4.0.0.jar
+26/12/15 22:43:17 INFO Executor: Adding file:/tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/io.delta_delta-spark_2.13-4.0.0.jar to class loader default
+26/12/15 22:43:17 INFO Executor: Fetching spark://localhost:40797/jars/io.delta_delta-storage-4.0.0.jar with timestamp 1797374594117
+26/12/15 22:43:17 INFO Utils: Fetching spark://localhost:40797/jars/io.delta_delta-storage-4.0.0.jar to /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/fetchFileTemp12279648221627756466.tmp
+26/12/15 22:43:17 INFO Utils: /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/fetchFileTemp12279648221627756466.tmp has been previously copied to /tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/io.delta_delta-storage-4.0.0.jar
+26/12/15 22:43:17 INFO Executor: Adding file:/tmp/spark-7320ec63-84ed-43c7-ae2e-df73a2a9293d/userFiles-dbcef127-73b0-410c-b95e-6debd426b6f3/io.delta_delta-storage-4.0.0.jar to class loader default
+26/12/15 22:43:17 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 40727.
+26/12/15 22:43:17 INFO NettyBlockTransferService: Server created on localhost:40727
+26/12/15 22:43:17 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/15 22:43:17 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, localhost, 40727, None)
+26/12/15 22:43:17 INFO BlockManagerMasterEndpoint: Registering block manager localhost:40727 with 1048.8 MiB RAM, BlockManagerId(driver, localhost, 40727, None)
+26/12/15 22:43:17 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, localhost, 40727, None)
+26/12/15 22:43:17 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, localhost, 40727, None)
+26/12/15 22:43:34 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+System.Management.Automation.RemoteException
+PS>Erreur de terminaison () : « Le pipeline a été arrêté. »
+>> Erreur de terminaison () : « Le pipeline a été arrêté. »
+>> Erreur de terminaison () : « Le pipeline a été arrêté. »
+>> Erreur de terminaison () : « Le pipeline a été arrêté. »
+**********************
+Fin de la transcription Windows PowerShell
+Heure de fin : 20261215224420
+**********************
+
+--- phase8_retry_20261215-215534.log ---
+26/12/15 21:56:10 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/15 21:56:10 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/15 21:56:11 INFO Utils: Successfully started service 'sparkDriver' on port 44461.
+26/12/15 21:56:11 INFO SparkEnv: Registering MapOutputTracker
+26/12/15 21:56:11 INFO SparkEnv: Registering BlockManagerMaster
+26/12/15 21:56:11 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/15 21:56:11 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/15 21:56:11 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/15 21:56:11 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-771c7b9f-e6d3-4689-a025-cf03b01cbe3c
+26/12/15 21:56:11 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/15 21:56:11 INFO JettyUtils: Start Jetty 127.0.0.1:4040 for SparkUI
+26/12/15 21:56:12 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/12/15 21:56:12 INFO Utils: Successfully started service 'SparkUI' on port 4041.
+26/12/15 21:56:12 INFO SparkContext: Added JAR file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-spark_2.13-4.0.0.jar at spark://localhost:44461/jars/io.delta_delta-spark_2.13-4.0.0.jar with timestamp 1797371770303
+26/12/15 21:56:12 INFO SparkContext: Added JAR file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-storage-4.0.0.jar at spark://localhost:44461/jars/io.delta_delta-storage-4.0.0.jar with timestamp 1797371770303
+26/12/15 21:56:12 INFO SparkContext: Added JAR file:///home/jovyan/.ivy2.5.2/jars/org.antlr_antlr4-runtime-4.13.1.jar at spark://localhost:44461/jars/org.antlr_antlr4-runtime-4.13.1.jar with timestamp 1797371770303
+26/12/15 21:56:12 INFO SparkContext: Added file file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-spark_2.13-4.0.0.jar at file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-spark_2.13-4.0.0.jar with timestamp 1797371770303
+26/12/15 21:56:12 INFO Utils: Copying /home/jovyan/.ivy2.5.2/jars/io.delta_delta-spark_2.13-4.0.0.jar to /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/io.delta_delta-spark_2.13-4.0.0.jar
+26/12/15 21:56:12 INFO SparkContext: Added file file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-storage-4.0.0.jar at file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-storage-4.0.0.jar with timestamp 1797371770303
+26/12/15 21:56:12 INFO Utils: Copying /home/jovyan/.ivy2.5.2/jars/io.delta_delta-storage-4.0.0.jar to /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/io.delta_delta-storage-4.0.0.jar
+26/12/15 21:56:12 INFO SparkContext: Added file file:///home/jovyan/.ivy2.5.2/jars/org.antlr_antlr4-runtime-4.13.1.jar at file:///home/jovyan/.ivy2.5.2/jars/org.antlr_antlr4-runtime-4.13.1.jar with timestamp 1797371770303
+26/12/15 21:56:12 INFO Utils: Copying /home/jovyan/.ivy2.5.2/jars/org.antlr_antlr4-runtime-4.13.1.jar to /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/org.antlr_antlr4-runtime-4.13.1.jar
+26/12/15 21:56:12 INFO SecurityManager: Changing view acls to: jovyan
+26/12/15 21:56:12 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/15 21:56:12 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/15 21:56:12 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/15 21:56:12 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/15 21:56:12 INFO Executor: Starting executor ID driver on host localhost
+26/12/15 21:56:12 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/15 21:56:12 INFO Executor: Java version 17.0.16
+26/12/15 21:56:12 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/15 21:56:12 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@22bfd484 for default.
+26/12/15 21:56:12 INFO Executor: Fetching file:///home/jovyan/.ivy2.5.2/jars/org.antlr_antlr4-runtime-4.13.1.jar with timestamp 1797371770303
+26/12/15 21:56:12 INFO Utils: /home/jovyan/.ivy2.5.2/jars/org.antlr_antlr4-runtime-4.13.1.jar has been previously copied to /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/org.antlr_antlr4-runtime-4.13.1.jar
+26/12/15 21:56:12 INFO Executor: Fetching file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-spark_2.13-4.0.0.jar with timestamp 1797371770303
+26/12/15 21:56:13 INFO Utils: /home/jovyan/.ivy2.5.2/jars/io.delta_delta-spark_2.13-4.0.0.jar has been previously copied to /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/io.delta_delta-spark_2.13-4.0.0.jar
+26/12/15 21:56:13 INFO Executor: Fetching file:///home/jovyan/.ivy2.5.2/jars/io.delta_delta-storage-4.0.0.jar with timestamp 1797371770303
+26/12/15 21:56:13 INFO Utils: /home/jovyan/.ivy2.5.2/jars/io.delta_delta-storage-4.0.0.jar has been previously copied to /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/io.delta_delta-storage-4.0.0.jar
+26/12/15 21:56:13 INFO Executor: Fetching spark://localhost:44461/jars/org.antlr_antlr4-runtime-4.13.1.jar with timestamp 1797371770303
+26/12/15 21:56:13 INFO TransportClientFactory: Successfully created connection to localhost/127.0.0.1:44461 after 101 ms (0 ms spent in bootstraps)
+26/12/15 21:56:13 INFO Utils: Fetching spark://localhost:44461/jars/org.antlr_antlr4-runtime-4.13.1.jar to /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/fetchFileTemp9141675589819883462.tmp
+26/12/15 21:56:13 INFO Utils: /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/fetchFileTemp9141675589819883462.tmp has been previously copied to /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/org.antlr_antlr4-runtime-4.13.1.jar
+26/12/15 21:56:13 INFO Executor: Adding file:/tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/org.antlr_antlr4-runtime-4.13.1.jar to class loader default
+26/12/15 21:56:13 INFO Executor: Fetching spark://localhost:44461/jars/io.delta_delta-storage-4.0.0.jar with timestamp 1797371770303
+26/12/15 21:56:13 INFO Utils: Fetching spark://localhost:44461/jars/io.delta_delta-storage-4.0.0.jar to /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/fetchFileTemp16463850236193135354.tmp
+26/12/15 21:56:13 INFO Utils: /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/fetchFileTemp16463850236193135354.tmp has been previously copied to /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/io.delta_delta-storage-4.0.0.jar
+26/12/15 21:56:13 INFO Executor: Adding file:/tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/io.delta_delta-storage-4.0.0.jar to class loader default
+26/12/15 21:56:13 INFO Executor: Fetching spark://localhost:44461/jars/io.delta_delta-spark_2.13-4.0.0.jar with timestamp 1797371770303
+26/12/15 21:56:13 INFO Utils: Fetching spark://localhost:44461/jars/io.delta_delta-spark_2.13-4.0.0.jar to /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/fetchFileTemp15555271427942269366.tmp
+26/12/15 21:56:13 INFO Utils: /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/fetchFileTemp15555271427942269366.tmp has been previously copied to /tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/io.delta_delta-spark_2.13-4.0.0.jar
+26/12/15 21:56:13 INFO Executor: Adding file:/tmp/spark-5b039510-f73b-43d2-abfd-e518af2a51e8/userFiles-e0d0b59a-f693-4d2a-94f3-24a59e75c471/io.delta_delta-spark_2.13-4.0.0.jar to class loader default
+26/12/15 21:56:13 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 34275.
+26/12/15 21:56:13 INFO NettyBlockTransferService: Server created on localhost:34275
+26/12/15 21:56:13 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/15 21:56:13 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, localhost, 34275, None)
+26/12/15 21:56:13 INFO BlockManagerMasterEndpoint: Registering block manager localhost:34275 with 1048.8 MiB RAM, BlockManagerId(driver, localhost, 34275, None)
+26/12/15 21:56:13 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, localhost, 34275, None)
+26/12/15 21:56:13 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, localhost, 34275, None)
+26/12/15 21:56:25 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+FITTING_RANDOM_FOREST 148012
+
+--- phase8_recovery.err.log ---
+2026-12-15 21:13:08 | INFO | binance_trade_producer | Kafka ready | brokers=1 | topic=binance.trades.realtime.v1 | partitions=2
+2026-12-15 21:13:08 | INFO | binance_trade_producer | Starting Binance stream | symbols=BTCUSDT,ETHUSDT | topic=binance.trades.realtime.v1 | broker=localhost:9092
+2026-12-15 21:13:08 | INFO | binance_trade_producer | WebSocket URL: wss://stream.binance.com:443/stream?streams=btcusdt@trade/ethusdt@trade
+
+--- phase8_recovery.out.log ---
+
+--- phase8_producer-20261215-210645.err.log ---
+2026-12-15 21:06:45 | INFO | binance_trade_producer | Kafka ready | brokers=1 | topic=binance.trades.realtime.v1 | partitions=2
+2026-12-15 21:06:45 | INFO | binance_trade_producer | Starting Binance stream | symbols=BTCUSDT,ETHUSDT | topic=binance.trades.realtime.v1 | broker=localhost:9092
+2026-12-15 21:06:45 | INFO | binance_trade_producer | WebSocket URL: wss://stream.binance.com:443/stream?streams=btcusdt@trade/ethusdt@trade
+2026-12-15 21:06:47 | INFO | binance_trade_producer | Connected to Binance Spot WebSocket
+
+--- phase8_producer-20261215-210645.out.log ---
+
+--- phase6_producer_error.log ---
+2026-12-15 20:14:38 | INFO | binance_trade_producer | Delivered=27000 | topic=binance.trades.realtime.v1 | partition=0 | offset=257387
+2026-12-15 20:14:38 | INFO | binance_trade_producer | Delivered=27100 | topic=binance.trades.realtime.v1 | partition=0 | offset=257487
+2026-12-15 20:14:39 | INFO | binance_trade_producer | Delivered=27200 | topic=binance.trades.realtime.v1 | partition=1 | offset=745943
+2026-12-15 20:14:40 | INFO | binance_trade_producer | Delivered=27300 | topic=binance.trades.realtime.v1 | partition=1 | offset=746029
+2026-12-15 20:14:40 | INFO | binance_trade_producer | Delivered=27400 | topic=binance.trades.realtime.v1 | partition=0 | offset=257526
+2026-12-15 20:14:40 | INFO | binance_trade_producer | Delivered=27500 | topic=binance.trades.realtime.v1 | partition=1 | offset=746203
+2026-12-15 20:14:41 | INFO | binance_trade_producer | Delivered=27600 | topic=binance.trades.realtime.v1 | partition=1 | offset=746225
+2026-12-15 20:14:45 | INFO | binance_trade_producer | Delivered=27700 | topic=binance.trades.realtime.v1 | partition=1 | offset=746311
+2026-12-15 20:14:46 | INFO | binance_trade_producer | Delivered=27800 | topic=binance.trades.realtime.v1 | partition=1 | offset=746370
+2026-12-15 20:14:51 | INFO | binance_trade_producer | Delivered=27900 | topic=binance.trades.realtime.v1 | partition=0 | offset=257740
+2026-12-15 20:14:53 | INFO | binance_trade_producer | Delivered=28000 | topic=binance.trades.realtime.v1 | partition=1 | offset=746481
+2026-12-15 20:14:58 | INFO | binance_trade_producer | Delivered=28100 | topic=binance.trades.realtime.v1 | partition=1 | offset=746544
+2026-12-15 20:15:01 | INFO | binance_trade_producer | Delivered=28200 | topic=binance.trades.realtime.v1 | partition=1 | offset=746590
+2026-12-15 20:15:01 | INFO | binance_trade_producer | Delivered=28300 | topic=binance.trades.realtime.v1 | partition=0 | offset=257902
+2026-12-15 20:15:07 | INFO | binance_trade_producer | Delivered=28400 | topic=binance.trades.realtime.v1 | partition=1 | offset=746704
+2026-12-15 20:15:08 | INFO | binance_trade_producer | Delivered=28500 | topic=binance.trades.realtime.v1 | partition=0 | offset=257964
+2026-12-15 20:15:08 | INFO | binance_trade_producer | Delivered=28600 | topic=binance.trades.realtime.v1 | partition=0 | offset=258018
+2026-12-15 20:15:09 | INFO | binance_trade_producer | Delivered=28700 | topic=binance.trades.realtime.v1 | partition=1 | offset=746913
+2026-12-15 20:15:10 | INFO | binance_trade_producer | Delivered=28800 | topic=binance.trades.realtime.v1 | partition=1 | offset=746964
+2026-12-15 20:15:11 | INFO | binance_trade_producer | Delivered=28900 | topic=binance.trades.realtime.v1 | partition=0 | offset=258102
+2026-12-15 20:15:11 | INFO | binance_trade_producer | Delivered=29000 | topic=binance.trades.realtime.v1 | partition=1 | offset=747106
+2026-12-15 20:15:11 | INFO | binance_trade_producer | Delivered=29100 | topic=binance.trades.realtime.v1 | partition=1 | offset=747206
+2026-12-15 20:15:11 | INFO | binance_trade_producer | Delivered=29200 | topic=binance.trades.realtime.v1 | partition=1 | offset=747306
+2026-12-15 20:15:12 | INFO | binance_trade_producer | Delivered=29300 | topic=binance.trades.realtime.v1 | partition=0 | offset=258204
+2026-12-15 20:15:13 | INFO | binance_trade_producer | Delivered=29400 | topic=binance.trades.realtime.v1 | partition=1 | offset=747364
+2026-12-15 20:15:14 | INFO | binance_trade_producer | Delivered=29500 | topic=binance.trades.realtime.v1 | partition=0 | offset=258316
+2026-12-15 20:15:14 | INFO | binance_trade_producer | Delivered=29600 | topic=binance.trades.realtime.v1 | partition=0 | offset=258416
+2026-12-15 20:15:14 | INFO | binance_trade_producer | Delivered=29700 | topic=binance.trades.realtime.v1 | partition=1 | offset=747480
+2026-12-15 20:15:14 | INFO | binance_trade_producer | Delivered=29800 | topic=binance.trades.realtime.v1 | partition=1 | offset=747528
+2026-12-15 20:15:14 | INFO | binance_trade_producer | Delivered=29900 | topic=binance.trades.realtime.v1 | partition=1 | offset=747628
+2026-12-15 20:15:16 | INFO | binance_trade_producer | Delivered=30000 | topic=binance.trades.realtime.v1 | partition=1 | offset=747728
+2026-12-15 20:15:16 | INFO | binance_trade_producer | Delivered=30100 | topic=binance.trades.realtime.v1 | partition=0 | offset=258517
+2026-12-15 20:15:18 | INFO | binance_trade_producer | Delivered=30200 | topic=binance.trades.realtime.v1 | partition=0 | offset=258528
+2026-12-15 20:15:24 | INFO | binance_trade_producer | Delivered=30300 | topic=binance.trades.realtime.v1 | partition=1 | offset=747982
+2026-12-15 20:15:24 | INFO | binance_trade_producer | Delivered=30400 | topic=binance.trades.realtime.v1 | partition=0 | offset=258573
+2026-12-15 20:15:30 | INFO | binance_trade_producer | Delivered=30500 | topic=binance.trades.realtime.v1 | partition=0 | offset=258625
+2026-12-15 20:15:33 | INFO | binance_trade_producer | Delivered=30600 | topic=binance.trades.realtime.v1 | partition=1 | offset=748181
+2026-12-15 20:15:33 | INFO | binance_trade_producer | Delivered=30700 | topic=binance.trades.realtime.v1 | partition=0 | offset=258680
+2026-12-15 20:15:33 | INFO | binance_trade_producer | Delivered=30800 | topic=binance.trades.realtime.v1 | partition=0 | offset=258730
+2026-12-15 20:15:33 | INFO | binance_trade_producer | Delivered=30900 | topic=binance.trades.realtime.v1 | partition=1 | offset=748371
+2026-12-15 20:15:33 | INFO | binance_trade_producer | Delivered=31000 | topic=binance.trades.realtime.v1 | partition=1 | offset=748434
+2026-12-15 20:15:33 | INFO | binance_trade_producer | Delivered=31100 | topic=binance.trades.realtime.v1 | partition=1 | offset=748490
+2026-12-15 20:15:35 | INFO | binance_trade_producer | Delivered=31200 | topic=binance.trades.realtime.v1 | partition=1 | offset=748544
+2026-12-15 20:15:38 | INFO | binance_trade_producer | Delivered=31300 | topic=binance.trades.realtime.v1 | partition=1 | offset=748624
+2026-12-15 20:15:38 | INFO | binance_trade_producer | Delivered=31400 | topic=binance.trades.realtime.v1 | partition=1 | offset=748724
+2026-12-15 20:15:38 | INFO | binance_trade_producer | Delivered=31500 | topic=binance.trades.realtime.v1 | partition=1 | offset=748774
+2026-12-15 20:15:40 | INFO | binance_trade_producer | Delivered=31600 | topic=binance.trades.realtime.v1 | partition=1 | offset=748853
+2026-12-15 20:15:43 | INFO | binance_trade_producer | Delivered=31700 | topic=binance.trades.realtime.v1 | partition=0 | offset=259015
+2026-12-15 20:15:44 | INFO | binance_trade_producer | Delivered=31800 | topic=binance.trades.realtime.v1 | partition=1 | offset=748955
+2026-12-15 20:15:48 | INFO | binance_trade_producer | Delivered=31900 | topic=binance.trades.realtime.v1 | partition=0 | offset=259093
+2026-12-15 20:15:48 | INFO | binance_trade_producer | Delivered=32000 | topic=binance.trades.realtime.v1 | partition=1 | offset=749123
+2026-12-15 20:15:57 | INFO | binance_trade_producer | Delivered=32100 | topic=binance.trades.realtime.v1 | partition=0 | offset=259190
+2026-12-15 20:15:58 | INFO | binance_trade_producer | Delivered=32200 | topic=binance.trades.realtime.v1 | partition=1 | offset=749180
+2026-12-15 20:16:01 | INFO | binance_trade_producer | Delivered=32300 | topic=binance.trades.realtime.v1 | partition=1 | offset=749280
+2026-12-15 20:16:01 | INFO | binance_trade_producer | Delivered=32400 | topic=binance.trades.realtime.v1 | partition=0 | offset=259301
+2026-12-15 20:16:01 | INFO | binance_trade_producer | Delivered=32500 | topic=binance.trades.realtime.v1 | partition=1 | offset=749403
+2026-12-15 20:16:01 | INFO | binance_trade_producer | Delivered=32600 | topic=binance.trades.realtime.v1 | partition=1 | offset=749482
+2026-12-15 20:16:02 | INFO | binance_trade_producer | Delivered=32700 | topic=binance.trades.realtime.v1 | partition=1 | offset=749571
+2026-12-15 20:16:05 | INFO | binance_trade_producer | Delivered=32800 | topic=binance.trades.realtime.v1 | partition=0 | offset=259405
+2026-12-15 20:16:05 | INFO | binance_trade_producer | Delivered=32900 | topic=binance.trades.realtime.v1 | partition=1 | offset=749727
+
+--- phase6_producer.log ---
+
+========== 8. IMPORTANT ERRORS ==========
+
+
+========== 9. PHASE 8 CONTROL FLOW ==========
+
+========== 10. PHASE 6 STARTUP SCRIPT ==========
+
+========== 11. FORECAST SCORING CONTRACT ==========
+**********************
+Fin de la transcription Windows PowerShell
+Heure de fin : 20261215232204
+**********************

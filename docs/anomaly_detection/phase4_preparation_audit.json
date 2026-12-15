@@ -1,0 +1,152 @@
+{
+  "phase": "Phase 4 \u2014 anomaly detection preparation",
+  "source_delta": "/home/jovyan/lakehouse/silver/market_features",
+  "prepared_delta": "/home/jovyan/lakehouse/gold/anomaly_detection/prepared",
+  "input_rows": 1051200,
+  "retained_rows": 1051078,
+  "excluded_rows_for_missing_or_non_finite_model_features": 122,
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT"
+  ],
+  "model_input_feature_count": 17,
+  "model_input_features": [
+    "log_return_1m",
+    "abs_log_return",
+    "volume_change_1m",
+    "trades_change_1m",
+    "taker_buy_ratio",
+    "hour_sin",
+    "hour_cos",
+    "volatility_5m",
+    "volatility_15m",
+    "volatility_60m",
+    "return_zscore_60m",
+    "volume_zscore_5m",
+    "volume_zscore_15m",
+    "volume_zscore_60m",
+    "trades_zscore_5m",
+    "trades_zscore_15m",
+    "trades_zscore_60m"
+  ],
+  "transformed_model_feature_columns": [
+    "ml__log_return_1m",
+    "ml__abs_log_return",
+    "ml__volume_change_1m",
+    "ml__trades_change_1m",
+    "ml__taker_buy_ratio",
+    "ml__hour_sin",
+    "ml__hour_cos",
+    "ml__volatility_5m",
+    "ml__volatility_15m",
+    "ml__volatility_60m",
+    "ml__return_zscore_60m",
+    "ml__volume_zscore_5m",
+    "ml__volume_zscore_15m",
+    "ml__volume_zscore_60m",
+    "ml__trades_zscore_5m",
+    "ml__trades_zscore_15m",
+    "ml__trades_zscore_60m"
+  ],
+  "transformation": "Signed log1p for heavy-tailed volume/trade changes and Z-score inputs; remaining numeric features retained.",
+  "missing_value_policy": "Rows with any missing or non-finite selected model feature are excluded. No synthetic values and no zero imputation.",
+  "chronological_split": {
+    "train_fraction": 0.7,
+    "validation_fraction": 0.15,
+    "test_fraction": 0.15000000000000005,
+    "split_is_per_symbol": true
+  },
+  "case_study_policy": {
+    "event_rows_marked": [
+      {
+        "symbol": "BTCUSDT",
+        "timestamp_us": 1769263140000000
+      },
+      {
+        "symbol": "BTCUSDT",
+        "timestamp_us": 1768121760000000
+      }
+    ],
+    "exclusion_window_minutes_each_side": 5,
+    "symbol_scoped": true,
+    "event_count": 2,
+    "exclusion_count": 22,
+    "event_and_exclusion_keys_validated": true,
+    "excluded_from_model_fit_and_calibration": true,
+    "still_scored_for_historical_case_study": true
+  },
+  "rule_policy": {
+    "zscore_threshold": 4.0,
+    "extreme_price_zscore_threshold": 8.0,
+    "price_signal": "abs(return_zscore_60m) >= threshold",
+    "volume_signal": "max(volume_zscore_15m, volume_zscore_60m) >= threshold",
+    "activity_signal": "max(trades_zscore_15m, trades_zscore_60m) >= threshold",
+    "alert": "at least two signal families, OR extreme 60m price Z-score override",
+    "return_zscore_5m_excluded": true,
+    "return_zscore_15m_excluded_from_model_inputs": true
+  },
+  "split_summary": [
+    {
+      "symbol": "BTCUSDT",
+      "split": "test",
+      "row_count": 78830,
+      "rule_alert_count": 948,
+      "case_study_event_count": 0,
+      "case_study_exclusion_count": 0,
+      "first_timestamp": "2026-10-07 06:10:00",
+      "last_timestamp": "2026-11-30 23:59:00"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "split": "train",
+      "row_count": 367878,
+      "rule_alert_count": 5152,
+      "case_study_event_count": 2,
+      "case_study_exclusion_count": 22,
+      "first_timestamp": "2025-12-01 01:01:00",
+      "last_timestamp": "2026-08-13 12:18:00"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "split": "validation",
+      "row_count": 78831,
+      "rule_alert_count": 1017,
+      "case_study_event_count": 0,
+      "case_study_exclusion_count": 0,
+      "first_timestamp": "2026-08-13 12:19:00",
+      "last_timestamp": "2026-10-07 06:09:00"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "test",
+      "row_count": 78830,
+      "rule_alert_count": 1075,
+      "case_study_event_count": 0,
+      "case_study_exclusion_count": 0,
+      "first_timestamp": "2026-10-07 06:10:00",
+      "last_timestamp": "2026-11-30 23:59:00"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "train",
+      "row_count": 367878,
+      "rule_alert_count": 6386,
+      "case_study_event_count": 0,
+      "case_study_exclusion_count": 0,
+      "first_timestamp": "2025-12-01 01:01:00",
+      "last_timestamp": "2026-08-13 12:18:00"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "validation",
+      "row_count": 78831,
+      "rule_alert_count": 1265,
+      "case_study_event_count": 0,
+      "case_study_exclusion_count": 0,
+      "first_timestamp": "2026-08-13 12:19:00",
+      "last_timestamp": "2026-10-07 06:09:00"
+    }
+  ],
+  "threshold_sensitivity_report": "docs/anomaly_detection/threshold_sensitivity.csv",
+  "ground_truth_note": "rule_alert is a transparent heuristic baseline, not a ground-truth label and not a supervised training target."
+}

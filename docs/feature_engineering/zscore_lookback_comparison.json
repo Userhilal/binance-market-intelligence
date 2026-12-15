@@ -1,0 +1,78 @@
+{
+  "investigation": "zscore_lookback_comparison",
+  "lookbacks": [
+    5,
+    20,
+    60
+  ],
+  "generated_at": "2026-12-14T23:21:16.451321+00:00",
+  "results": {
+    "5": [
+      {
+        "symbol": "BTCUSDT",
+        "total_candles": 525600,
+        "insufficient_history": 6,
+        "zero_stddev": 115,
+        "current_return_matches_mean": 45,
+        "current_return_differs_from_mean": 70,
+        "flat_close": 115,
+        "all_previous_bars_active": 115
+      },
+      {
+        "symbol": "ETHUSDT",
+        "total_candles": 525600,
+        "insufficient_history": 6,
+        "zero_stddev": 31,
+        "current_return_matches_mean": 15,
+        "current_return_differs_from_mean": 16,
+        "flat_close": 31,
+        "all_previous_bars_active": 31
+      }
+    ],
+    "20": [
+      {
+        "symbol": "BTCUSDT",
+        "total_candles": 525600,
+        "insufficient_history": 21,
+        "zero_stddev": 0,
+        "current_return_matches_mean": 0,
+        "current_return_differs_from_mean": 0,
+        "flat_close": 0,
+        "all_previous_bars_active": 0
+      },
+      {
+        "symbol": "ETHUSDT",
+        "total_candles": 525600,
+        "insufficient_history": 21,
+        "zero_stddev": 0,
+        "current_return_matches_mean": 0,
+        "current_return_differs_from_mean": 0,
+        "flat_close": 0,
+        "all_previous_bars_active": 0
+      }
+    ],
+    "60": [
+      {
+        "symbol": "BTCUSDT",
+        "total_candles": 525600,
+        "insufficient_history": 61,
+        "zero_stddev": 0,
+        "current_return_matches_mean": 0,
+        "current_return_differs_from_mean": 0,
+        "flat_close": 0,
+        "all_previous_bars_active": 0
+      },
+      {
+        "symbol": "ETHUSDT",
+        "total_candles": 525600,
+        "insufficient_history": 61,
+        "zero_stddev": 0,
+        "current_return_matches_mean": 0,
+        "current_return_differs_from_mean": 0,
+        "flat_close": 0,
+        "all_previous_bars_active": 0
+      }
+    ]
+  },
+  "status": "COMPLETED"
+}

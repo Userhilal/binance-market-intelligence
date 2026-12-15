@@ -1,0 +1,172 @@
+{
+  "project": "Binance Market Intelligence",
+  "phase": "Phase 5 \u2014 ML training, anomaly detection and evaluation",
+  "final_status": "PASS",
+  "read_only_validation": true,
+  "prepared_delta": "/home/jovyan/lakehouse/gold/anomaly_detection/prepared",
+  "scored_delta": "/home/jovyan/lakehouse/gold/anomaly_detection/scored",
+  "prepared_rows": 1051078,
+  "scored_rows": 1051078,
+  "row_count_match": true,
+  "duplicate_scored_symbol_timestamp_groups": 0,
+  "required_evidence_file_checks": {
+    "model_thresholds.json": true,
+    "model_comparison.csv": true,
+    "model_overlap_test.csv": true,
+    "top_anomalies_test.csv": true,
+    "event_model_case_study.csv": true,
+    "test_score_distributions.csv": true,
+    "phase5_evaluation_report.json": true
+  },
+  "symbol_split_counts": [
+    {
+      "symbol": "BTCUSDT",
+      "split": "test",
+      "count": 78830
+    },
+    {
+      "symbol": "BTCUSDT",
+      "split": "train",
+      "count": 367878
+    },
+    {
+      "symbol": "BTCUSDT",
+      "split": "validation",
+      "count": 78831
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "test",
+      "count": 78830
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "train",
+      "count": 367878
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "validation",
+      "count": 78831
+    }
+  ],
+  "score_finiteness_checks": {
+    "iforest_score": {
+      "invalid_or_non_finite_rows": 0,
+      "passed": true
+    },
+    "kmeans_distance_score": {
+      "invalid_or_non_finite_rows": 0,
+      "passed": true
+    }
+  },
+  "model_artifacts": [
+    {
+      "symbol": "BTCUSDT",
+      "path": "/home/jovyan/work/models/anomaly_detection/btcusdt_anomaly_models.joblib",
+      "exists": true,
+      "size_bytes": 4069143,
+      "loadable": true,
+      "required_components_present": true,
+      "bundle_symbol_matches": true,
+      "feature_count": 17,
+      "iforest_threshold_finite": true,
+      "kmeans_threshold_finite": true
+    },
+    {
+      "symbol": "ETHUSDT",
+      "path": "/home/jovyan/work/models/anomaly_detection/ethusdt_anomaly_models.joblib",
+      "exists": true,
+      "size_bytes": 3934327,
+      "loadable": true,
+      "required_components_present": true,
+      "bundle_symbol_matches": true,
+      "feature_count": 17,
+      "iforest_threshold_finite": true,
+      "kmeans_threshold_finite": true
+    }
+  ],
+  "top_anomaly_window_audit": {
+    "top_anomaly_events_selected": 30,
+    "expected_events_if_all_six_groups_have_five": 30,
+    "symbol_model_group_counts": {
+      "BTCUSDT|isolation_forest": 5,
+      "BTCUSDT|minibatch_kmeans": 5,
+      "BTCUSDT|rule": 5,
+      "ETHUSDT|isolation_forest": 5,
+      "ETHUSDT|minibatch_kmeans": 5,
+      "ETHUSDT|rule": 5
+    },
+    "missing_symbol_model_groups": [],
+    "groups_with_fewer_than_five_events": [],
+    "complete_11_minute_windows": 30,
+    "incomplete_windows": 0,
+    "window_definition": "Five minutes before through five minutes after the event, inclusive.",
+    "context_source": "/home/jovyan/lakehouse/silver/market_features",
+    "context_source_is_original_feature_delta": true
+  },
+  "historical_case_study_rows": [
+    {
+      "symbol": "BTCUSDT",
+      "open_time": "2026-01-24 13:59:00",
+      "split": "train",
+      "rule_score": "3",
+      "rule_alert": "1",
+      "iforest_score": "0.7283261225948122",
+      "iforest_alert": "1",
+      "kmeans_distance_score": "5.566589816615214",
+      "kmeans_alert": "1",
+      "case_study_exclusion": "1",
+      "return_zscore_60m": "-62.54468279814729",
+      "volume_zscore_15m": "72.74268238676225",
+      "volume_zscore_60m": "14.441500142735434",
+      "trades_zscore_15m": "64.02086745139289",
+      "trades_zscore_60m": "24.391458553742858",
+      "event": "2026-01-24 13:59 UTC",
+      "event_found_in_prepared_dataset": "True"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "open_time": "2026-01-11 08:56:00",
+      "split": "train",
+      "rule_score": "3",
+      "rule_alert": "1",
+      "iforest_score": "0.6959220054818801",
+      "iforest_alert": "1",
+      "kmeans_distance_score": "3.6120709251177665",
+      "kmeans_alert": "1",
+      "case_study_exclusion": "1",
+      "return_zscore_60m": "6.568277425244999",
+      "volume_zscore_15m": "16.583897085729973",
+      "volume_zscore_60m": "9.981047363107916",
+      "trades_zscore_15m": "7.815589463340203",
+      "trades_zscore_60m": "3.8713541872772383",
+      "event": "2026-01-11 08:56 UTC",
+      "event_found_in_prepared_dataset": "True"
+    }
+  ],
+  "overlap_group_count": 6,
+  "ground_truth_available": false,
+  "supervised_metrics_claimed": false,
+  "checks": {
+    "prepared_and_scored_row_counts_match": true,
+    "no_duplicate_scored_symbol_timestamp_keys": true,
+    "all_required_phase5_evidence_reports_present": true,
+    "all_six_symbol_split_groups_present": true,
+    "isolation_forest_and_kmeans_scores_are_finite": true,
+    "both_symbol_model_artifacts_load_and_contain_required_components": true,
+    "top_five_events_exist_for_all_six_symbol_model_groups": true,
+    "all_top_anomaly_context_windows_have_11_minutes": true,
+    "historical_case_studies_found_and_excluded_from_fit": true,
+    "evaluation_report_discloses_no_ground_truth": true,
+    "overlap_matrix_generated": true
+  },
+  "outputs": [
+    "docs/anomaly_detection/phase5_final_validation.json",
+    "docs/anomaly_detection/phase5_final_validation.csv",
+    "docs/anomaly_detection/alert_overlap_matrix.csv",
+    "docs/anomaly_detection/top_anomaly_windows.csv",
+    "docs/anomaly_detection/top_anomaly_window_summary.csv"
+  ],
+  "interpretation": "PASS means the technical and temporal validation checks in this script passed. It does not establish supervised accuracy, precision, recall, F1, or prove that every anomaly is a real-world incident."
+}

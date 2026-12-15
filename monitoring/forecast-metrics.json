@@ -1,0 +1,66 @@
+{
+  "horizon_minutes": 5,
+  "target": "sqrt(sum squared returns at t+1 through t+5)",
+  "target_end_time_note": "Last target candle open time; its observation is final one minute later.",
+  "cut_times_utc": {
+    "train_end": "2026-08-14 12:00:00",
+    "validation_end": "2026-10-07 06:00:00"
+  },
+  "split_rows": {
+    "validation": 154790,
+    "test": 157670,
+    "train": 738590
+  },
+  "fit_rows": 148012,
+  "classifier": "Spark MLlib RandomForestClassifier",
+  "thresholds_training_only": {
+    "ETHUSDT": {
+      "future_rv_p90": 0.002703447004937878,
+      "past_rv_p90": 0.002704891271408527
+    },
+    "BTCUSDT": {
+      "future_rv_p90": 0.002082106778707691,
+      "past_rv_p90": 0.002082106778707691
+    }
+  },
+  "prediction_threshold_selected_on_validation": 0.25,
+  "validation_f1_at_selected_threshold": 0.432866416125726,
+  "test_random_forest": {
+    "rows": 157670,
+    "positives": 15347,
+    "tp": 8361,
+    "fp": 8825,
+    "fn": 6986,
+    "precision": 0.4865006400558594,
+    "recall": 0.5447970287352577,
+    "f1": 0.5140011680447546,
+    "pr_auc": 0.5160622766970491,
+    "roc_auc": 0.8741543676898168,
+    "brier": 0.0632204750069664
+  },
+  "test_recent_volatility_baseline": {
+    "rows": 157670,
+    "positives": 15347,
+    "tp": 7269,
+    "fp": 8062,
+    "fn": 8078,
+    "precision": 0.47413736873002416,
+    "recall": 0.47364305727503747,
+    "f1": 0.47389008409935457,
+    "pr_auc": 0.4754290951855674,
+    "roc_auc": 0.8498523474220263
+  },
+  "probabilities_calibrated": false,
+  "features": [
+    "log_return",
+    "abs_return",
+    "past_rv_5m",
+    "past_rv_15m",
+    "past_rv_60m",
+    "volume_change",
+    "trade_count_change",
+    "taker_buy_ratio",
+    "hour_sin",
+    "hour_cos"
+  ]
+}

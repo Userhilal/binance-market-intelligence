@@ -1,0 +1,32 @@
+{
+  "feature_delta_path": "/home/jovyan/lakehouse/silver/market_features",
+  "prepared_delta_path": "/home/jovyan/lakehouse/gold/anomaly_detection/prepared",
+  "scored_delta_path": "/home/jovyan/lakehouse/gold/anomaly_detection/scored",
+  "report_dir": "/home/jovyan/work/docs/anomaly_detection",
+  "model_dir": "/home/jovyan/work/models/anomaly_detection",
+  "symbols": ["BTCUSDT", "ETHUSDT"],
+  "rolling_windows_minutes": [5, 15, 60],
+  "low_std_floor_decimal": 0.000001,
+  "rule_zscore_threshold": 4.0,
+  "extreme_price_zscore_threshold": 8.0,
+  "model_threshold_quantile": 0.995,
+  "train_fraction": 0.70,
+  "validation_fraction": 0.15,
+  "model_fit_fraction_of_train": 0.80,
+  "max_fit_sample_per_symbol": 50000,
+  "max_calibration_sample_per_symbol": 30000,
+  "random_seed": 42,
+  "score_batch_size": 1024,
+  "isolation_forest": {
+    "n_estimators": 200,
+    "max_samples": 512,
+    "contamination": "auto",
+    "n_jobs": 2
+  },
+  "minibatch_kmeans": {
+    "n_clusters": 8,
+    "batch_size": 2048,
+    "max_iter": 100,
+    "n_init": 5
+  }
+}

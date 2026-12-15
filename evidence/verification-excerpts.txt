@@ -1,0 +1,49 @@
+Extraits sélectionnés des commandes exécutées le 13 décembre 2026 (UTC).
+
+[Direct WebSocket → Kafka]
+Received: 250; symbols observed: ['BTCUSDT', 'ETHUSDT']
+KAFKA_REAL_TRADE_MESSAGES_VERIFIED
+
+[Rejeu décembre]
+Bronze rows:       323,576 (valid=323,576)
+Silver rows:       323,576
+Gold 1m candles:   144
+Gold scored rows:  22
+Gold alert rows:   0
+PHASE6_BRONZE_SILVER_GOLD_ML_VERIFICATION_PASSED
+
+[Parité Binance]
+BINANCE_EXCHANGE_CANDLE_PARITY_PASSED
+
+[Rejeu août, alertes Kafka]
+Bronze rows:       42,914 (valid=42,914)
+Silver rows:       42,914
+Gold 1m candles:   184
+Gold scored rows:  62
+Gold alert rows:   6
+Kafka transport: 6 Delta alert IDs matched.
+PHASE6_BRONZE_SILVER_GOLD_ML_VERIFICATION_PASSED
+
+[Historique]
+Historical range (UTC): 2025-12-01 00:00:00 through 2026-11-30 23:59:00
+Delta rows: 1,051,200
+FEATURE_ENGINEERING_STATUS: PASS
+
+[Gold unifié]
+BINANCE_UNIFIED_GOLD_SNAPSHOT_WRITTEN
+
+[Prévision]
+FITTING_RANDOM_FOREST 148012
+BINANCE_VOLATILITY_MODEL_EVALUATED_ON_HOLDOUT
+
+[Prévision sur rejeu]
+BINANCE_FORECAST_SNAPSHOT 24 historical_replay
+
+[Exporter, dashboard]
+BINANCE_DASHBOARD_SNAPSHOT_WRITTEN 1144 real candles
+
+[Vérification Streamlit]
+STREAMLIT_AND_EXPORTER_REAL_SNAPSHOT_PASSED 1144 6
+
+[Grafana et Prometheus sur l’instantané réel]
+GRAFANA_PROMETHEUS_REAL_SNAPSHOT_PASSED 4 1144

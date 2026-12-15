@@ -1,0 +1,7 @@
+symbol,comparison,intersection_count,union_count,jaccard
+BTCUSDT,rule_vs_isolation_forest,293,1050,0.27904761904761904
+BTCUSDT,rule_vs_kmeans,281,1443,0.19473319473319473
+BTCUSDT,isolation_forest_vs_kmeans,331,840,0.39404761904761904
+ETHUSDT,rule_vs_isolation_forest,320,1164,0.27491408934707906
+ETHUSDT,rule_vs_kmeans,314,1635,0.19204892966360856
+ETHUSDT,isolation_forest_vs_kmeans,329,954,0.3448637316561845

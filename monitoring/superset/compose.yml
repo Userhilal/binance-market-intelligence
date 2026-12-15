@@ -1,0 +1,36 @@
+name: binance-superset
+services:
+  market-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: binance
+      POSTGRES_USER: binance_admin
+      POSTGRES_PASSWORD: ${MARKET_DB_PASSWORD:?Run setup_superset.ps1}
+      MARKET_READER_PASSWORD: ${MARKET_READER_PASSWORD:?Run setup_superset.ps1}
+    volumes:
+      - market_db:/var/lib/postgresql/data
+      - ./init-market.sh:/docker-entrypoint-initdb.d/10-init-market.sh:ro
+      - ./publish.sql:/scripts/publish.sql:ro
+      - ./output:/market-output:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U binance_admin -d binance']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  superset:
+    build: .
+    depends_on:
+      market-db:
+        condition: service_healthy
+    environment:
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Run setup_superset.ps1}
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:?Run setup_superset.ps1}
+      MARKET_DB_PASSWORD: ${MARKET_DB_PASSWORD:?Run setup_superset.ps1}
+      SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
+    volumes:
+      - ./superset_config.py:/app/pythonpath/superset_config.py:ro
+    ports:
+      - '127.0.0.1:8088:8088'
+    command: ['gunicorn','--bind','0.0.0.0:8088','--workers','2','--timeout','120','superset.app:create_app()']
+volumes:
+  market_db:

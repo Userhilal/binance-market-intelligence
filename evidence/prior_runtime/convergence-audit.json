@@ -1,0 +1,33 @@
+{
+  "sources": [
+    {
+      "symbol": "ETHUSDT",
+      "data_origin": "historical_exchange",
+      "count": 525600
+    },
+    {
+      "symbol": "BTCUSDT",
+      "data_origin": "historical_exchange",
+      "count": 525600
+    },
+    {
+      "symbol": "ETHUSDT",
+      "data_origin": "live_stream",
+      "count": 76
+    },
+    {
+      "symbol": "BTCUSDT",
+      "data_origin": "live_stream",
+      "count": 76
+    }
+  ],
+  "overlapping_keys_resolved": 0,
+  "missing_minutes_preserved": {
+    "BTCUSDT": 19691,
+    "ETHUSDT": 19691
+  },
+  "historical_delta_version": 1,
+  "stream_delta_version": 62,
+  "replay_enabled": false,
+  "recovery": null
+}

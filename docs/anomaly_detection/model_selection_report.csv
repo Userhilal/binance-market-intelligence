@@ -1,0 +1,13 @@
+split,symbol,model,row_count,alert_count,alert_rate_decimal,interpretation
+validation,BTCUSDT,rule,78831,1017,0.012901016097728051,provisional baseline; threshold 4
+validation,BTCUSDT,isolation_forest,78831,322,0.004084687496035824,primary candidate
+validation,BTCUSDT,minibatch_kmeans,78831,453,0.005746470297218099,complementary; monitor drift
+validation,ETHUSDT,rule,78831,1265,0.016046986591569307,provisional baseline; threshold 4
+validation,ETHUSDT,isolation_forest,78831,333,0.004224226509875557,primary candidate
+validation,ETHUSDT,minibatch_kmeans,78831,568,0.0072052872600880365,complementary; monitor drift
+test,BTCUSDT,rule,78830,948,0.012025878472662692,provisional baseline; threshold 4
+test,BTCUSDT,isolation_forest,78830,395,0.005010782696942788,primary candidate
+test,BTCUSDT,minibatch_kmeans,78830,776,0.009843968032474946,complementary; test rate above nominal 0.5% tail
+test,ETHUSDT,rule,78830,1075,0.01363694025117341,provisional baseline; threshold 4
+test,ETHUSDT,isolation_forest,78830,409,0.005188380058353419,primary candidate
+test,ETHUSDT,minibatch_kmeans,78830,874,0.011087149562349359,complementary; test rate above nominal 0.5% tail

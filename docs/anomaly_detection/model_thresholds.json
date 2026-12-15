@@ -1,0 +1,22 @@
+[
+  {
+    "symbol": "BTCUSDT",
+    "threshold_quantile": 0.995,
+    "iforest_threshold": 0.6311584299177397,
+    "kmeans_distance_threshold": 2.930198807594928,
+    "fit_sample_rows": 50000,
+    "calibration_sample_rows": 25642,
+    "fit_cutoff_us": 1782208956000000,
+    "model_artifact": "/home/jovyan/work/models/anomaly_detection/btcusdt_anomaly_models.joblib"
+  },
+  {
+    "symbol": "ETHUSDT",
+    "threshold_quantile": 0.995,
+    "iforest_threshold": 0.6261027128349488,
+    "kmeans_distance_threshold": 2.903352913059946,
+    "fit_sample_rows": 50000,
+    "calibration_sample_rows": 25642,
+    "fit_cutoff_us": 1782208956000000,
+    "model_artifact": "/home/jovyan/work/models/anomaly_detection/ethusdt_anomaly_models.joblib"
+  }
+]

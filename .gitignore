@@ -1,0 +1,80 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Data
+data/raw/*
+!data/raw/.gitkeep
+data/bronze/*
+!data/bronze/.gitkeep
+data/silver/*
+!data/silver/.gitkeep
+data/gold/*
+!data/gold/.gitkeep
+data/checkpoints/*
+!data/checkpoints/.gitkeep
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Spark / Hadoop generated files
+_SUCCESS
+*.crc
+# Local cloud tooling and refresh outputs
+.cloud-venv/
+monitoring/snapshot.json
+monitoring/convergence-audit.json
+monitoring/forecast-metrics.json
+monitoring/forecast-metrics-1pct.json
+monitoring/verified-holdout*.json
+monitoring/snapshot-1pct.json
+monitoring/stream-health.json
+*.bak-*
+monitoring/.phase789.lock
+monitoring/convergence-recent.json
+monitoring/live-outcomes.json
+monitoring/holdout-verification.json
+monitoring/superset/.env
+monitoring/superset/output/market.csv
+
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+data/raw/
+data/silver/
+data/bronze/
+data/gold/
+lakehouse/
+checkpoints/
+**/checkpoints/
+*.parquet
+*.delta
+*.zip
+*.bin
+*.log

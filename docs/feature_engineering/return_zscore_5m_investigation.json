@@ -1,0 +1,504 @@
+{
+  "feature": "return_zscore_5m",
+  "reason_counts": {
+    "BTCUSDT": {
+      "INSUFFICIENT_HISTORY": 6,
+      "ZERO_STDDEV": 115
+    },
+    "ETHUSDT": {
+      "INSUFFICIENT_HISTORY": 6,
+      "ZERO_STDDEV": 31
+    }
+  },
+  "examples": [
+    {
+      "symbol": "ETHUSDT",
+      "timestamp_utc": "2025-12-01T00:00:00+00:00",
+      "reason": "INSUFFICIENT_HISTORY",
+      "current_return": null,
+      "history_count": 0,
+      "previous_5_returns": [],
+      "history_mean": null,
+      "sample_stddev": null,
+      "population_stddev": null,
+      "history_min": null,
+      "history_max": null
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timestamp_utc": "2025-12-01T00:01:00+00:00",
+      "reason": "INSUFFICIENT_HISTORY",
+      "current_return": -0.0015457785470426744,
+      "history_count": 0,
+      "previous_5_returns": [],
+      "history_mean": null,
+      "sample_stddev": null,
+      "population_stddev": null,
+      "history_min": null,
+      "history_max": null
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timestamp_utc": "2025-12-01T00:02:00+00:00",
+      "reason": "INSUFFICIENT_HISTORY",
+      "current_return": 0.0009517878465554388,
+      "history_count": 1,
+      "previous_5_returns": [
+        -0.0015457785470426744
+      ],
+      "history_mean": -0.0015457785470426744,
+      "sample_stddev": null,
+      "population_stddev": 0.0,
+      "history_min": -0.0015457785470426744,
+      "history_max": -0.0015457785470426744
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timestamp_utc": "2025-12-01T00:03:00+00:00",
+      "reason": "INSUFFICIENT_HISTORY",
+      "current_return": -0.0017840919897726063,
+      "history_count": 2,
+      "previous_5_returns": [
+        -0.0015457785470426744,
+        0.0009517878465554388
+      ],
+      "history_mean": -0.00029699535024361784,
+      "sample_stddev": 0.0017660461333768554,
+      "population_stddev": 0.0012487831967990565,
+      "history_min": -0.0015457785470426744,
+      "history_max": 0.0009517878465554388
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timestamp_utc": "2025-12-01T00:04:00+00:00",
+      "reason": "INSUFFICIENT_HISTORY",
+      "current_return": -0.0010639509043506498,
+      "history_count": 3,
+      "previous_5_returns": [
+        -0.0015457785470426744,
+        0.0009517878465554388,
+        -0.0017840919897726063
+      ],
+      "history_mean": -0.000792694230086614,
+      "sample_stddev": 0.001515457558310517,
+      "population_stddev": 0.0012373659149016172,
+      "history_min": -0.0017840919897726063,
+      "history_max": 0.0009517878465554388
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timestamp_utc": "2025-12-01T00:05:00+00:00",
+      "reason": "INSUFFICIENT_HISTORY",
+      "current_return": -0.0031079925844273706,
+      "history_count": 4,
+      "previous_5_returns": [
+        -0.0015457785470426744,
+        0.0009517878465554388,
+        -0.0017840919897726063,
+        -0.0010639509043506498
+      ],
+      "history_mean": -0.0008605083986526229,
+      "sample_stddev": 0.0012447768688377497,
+      "population_stddev": 0.0010780083904567415,
+      "history_min": -0.0017840919897726063,
+      "history_max": 0.0009517878465554388
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timestamp_utc": "2025-12-27T08:01:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": 0.0,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timestamp_utc": "2025-12-27T08:02:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": 0.00036130615976920745,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timestamp_utc": "2025-12-27T18:37:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": -0.0001913372084956266,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timestamp_utc": "2025-12-27T19:35:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": -3.4156796775254315e-06,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timestamp_utc": "2026-01-01T11:10:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": 0.0,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timestamp_utc": "2026-01-01T11:11:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": 0.00013729662958340645,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timestamp_utc": "2026-01-10T19:45:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": -0.0004334213181754634,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timestamp_utc": "2026-01-24T11:50:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": -0.00020584220749011306,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timestamp_utc": "2025-12-01T00:00:00+00:00",
+      "reason": "INSUFFICIENT_HISTORY",
+      "current_return": null,
+      "history_count": 0,
+      "previous_5_returns": [],
+      "history_mean": null,
+      "sample_stddev": null,
+      "population_stddev": null,
+      "history_min": null,
+      "history_max": null
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timestamp_utc": "2025-12-01T00:01:00+00:00",
+      "reason": "INSUFFICIENT_HISTORY",
+      "current_return": -0.001198948615012377,
+      "history_count": 0,
+      "previous_5_returns": [],
+      "history_mean": null,
+      "sample_stddev": null,
+      "population_stddev": null,
+      "history_min": null,
+      "history_max": null
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timestamp_utc": "2025-12-01T00:02:00+00:00",
+      "reason": "INSUFFICIENT_HISTORY",
+      "current_return": 6.134916335632532e-05,
+      "history_count": 1,
+      "previous_5_returns": [
+        -0.001198948615012377
+      ],
+      "history_mean": -0.001198948615012377,
+      "sample_stddev": null,
+      "population_stddev": 0.0,
+      "history_min": -0.001198948615012377,
+      "history_max": -0.001198948615012377
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timestamp_utc": "2025-12-01T00:03:00+00:00",
+      "reason": "INSUFFICIENT_HISTORY",
+      "current_return": -0.0012330207764043417,
+      "history_count": 2,
+      "previous_5_returns": [
+        -0.001198948615012377,
+        6.134916335632532e-05
+      ],
+      "history_mean": -0.0005687997258280259,
+      "sample_stddev": 0.0008911651053988499,
+      "population_stddev": 0.0006301488891843511,
+      "history_min": -0.001198948615012377,
+      "history_max": 6.134916335632532e-05
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timestamp_utc": "2025-12-01T00:04:00+00:00",
+      "reason": "INSUFFICIENT_HISTORY",
+      "current_return": -0.004200873638641096,
+      "history_count": 3,
+      "previous_5_returns": [
+        -0.001198948615012377,
+        6.134916335632532e-05,
+        -0.0012330207764043417
+      ],
+      "history_mean": -0.0007902067426867978,
+      "sample_stddev": 0.0007376657941664187,
+      "population_stddev": 0.0006023015988042166,
+      "history_min": -0.0012330207764043417,
+      "history_max": 6.134916335632532e-05
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timestamp_utc": "2025-12-01T00:05:00+00:00",
+      "reason": "INSUFFICIENT_HISTORY",
+      "current_return": -0.0024438583012306356,
+      "history_count": 4,
+      "previous_5_returns": [
+        -0.001198948615012377,
+        6.134916335632532e-05,
+        -0.0012330207764043417,
+        -0.004200873638641096
+      ],
+      "history_mean": -0.0016428734666753724,
+      "sample_stddev": 0.0018085710892059915,
+      "population_stddev": 0.0015662685078024808,
+      "history_min": -0.004200873638641096,
+      "history_max": 6.134916335632532e-05
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timestamp_utc": "2025-12-13T01:11:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": 0.0,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timestamp_utc": "2025-12-13T01:12:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": -0.00029888251372365714,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timestamp_utc": "2025-12-13T11:28:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": -0.00017300050290684836,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timestamp_utc": "2025-12-13T20:31:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": 1.1094157376873538e-07,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timestamp_utc": "2025-12-20T21:00:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": 0.0,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timestamp_utc": "2025-12-20T21:01:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": 0.00017150138630789416,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timestamp_utc": "2025-12-20T21:33:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": 1.1325506091104795e-07,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timestamp_utc": "2025-12-27T04:32:00+00:00",
+      "reason": "ZERO_STDDEV",
+      "current_return": -1.1433363632205757e-07,
+      "history_count": 5,
+      "previous_5_returns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "history_mean": 0.0,
+      "sample_stddev": 0.0,
+      "population_stddev": 0.0,
+      "history_min": 0.0,
+      "history_max": 0.0
+    }
+  ],
+  "status": "DIAGNOSTIC_COMPLETED"
+}

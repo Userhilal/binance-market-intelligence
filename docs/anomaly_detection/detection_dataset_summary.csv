@@ -1,0 +1,7 @@
+symbol,split,row_count,rule_alert_count,case_study_event_count,case_study_exclusion_count,first_timestamp,last_timestamp
+BTCUSDT,test,78830,948,0,0,2026-10-07 06:10:00,2026-11-30 23:59:00
+BTCUSDT,train,367878,5152,2,22,2025-12-01 01:01:00,2026-08-13 12:18:00
+BTCUSDT,validation,78831,1017,0,0,2026-08-13 12:19:00,2026-10-07 06:09:00
+ETHUSDT,test,78830,1075,0,0,2026-10-07 06:10:00,2026-11-30 23:59:00
+ETHUSDT,train,367878,6386,0,0,2025-12-01 01:01:00,2026-08-13 12:18:00
+ETHUSDT,validation,78831,1265,0,0,2026-08-13 12:19:00,2026-10-07 06:09:00

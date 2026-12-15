@@ -1,0 +1,176 @@
+{
+  "BTCUSDT": {
+    "simple_return_1m": {
+      "null_count": 1,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:00:00+00:00"
+    },
+    "log_return_1m": {
+      "null_count": 1,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:00:00+00:00"
+    },
+    "abs_log_return": {
+      "null_count": 1,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:00:00+00:00"
+    },
+    "volume_change_1m": {
+      "null_count": 1,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:00:00+00:00"
+    },
+    "trades_change_1m": {
+      "null_count": 1,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:00:00+00:00"
+    },
+    "volatility_5m": {
+      "null_count": 6,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:05:00+00:00"
+    },
+    "return_zscore_5m": {
+      "null_count": 121,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2026-11-08T08:58:00+00:00"
+    },
+    "volume_zscore_5m": {
+      "null_count": 5,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:04:00+00:00"
+    },
+    "trades_zscore_5m": {
+      "null_count": 5,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:04:00+00:00"
+    },
+    "volatility_15m": {
+      "null_count": 16,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:15:00+00:00"
+    },
+    "return_zscore_15m": {
+      "null_count": 16,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:15:00+00:00"
+    },
+    "volume_zscore_15m": {
+      "null_count": 15,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:14:00+00:00"
+    },
+    "trades_zscore_15m": {
+      "null_count": 15,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:14:00+00:00"
+    },
+    "volatility_60m": {
+      "null_count": 61,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T01:00:00+00:00"
+    },
+    "return_zscore_60m": {
+      "null_count": 61,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T01:00:00+00:00"
+    },
+    "volume_zscore_60m": {
+      "null_count": 60,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:59:00+00:00"
+    },
+    "trades_zscore_60m": {
+      "null_count": 60,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:59:00+00:00"
+    }
+  },
+  "ETHUSDT": {
+    "simple_return_1m": {
+      "null_count": 1,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:00:00+00:00"
+    },
+    "log_return_1m": {
+      "null_count": 1,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:00:00+00:00"
+    },
+    "abs_log_return": {
+      "null_count": 1,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:00:00+00:00"
+    },
+    "volume_change_1m": {
+      "null_count": 1,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:00:00+00:00"
+    },
+    "trades_change_1m": {
+      "null_count": 1,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:00:00+00:00"
+    },
+    "volatility_5m": {
+      "null_count": 6,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:05:00+00:00"
+    },
+    "return_zscore_5m": {
+      "null_count": 37,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2026-08-16T15:17:00+00:00"
+    },
+    "volume_zscore_5m": {
+      "null_count": 5,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:04:00+00:00"
+    },
+    "trades_zscore_5m": {
+      "null_count": 5,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:04:00+00:00"
+    },
+    "volatility_15m": {
+      "null_count": 16,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:15:00+00:00"
+    },
+    "return_zscore_15m": {
+      "null_count": 16,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:15:00+00:00"
+    },
+    "volume_zscore_15m": {
+      "null_count": 15,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:14:00+00:00"
+    },
+    "trades_zscore_15m": {
+      "null_count": 15,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:14:00+00:00"
+    },
+    "volatility_60m": {
+      "null_count": 61,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T01:00:00+00:00"
+    },
+    "return_zscore_60m": {
+      "null_count": 61,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T01:00:00+00:00"
+    },
+    "volume_zscore_60m": {
+      "null_count": 60,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:59:00+00:00"
+    },
+    "trades_zscore_60m": {
+      "null_count": 60,
+      "first_null_utc": "2025-12-01T00:00:00+00:00",
+      "last_null_utc": "2025-12-01T00:59:00+00:00"
+    }
+  }
+}

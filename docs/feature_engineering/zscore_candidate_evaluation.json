@@ -1,0 +1,156 @@
+{
+  "investigation": "zscore_candidate_evaluation",
+  "lookbacks": [
+    5,
+    20,
+    60
+  ],
+  "generated_at": "2026-12-14T23:26:05.489588+00:00",
+  "results": {
+    "5": {
+      "BTCUSDT": {
+        "total_candles": 525600,
+        "insufficient_history": 6,
+        "zero_stddev": 115,
+        "valid_zscores": 525479,
+        "abs_zscore_gt_2": 79379,
+        "abs_zscore_gt_3": 35657,
+        "abs_zscore_gt_5": 11123,
+        "zscore_quantiles": [
+          -5.229606650624414,
+          -2.4884014014848193,
+          0.0028297834650312516,
+          2.471847474335963,
+          5.14193671556688
+        ],
+        "absolute_zscore_quantiles": [
+          0.7551477668871435,
+          3.4240050416195844,
+          6.884997978120831
+        ],
+        "stored_5m_comparison": {
+          "compared_rows": 525479,
+          "mean_absolute_difference": 0.0,
+          "max_absolute_difference": 0.0,
+          "correlation": 1.0
+        }
+      },
+      "ETHUSDT": {
+        "total_candles": 525600,
+        "insufficient_history": 6,
+        "zero_stddev": 31,
+        "valid_zscores": 525563,
+        "abs_zscore_gt_2": 78304,
+        "abs_zscore_gt_3": 33754,
+        "abs_zscore_gt_5": 9478,
+        "zscore_quantiles": [
+          -4.811130756161077,
+          -2.4891749993453414,
+          0.005449802022159508,
+          2.4407856047933087,
+          4.750963239400575
+        ],
+        "absolute_zscore_quantiles": [
+          0.7726317062328699,
+          3.315567427982165,
+          6.179115783526019
+        ],
+        "stored_5m_comparison": {
+          "compared_rows": 525563,
+          "mean_absolute_difference": 0.0,
+          "max_absolute_difference": 0.0,
+          "correlation": 1.0
+        }
+      }
+    },
+    "20": {
+      "BTCUSDT": {
+        "total_candles": 525600,
+        "insufficient_history": 21,
+        "zero_stddev": 0,
+        "valid_zscores": 525579,
+        "abs_zscore_gt_2": 40181,
+        "abs_zscore_gt_3": 12241,
+        "abs_zscore_gt_5": 2225,
+        "zscore_quantiles": [
+          -3.125001975009155,
+          -1.8120145641551175,
+          5.2764525751332266e-05,
+          1.7925400558022708,
+          3.1115871441360965
+        ],
+        "absolute_zscore_quantiles": [
+          0.5973844247966754,
+          2.332581726167241,
+          3.859290622628787
+        ]
+      },
+      "ETHUSDT": {
+        "total_candles": 525600,
+        "insufficient_history": 21,
+        "zero_stddev": 0,
+        "valid_zscores": 525579,
+        "abs_zscore_gt_2": 39290,
+        "abs_zscore_gt_3": 11664,
+        "abs_zscore_gt_5": 2050,
+        "zscore_quantiles": [
+          -3.102790282654951,
+          -1.8045905531787942,
+          -0.00010067622462971111,
+          1.7672034621903538,
+          3.0189272784553807
+        ],
+        "absolute_zscore_quantiles": [
+          0.6162186845348772,
+          2.2958589567253025,
+          3.705374803038212
+        ]
+      }
+    },
+    "60": {
+      "BTCUSDT": {
+        "total_candles": 525600,
+        "insufficient_history": 61,
+        "zero_stddev": 0,
+        "valid_zscores": 525539,
+        "abs_zscore_gt_2": 32386,
+        "abs_zscore_gt_3": 9287,
+        "abs_zscore_gt_5": 1561,
+        "zscore_quantiles": [
+          -2.8671063304280673,
+          -1.6533519394142902,
+          -0.0026879593859478095,
+          1.6494563432920781,
+          2.8954295005256347
+        ],
+        "absolute_zscore_quantiles": [
+          0.5517383137110355,
+          2.154749242415074,
+          3.508971320100512
+        ]
+      },
+      "ETHUSDT": {
+        "total_candles": 525600,
+        "insufficient_history": 61,
+        "zero_stddev": 0,
+        "valid_zscores": 525539,
+        "abs_zscore_gt_2": 31430,
+        "abs_zscore_gt_3": 9147,
+        "abs_zscore_gt_5": 1687,
+        "zscore_quantiles": [
+          -2.9087426347919503,
+          -1.6465640881642951,
+          0.00019537872466071683,
+          1.629875739412259,
+          2.8426104062094124
+        ],
+        "absolute_zscore_quantiles": [
+          0.5635687310671148,
+          2.131287312768024,
+          3.471420535697554
+        ]
+      }
+    }
+  },
+  "status": "COMPLETED"
+}

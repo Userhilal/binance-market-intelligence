@@ -1,0 +1,81 @@
+{
+  "timestamp": "2026-12-14T23:02:52.692543+00:00",
+  "rows": 1051200,
+  "features": 21,
+  "symbols": {
+    "BTCUSDT": 525600,
+    "ETHUSDT": 525600
+  },
+  "duplicate_keys": 0,
+  "null_keys": 0,
+  "nulls_by_feature": {
+    "simple_return_1m": 2,
+    "log_return_1m": 2,
+    "abs_log_return": 2,
+    "volume_change_1m": 2,
+    "trades_change_1m": 2,
+    "taker_buy_ratio": 0,
+    "hour_utc": 0,
+    "hour_sin": 0,
+    "hour_cos": 0,
+    "volatility_5m": 12,
+    "return_zscore_5m": 158,
+    "volume_zscore_5m": 10,
+    "trades_zscore_5m": 10,
+    "volatility_15m": 32,
+    "return_zscore_15m": 32,
+    "volume_zscore_15m": 30,
+    "trades_zscore_15m": 30,
+    "volatility_60m": 122,
+    "return_zscore_60m": 122,
+    "volume_zscore_60m": 120,
+    "trades_zscore_60m": 120
+  },
+  "invalid_values_by_feature": {
+    "simple_return_1m": 0,
+    "log_return_1m": 0,
+    "abs_log_return": 0,
+    "volume_change_1m": 0,
+    "trades_change_1m": 0,
+    "taker_buy_ratio": 0,
+    "hour_utc": 0,
+    "hour_sin": 0,
+    "hour_cos": 0,
+    "volatility_5m": 0,
+    "return_zscore_5m": 0,
+    "volume_zscore_5m": 0,
+    "trades_zscore_5m": 0,
+    "volatility_15m": 0,
+    "return_zscore_15m": 0,
+    "volume_zscore_15m": 0,
+    "trades_zscore_15m": 0,
+    "volatility_60m": 0,
+    "return_zscore_60m": 0,
+    "volume_zscore_60m": 0,
+    "trades_zscore_60m": 0
+  },
+  "timestamp_ranges": {
+    "BTCUSDT": {
+      "min": 1764547200000000,
+      "max": 1796083140000000
+    },
+    "ETHUSDT": {
+      "min": 1764547200000000,
+      "max": 1796083140000000
+    }
+  },
+  "checks": {
+    "feature_columns": true,
+    "total_rows": true,
+    "symbol_counts": true,
+    "unique_keys": true,
+    "non_null_keys": true,
+    "timestamp_alignment": true,
+    "hour_range": true,
+    "taker_buy_ratio_range": true,
+    "nonnegative_volatility": true,
+    "no_invalid_numeric_values": true,
+    "timestamp_ranges": true
+  },
+  "status": "PASS"
+}

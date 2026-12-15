@@ -1,0 +1,127 @@
+{
+  "phase": 3,
+  "audit": "zscore_standard_deviation_distribution",
+  "generated_at": "2026-12-15T00:06:48.633182+00:00",
+  "source": "/home/jovyan/lakehouse/silver/market_features",
+  "thresholds_are_diagnostic_only": true,
+  "results": {
+    "ETHUSDT": {
+      "5m": {
+        "complete_windows": 525594,
+        "zero_std_windows": 31,
+        "positive_std_windows": 525563,
+        "below_1e_8": 0,
+        "below_1e_7": 0,
+        "below_1e_6": 0,
+        "minimum_positive_std": 1.3475382878448642e-06,
+        "maximum_std": 0.03012320375771376,
+        "positive_std_percentiles": [
+          6.244221138524692e-05,
+          0.00012946115079908474,
+          0.0002875677284741163,
+          0.0004666940148036558,
+          0.0007484407906568751,
+          0.0015685467506709992,
+          0.002733155624198367
+        ]
+      },
+      "15m": {
+        "complete_windows": 525584,
+        "zero_std_windows": 0,
+        "positive_std_windows": 525584,
+        "below_1e_8": 0,
+        "below_1e_7": 0,
+        "below_1e_6": 0,
+        "minimum_positive_std": 1.3725624008135518e-06,
+        "maximum_std": 0.016383577941446726,
+        "positive_std_percentiles": [
+          0.0001114763811607613,
+          0.0001877088574948643,
+          0.0003532464974715115,
+          0.0005222631617847933,
+          0.0007909936170263951,
+          0.0015585423445067862,
+          0.002538826923126898
+        ]
+      },
+      "60m": {
+        "complete_windows": 525539,
+        "zero_std_windows": 0,
+        "positive_std_windows": 525539,
+        "below_1e_8": 0,
+        "below_1e_7": 0,
+        "below_1e_6": 0,
+        "minimum_positive_std": 4.838804502029656e-05,
+        "maximum_std": 0.008313213266708057,
+        "positive_std_percentiles": [
+          0.0001515312785149582,
+          0.00022316190965279538,
+          0.0003976765101786376,
+          0.0005672431152819099,
+          0.0008338682330759149,
+          0.001530348328731681,
+          0.002393908043301864
+        ]
+      }
+    },
+    "BTCUSDT": {
+      "5m": {
+        "complete_windows": 525594,
+        "zero_std_windows": 115,
+        "positive_std_windows": 525479,
+        "below_1e_8": 0,
+        "below_1e_7": 1088,
+        "below_1e_6": 2514,
+        "minimum_positive_std": 4.688109420794537e-08,
+        "maximum_std": 0.015820549509331382,
+        "positive_std_percentiles": [
+          2.5347478808795912e-05,
+          8.326472963221121e-05,
+          0.00021510411717187968,
+          0.00036097533194104977,
+          0.0005860502519802951,
+          0.0011960768082756805,
+          0.0020115997030550536
+        ]
+      },
+      "15m": {
+        "complete_windows": 525584,
+        "zero_std_windows": 0,
+        "positive_std_windows": 525584,
+        "below_1e_8": 0,
+        "below_1e_7": 89,
+        "below_1e_6": 271,
+        "minimum_positive_std": 3.962797920952752e-08,
+        "maximum_std": 0.008785728010512315,
+        "positive_std_percentiles": [
+          6.368737991370607e-05,
+          0.0001291404840589895,
+          0.00026663580889608264,
+          0.0004054371638287705,
+          0.0006150185507013252,
+          0.001175433127392992,
+          0.0018860302096356035
+        ]
+      },
+      "60m": {
+        "complete_windows": 525539,
+        "zero_std_windows": 0,
+        "positive_std_windows": 525539,
+        "below_1e_8": 0,
+        "below_1e_7": 0,
+        "below_1e_6": 4,
+        "minimum_positive_std": 1.2384706406903046e-07,
+        "maximum_std": 0.004501176114536104,
+        "positive_std_percentiles": [
+          9.579341838067017e-05,
+          0.0001583981782757988,
+          0.0003006629892396369,
+          0.0004345790787031743,
+          0.0006406897403524401,
+          0.0011652205936711119,
+          0.0017283608915082745
+        ]
+      }
+    }
+  }
+}

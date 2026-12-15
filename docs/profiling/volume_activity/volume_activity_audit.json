@@ -1,0 +1,42 @@
+{
+    "analysis": "Volume and Trading Activity",
+    "period": "2025-12 to 2026-11",
+    "interval": "1m",
+    "input_files": 24,
+    "total_rows": 1051200,
+    "row_counts": {
+        "ETHUSDT": 525600,
+        "BTCUSDT": 525600
+    },
+    "unique_timestamp_counts": {
+        "ETHUSDT": 525600,
+        "BTCUSDT": 525600
+    },
+    "duplicate_key_groups": 0,
+    "invalid_symbol_rows": 0,
+    "invalid_core_rows": 0,
+    "invalid_ohlc_rows": 0,
+    "invalid_volume_rows": 0,
+    "invalid_taker_buy_rows": 0,
+    "first_timestamp": "2025-12-01 00:00:00",
+    "last_timestamp": "2026-11-30 23:59:00",
+    "checks": {
+        "expected_input_files": true,
+        "expected_row_counts": true,
+        "unique_timestamps": true,
+        "valid_symbols": true,
+        "non_null_core_values": true,
+        "valid_ohlc": true,
+        "non_negative_volumes": true,
+        "valid_taker_buy_volumes": true,
+        "no_duplicate_timestamps": true
+    },
+    "quality_status": "PASS",
+    "feature_rows": 1051200,
+    "delta_rows_verified": 1051200,
+    "monthly_groups": 24,
+    "delta_output": "/home/jovyan/lakehouse/silver/volume_activity",
+    "summary_csv": "/home/jovyan/work/docs/profiling/volume_activity/volume_activity_summary.csv",
+    "monthly_csv": "/home/jovyan/work/docs/profiling/volume_activity/monthly_volume_activity.csv",
+    "analysis_status": "PASS"
+}

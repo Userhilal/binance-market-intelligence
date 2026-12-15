@@ -1,0 +1,97 @@
+{
+  "status": "PASS",
+  "phase": "7",
+  "generated_at_utc": "2026-12-15T20:42:36.812373+00:00",
+  "scope": "historical batch + real Binance live stream + official Binance REST backfill",
+  "delta_versions": {
+    "historical": 0,
+    "stream": 64,
+    "unified": 0
+  },
+  "rows": {
+    "unified_total": 1053600,
+    "source_counts_by_symbol": {
+      "BTCUSDT": {
+        "historical_exchange": 525600,
+        "live_stream": 150,
+        "exchange_backfill": 1050
+      },
+      "ETHUSDT": {
+        "historical_exchange": 525600,
+        "live_stream": 150,
+        "exchange_backfill": 1050
+      }
+    }
+  },
+  "integrity": {
+    "duplicate_keys": 0,
+    "expected_rows_missing": 0,
+    "unexpected_rows": 0,
+    "field_or_provenance_mismatches": 0,
+    "production_replay_rows": 0,
+    "source_union_exact": true,
+    "deterministic_precedence": "historical_exchange > matching live_stream > exchange_backfill; conflicting live rows replaced by official REST candles"
+  },
+  "overlap": {
+    "resolved_keys": 300,
+    "official_recovery_overlap_keys": 300,
+    "official_recovery_disagreements_replaced": 0
+  },
+  "missing_minutes_preserved": {
+    "ETHUSDT": 20200,
+    "BTCUSDT": 20200
+  },
+  "recovery_rows_by_symbol": {
+    "BTCUSDT": 1200,
+    "ETHUSDT": 1200
+  },
+  "causal_feature_parity": {
+    "feature_count": 10,
+    "feature_names": [
+      "log_return",
+      "abs_return",
+      "past_rv_5m",
+      "past_rv_15m",
+      "past_rv_60m",
+      "volume_change",
+      "trade_count_change",
+      "taker_buy_ratio",
+      "hour_sin",
+      "hour_cos"
+    ],
+    "compared_rows_per_symbol": {
+      "BTCUSDT": 1000,
+      "ETHUSDT": 1000
+    },
+    "recent_only_rows": 0,
+    "unified_only_rows": 0,
+    "mismatched_rows": 0
+  },
+  "official_exchange_candle_parity": {
+    "status": "PASS",
+    "date_utc": "2026-12-12",
+    "matched_per_symbol": {
+      "BTCUSDT": 72,
+      "ETHUSDT": 72
+    },
+    "max_absolute_difference": {
+      "open": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "close": 0.0,
+      "base_volume": 5.161382432561368e-11,
+      "quote_volume": 2.0489096641540527e-08,
+      "trade_count": 0.0,
+      "taker_buy_ratio": 1.9761969838327786e-14
+    },
+    "data_origins": [
+      "historical_replay"
+    ],
+    "provenance_note": "Archived real-trade replay; not represented as a continuous live test."
+  },
+  "limitations": [
+    "Archived trade-replay parity is explicitly labeled as replay, not continuous live validation.",
+    "A single local Kafka broker is not a high-availability production deployment.",
+    "This phase validates data convergence; it does not train or alter Phase 5/8 models."
+  ]
+}

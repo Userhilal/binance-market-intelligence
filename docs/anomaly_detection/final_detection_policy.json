@@ -1,0 +1,83 @@
+{
+  "policy_name": "binance_historical_anomaly_detection_policy",
+  "policy_version": "0.1-proposed",
+  "status": "proposed_for_next_iteration_not_applied_to_existing_artifacts",
+  "scope": {
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT"
+    ],
+    "interval": "1m",
+    "period": "2025-12_to_2026-11",
+    "study_type": "unsupervised_anomaly_detection",
+    "ground_truth_available": false
+  },
+  "detectors": {
+    "rule_baseline": {
+      "role": "interpretable_reference",
+      "zscore_threshold": 4.0,
+      "status": "provisional",
+      "note": "Threshold 4 is the current comparison baseline; train alert rates are materially higher than validation/test."
+    },
+    "isolation_forest": {
+      "role": "primary_candidate",
+      "calibration_quantile": 0.995,
+      "thresholds": {
+        "BTCUSDT": 0.6311584299177397,
+        "ETHUSDT": 0.6325693082132762
+      },
+      "fit_sample_rows_per_symbol": 50000,
+      "calibration_sample_rows_per_symbol": 25642
+    },
+    "minibatch_kmeans": {
+      "role": "complementary_candidate",
+      "calibration_quantile": 0.995,
+      "thresholds": {
+        "BTCUSDT": 2.930198807594928,
+        "ETHUSDT": 2.897267069936673
+      },
+      "fit_sample_rows_per_symbol": 50000,
+      "calibration_sample_rows_per_symbol": 25642,
+      "monitoring_required": [
+        "score_distribution_drift",
+        "alert_rate_drift"
+      ]
+    }
+  },
+  "triage": {
+    "retain_individual_detector_flags": true,
+    "optional_field": "consensus_count",
+    "consensus_count_definition": "number_of_detector_flags among rule, isolation_forest, minibatch_kmeans",
+    "interpretation": "triage_signal_only_not_probability_or_ground_truth",
+    "do_not_claim": [
+      "accuracy",
+      "precision",
+      "recall",
+      "F1",
+      "ROC-AUC"
+    ]
+  },
+  "feature_safety": {
+    "return_zscore_columns": [
+      "return_zscore_5m",
+      "return_zscore_15m",
+      "return_zscore_60m"
+    ],
+    "status": "requires_stability_audit_before_operational_use",
+    "do_not_overwrite_original_silver_dataset": true,
+    "ablation_required_if_used_by_models": true
+  },
+  "data_reconciliation": {
+    "engineered_rows": 1051200,
+    "prepared_scored_rows": 1051078,
+    "difference_rows": 122,
+    "status": "investigate_and_document_filtering_before_phase_closure"
+  },
+  "evaluation_protocol": {
+    "chronological_split": "70/15/15_train_validation_test_per_symbol",
+    "fit_within_train": "first_80_percent",
+    "calibration_within_train": "later_20_percent",
+    "test_set_threshold_tuning": false,
+    "january_case_studies_are_independent_test_cases": false
+  }
+}

@@ -1,0 +1,7 @@
+﻿symbol,total_rows,insufficient_history_rows,zero_std_windows,minimum_positive_std,maximum_absolute_zscore,recomputed_nulls,null_mismatches,value_mismatches,positive_std_below_1e-08,positive_std_below_1e-07,positive_std_below_1e-06,absolute_zscore_above_10,absolute_zscore_above_20,absolute_zscore_above_100,window_minutes
+BTCUSDT,525600,6,115,4.688109420794537e-08,23859.032210065874,121,0,0,0,1088,2514,2510,1146,768,5
+ETHUSDT,525600,6,31,1.3475382878448642e-06,329.26116743947546,37,0,0,0,0,0,1452,314,27,5
+BTCUSDT,525600,16,0,3.962797920952752e-08,22318.08102751765,16,0,0,0,89,271,298,76,29,15
+ETHUSDT,525600,16,0,1.3725624008135518e-06,45.98091605982907,16,0,0,0,0,0,248,37,0,15
+BTCUSDT,525600,61,0,1.2384706406903046e-07,2313.6366838486138,61,0,0,0,0,4,151,18,1,60
+ETHUSDT,525600,61,0,4.838804502029656e-05,54.156203314618416,61,0,0,0,0,0,200,17,0,60

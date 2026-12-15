@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Score actual finalized live candles (or explicitly named replay) without future inputs."""
+import argparse
+import json
+import sys
+from pathlib import Path
+from datetime import datetime, timezone
+
+from delta.tables import DeltaTable
+
+from pyspark.ml import PipelineModel
+from pyspark.ml.functions import vector_to_array
+from pyspark.sql import SparkSession, functions as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from machine_learning.forecast.volatility import FEATURES, add_features, valid_features
+from machine_learning.forecast.contract import DEFAULT_TARGET, TARGETS, RETURN_TARGET
+
+
+def main(argv=None, session=None):
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--candles-path",required=True)
+    p.add_argument("--model-path",required=True)
+    p.add_argument("--metrics",type=Path,required=True)
+    p.add_argument("--output-path",required=True)
+    p.add_argument("--origin",choices=("live_stream","historical_replay","exchange_backfill"),default="live_stream")
+    p.add_argument("--ledger-path", help="Append-only prospective forecast ledger (live only)")
+    p.add_argument("--last-minutes",type=int,default=240)
+    args=p.parse_args(argv)
+    if args.last_minutes<61 or Path(args.output_path).resolve() in {
+            Path(args.candles_path).resolve(), Path(args.model_path).resolve()}:
+        p.error("Use a separate output and request at least 61 minutes of input.")
+    if args.ledger_path and (args.origin != "live_stream" or Path(args.ledger_path).resolve() in {Path(x).resolve() for x in (args.output_path,args.candles_path,args.model_path)}):
+        p.error("Ledger must be distinct and live-only")
+    meta=json.loads(args.metrics.read_text(encoding="utf-8"))
+    kind = meta.get("target_kind", DEFAULT_TARGET)
+    if meta["features"]!=FEATURES or kind not in TARGETS:
+        raise ValueError("The saved forecast feature contract differs.")
+    spark=session or (SparkSession.builder.appName("BinanceForecastCurrentMinutes")
+        .config("spark.sql.session.timeZone","UTC")
+        .config("spark.sql.extensions","io.delta.sql.DeltaSparkSessionExtension")
+        .config("spark.sql.catalog.spark_catalog","org.apache.spark.sql.delta.catalog.DeltaCatalog")
+        .getOrCreate())
+    spark.sparkContext.setLogLevel("WARN")
+    cached = None
+    try:
+        candles=spark.read.format("delta").load(args.candles_path)
+        context = [args.origin] if args.origin != "live_stream" else ["live_stream", "exchange_backfill", "historical_exchange", "historical_bootstrap"]
+        candles=candles.filter(F.col("data_origin").isin(context))
+        latest=candles.filter(F.col("data_origin")==args.origin).agg(F.max(F.col("open_time").cast("long"))).first()[0]
+        recent = candles.limit(0) if latest is None else candles.filter(
+            F.col("open_time").cast("long") >= latest - (args.last_minutes - 1) * 60)
+        inputs=valid_features(add_features(recent)).filter(F.col("data_origin")==args.origin)
+        threshold=float(meta["prediction_threshold_selected_on_validation"])
+        model=PipelineModel.load(args.model_path)
+        if meta.get("model_uid") != model.uid:
+            raise ValueError("The loaded model and forecast metrics come from different training runs.")
+        scored=(model.transform(inputs)
+            .select("symbol","open_time","decision_time","target_end_time","outcome_due_at","data_origin","close",
+                    vector_to_array("probability")[1].alias("probability_high_volatility"))
+            .withColumn("target_kind", F.lit(kind))
+            .withColumn("predict_high_volatility",F.col("probability_high_volatility")>=threshold))
+        if args.origin == "live_stream":
+            target_key = "fixed_abs_return_5m" if kind == RETURN_TARGET else "future_rv_p90"
+            limits = [(symbol, float(values[target_key])) for symbol, values in meta["thresholds_training_only"].items()]
+            if {s for s, _ in limits} != {"BTCUSDT", "ETHUSDT"}:
+                raise ValueError("Missing per-symbol training target thresholds")
+            levels = spark.createDataFrame(limits, "symbol string, label_threshold double")
+            scored = scored.join(F.broadcast(levels), "symbol")
+            # Materialize predictions first, so the timestamp cannot predate model computation.
+            cached = scored.where(F.col("outcome_due_at") > F.current_timestamp()).persist()
+            cached.count()
+            scored = cached
+            # This is inference completion, not the time the dashboard receives it.
+            issued = datetime.now(timezone.utc)
+            scored = (scored.withColumn("issued_at_utc", F.lit(issued))
+                      .withColumn("model_uid", F.lit(model.uid))
+                      .withColumn("recorded_at_utc", F.lit(None).cast("timestamp"))
+                      .where((F.col("decision_time") <= F.lit(issued)) & (F.col("outcome_due_at") > F.lit(issued))))
+            if args.ledger_path:
+                if not DeltaTable.isDeltaTable(spark, args.ledger_path):
+                    scored.write.format("delta").mode("errorifexists").save(args.ledger_path)
+                else:
+                    (DeltaTable.forPath(spark, args.ledger_path).alias("t").merge(scored.alias("s"),
+                     "t.symbol=s.symbol AND t.open_time=s.open_time AND t.model_uid=s.model_uid AND t.target_kind=s.target_kind")
+                     .whenNotMatchedInsertAll().execute())
+                # Finalize a conservative durable-recording timestamp only after the
+                # insert commit. Interrupted writes cannot be backdated on restart.
+                recorded = datetime.now(timezone.utc)
+                delta_ledger = DeltaTable.forPath(spark, args.ledger_path)
+                delta_ledger.update(F.col("recorded_at_utc").isNull(), {"recorded_at_utc": F.lit(recorded)})
+                # The earliest recorded issue is authoritative on retries. Read it back.
+                scored = (spark.read.format("delta").load(args.ledger_path)
+                          .where((F.col("model_uid")==model.uid) & (F.col("target_kind")==kind)
+                                 & (F.col("recorded_at_utc") < F.col("outcome_due_at"))
+                                 & (F.col("outcome_due_at") > F.lit(recorded))))
+                valid_keys = inputs.select("symbol", "open_time", "close")
+                scored = scored.join(valid_keys, ["symbol", "open_time", "close"], "left_semi")
+            else:
+                scored = scored.withColumn("recorded_at_utc", F.lit(issued))
+        # Commit even an empty snapshot so earlier forecasts cannot survive a gap.
+        scored.write.format("delta").mode("overwrite").option("overwriteSchema","true").save(args.output_path)
+        count = spark.read.format("delta").load(args.output_path).count()
+        if not count:
+            print("FORECAST_NOT_AVAILABLE: not enough consecutive observed candles.")
+        print("BINANCE_FORECAST_SNAPSHOT",count,args.origin)
+    finally:
+        if cached is not None:
+            cached.unpersist()
+        if session is None:
+            spark.stop()
+
+if __name__=="__main__":
+    main()

@@ -1,0 +1,335 @@
+{
+  "phase": 3,
+  "audit": "null_diagnostic",
+  "generated_at": "2026-12-14T23:35:53.233567+00:00",
+  "feature_count": 21,
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT"
+  ],
+  "total_rows": 1051200,
+  "null_totals": {
+    "simple_return_1m": 2,
+    "log_return_1m": 2,
+    "abs_log_return": 2,
+    "volume_change_1m": 2,
+    "trades_change_1m": 2,
+    "taker_buy_ratio": 0,
+    "hour_utc": 0,
+    "hour_sin": 0,
+    "hour_cos": 0,
+    "volatility_5m": 12,
+    "return_zscore_5m": 158,
+    "volume_zscore_5m": 10,
+    "trades_zscore_5m": 10,
+    "volatility_15m": 32,
+    "return_zscore_15m": 32,
+    "volume_zscore_15m": 30,
+    "trades_zscore_15m": 30,
+    "volatility_60m": 122,
+    "return_zscore_60m": 122,
+    "volume_zscore_60m": 120,
+    "trades_zscore_60m": 120
+  },
+  "per_symbol": {
+    "BTCUSDT": {
+      "simple_return_1m": {
+        "null_count": 1,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547200000000,
+        "first_valid_us": 1764547260000000,
+        "nulls_only_at_start": true
+      },
+      "log_return_1m": {
+        "null_count": 1,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547200000000,
+        "first_valid_us": 1764547260000000,
+        "nulls_only_at_start": true
+      },
+      "abs_log_return": {
+        "null_count": 1,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547200000000,
+        "first_valid_us": 1764547260000000,
+        "nulls_only_at_start": true
+      },
+      "volume_change_1m": {
+        "null_count": 1,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547200000000,
+        "first_valid_us": 1764547260000000,
+        "nulls_only_at_start": true
+      },
+      "trades_change_1m": {
+        "null_count": 1,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547200000000,
+        "first_valid_us": 1764547260000000,
+        "nulls_only_at_start": true
+      },
+      "taker_buy_ratio": {
+        "null_count": 0,
+        "first_null_us": null,
+        "last_null_us": null,
+        "first_valid_us": 1764547200000000,
+        "nulls_only_at_start": true
+      },
+      "hour_utc": {
+        "null_count": 0,
+        "first_null_us": null,
+        "last_null_us": null,
+        "first_valid_us": 1764547200000000,
+        "nulls_only_at_start": true
+      },
+      "hour_sin": {
+        "null_count": 0,
+        "first_null_us": null,
+        "last_null_us": null,
+        "first_valid_us": 1764547200000000,
+        "nulls_only_at_start": true
+      },
+      "hour_cos": {
+        "null_count": 0,
+        "first_null_us": null,
+        "last_null_us": null,
+        "first_valid_us": 1764547200000000,
+        "nulls_only_at_start": true
+      },
+      "volatility_5m": {
+        "null_count": 6,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547500000000,
+        "first_valid_us": 1764547560000000,
+        "nulls_only_at_start": true
+      },
+      "return_zscore_5m": {
+        "null_count": 121,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1794128280000000,
+        "first_valid_us": 1764547560000000,
+        "nulls_only_at_start": false
+      },
+      "volume_zscore_5m": {
+        "null_count": 5,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547440000000,
+        "first_valid_us": 1764547500000000,
+        "nulls_only_at_start": true
+      },
+      "trades_zscore_5m": {
+        "null_count": 5,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547440000000,
+        "first_valid_us": 1764547500000000,
+        "nulls_only_at_start": true
+      },
+      "volatility_15m": {
+        "null_count": 16,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764548100000000,
+        "first_valid_us": 1764548160000000,
+        "nulls_only_at_start": true
+      },
+      "return_zscore_15m": {
+        "null_count": 16,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764548100000000,
+        "first_valid_us": 1764548160000000,
+        "nulls_only_at_start": true
+      },
+      "volume_zscore_15m": {
+        "null_count": 15,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764548040000000,
+        "first_valid_us": 1764548100000000,
+        "nulls_only_at_start": true
+      },
+      "trades_zscore_15m": {
+        "null_count": 15,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764548040000000,
+        "first_valid_us": 1764548100000000,
+        "nulls_only_at_start": true
+      },
+      "volatility_60m": {
+        "null_count": 61,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764550800000000,
+        "first_valid_us": 1764550860000000,
+        "nulls_only_at_start": true
+      },
+      "return_zscore_60m": {
+        "null_count": 61,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764550800000000,
+        "first_valid_us": 1764550860000000,
+        "nulls_only_at_start": true
+      },
+      "volume_zscore_60m": {
+        "null_count": 60,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764550740000000,
+        "first_valid_us": 1764550800000000,
+        "nulls_only_at_start": true
+      },
+      "trades_zscore_60m": {
+        "null_count": 60,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764550740000000,
+        "first_valid_us": 1764550800000000,
+        "nulls_only_at_start": true
+      }
+    },
+    "ETHUSDT": {
+      "simple_return_1m": {
+        "null_count": 1,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547200000000,
+        "first_valid_us": 1764547260000000,
+        "nulls_only_at_start": true
+      },
+      "log_return_1m": {
+        "null_count": 1,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547200000000,
+        "first_valid_us": 1764547260000000,
+        "nulls_only_at_start": true
+      },
+      "abs_log_return": {
+        "null_count": 1,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547200000000,
+        "first_valid_us": 1764547260000000,
+        "nulls_only_at_start": true
+      },
+      "volume_change_1m": {
+        "null_count": 1,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547200000000,
+        "first_valid_us": 1764547260000000,
+        "nulls_only_at_start": true
+      },
+      "trades_change_1m": {
+        "null_count": 1,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547200000000,
+        "first_valid_us": 1764547260000000,
+        "nulls_only_at_start": true
+      },
+      "taker_buy_ratio": {
+        "null_count": 0,
+        "first_null_us": null,
+        "last_null_us": null,
+        "first_valid_us": 1764547200000000,
+        "nulls_only_at_start": true
+      },
+      "hour_utc": {
+        "null_count": 0,
+        "first_null_us": null,
+        "last_null_us": null,
+        "first_valid_us": 1764547200000000,
+        "nulls_only_at_start": true
+      },
+      "hour_sin": {
+        "null_count": 0,
+        "first_null_us": null,
+        "last_null_us": null,
+        "first_valid_us": 1764547200000000,
+        "nulls_only_at_start": true
+      },
+      "hour_cos": {
+        "null_count": 0,
+        "first_null_us": null,
+        "last_null_us": null,
+        "first_valid_us": 1764547200000000,
+        "nulls_only_at_start": true
+      },
+      "volatility_5m": {
+        "null_count": 6,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547500000000,
+        "first_valid_us": 1764547560000000,
+        "nulls_only_at_start": true
+      },
+      "return_zscore_5m": {
+        "null_count": 37,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1786893420000000,
+        "first_valid_us": 1764547560000000,
+        "nulls_only_at_start": false
+      },
+      "volume_zscore_5m": {
+        "null_count": 5,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547440000000,
+        "first_valid_us": 1764547500000000,
+        "nulls_only_at_start": true
+      },
+      "trades_zscore_5m": {
+        "null_count": 5,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764547440000000,
+        "first_valid_us": 1764547500000000,
+        "nulls_only_at_start": true
+      },
+      "volatility_15m": {
+        "null_count": 16,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764548100000000,
+        "first_valid_us": 1764548160000000,
+        "nulls_only_at_start": true
+      },
+      "return_zscore_15m": {
+        "null_count": 16,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764548100000000,
+        "first_valid_us": 1764548160000000,
+        "nulls_only_at_start": true
+      },
+      "volume_zscore_15m": {
+        "null_count": 15,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764548040000000,
+        "first_valid_us": 1764548100000000,
+        "nulls_only_at_start": true
+      },
+      "trades_zscore_15m": {
+        "null_count": 15,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764548040000000,
+        "first_valid_us": 1764548100000000,
+        "nulls_only_at_start": true
+      },
+      "volatility_60m": {
+        "null_count": 61,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764550800000000,
+        "first_valid_us": 1764550860000000,
+        "nulls_only_at_start": true
+      },
+      "return_zscore_60m": {
+        "null_count": 61,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764550800000000,
+        "first_valid_us": 1764550860000000,
+        "nulls_only_at_start": true
+      },
+      "volume_zscore_60m": {
+        "null_count": 60,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764550740000000,
+        "first_valid_us": 1764550800000000,
+        "nulls_only_at_start": true
+      },
+      "trades_zscore_60m": {
+        "null_count": 60,
+        "first_null_us": 1764547200000000,
+        "last_null_us": 1764550740000000,
+        "first_valid_us": 1764550800000000,
+        "nulls_only_at_start": true
+      }
+    }
+  },
+  "status": "DIAGNOSTIC_ONLY"
+}

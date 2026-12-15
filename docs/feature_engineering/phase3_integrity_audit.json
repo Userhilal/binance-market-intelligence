@@ -1,0 +1,249 @@
+{
+  "phase": 3,
+  "audit": "feature_integrity",
+  "generated_at": "2026-12-14T23:28:59.370722+00:00",
+  "total_rows": 1051200,
+  "columns": [
+    "open_time_us",
+    "open",
+    "high",
+    "low",
+    "close",
+    "base_volume",
+    "close_time_us",
+    "quote_volume",
+    "trade_count",
+    "taker_buy_base_asset_volume",
+    "taker_buy_quote_asset_volume",
+    "symbol",
+    "open_time",
+    "close_time",
+    "simple_return_1m",
+    "log_return_1m",
+    "abs_log_return",
+    "volume_change_1m",
+    "trades_change_1m",
+    "taker_buy_ratio",
+    "hour_utc",
+    "hour_sin",
+    "hour_cos",
+    "volatility_5m",
+    "return_zscore_5m",
+    "volume_zscore_5m",
+    "trades_zscore_5m",
+    "volatility_15m",
+    "return_zscore_15m",
+    "volume_zscore_15m",
+    "trades_zscore_15m",
+    "volatility_60m",
+    "return_zscore_60m",
+    "volume_zscore_60m",
+    "trades_zscore_60m"
+  ],
+  "numeric_columns": [
+    "open",
+    "high",
+    "low",
+    "close",
+    "base_volume",
+    "close_time_us",
+    "quote_volume",
+    "trade_count",
+    "taker_buy_base_asset_volume",
+    "taker_buy_quote_asset_volume",
+    "simple_return_1m",
+    "log_return_1m",
+    "abs_log_return",
+    "volume_change_1m",
+    "trades_change_1m",
+    "taker_buy_ratio",
+    "hour_utc",
+    "hour_sin",
+    "hour_cos",
+    "volatility_5m",
+    "return_zscore_5m",
+    "volume_zscore_5m",
+    "trades_zscore_5m",
+    "volatility_15m",
+    "return_zscore_15m",
+    "volume_zscore_15m",
+    "trades_zscore_15m",
+    "volatility_60m",
+    "return_zscore_60m",
+    "volume_zscore_60m",
+    "trades_zscore_60m"
+  ],
+  "numeric_column_count": 31,
+  "symbol_statistics": {
+    "BTCUSDT": 525600,
+    "ETHUSDT": 525600
+  },
+  "duplicate_keys": 0,
+  "bad_one_minute_intervals": 0,
+  "feature_metrics": {
+    "open": {
+      "null": 0,
+      "nan": 0,
+      "infinity": 0
+    },
+    "high": {
+      "null": 0,
+      "nan": 0,
+      "infinity": 0
+    },
+    "low": {
+      "null": 0,
+      "nan": 0,
+      "infinity": 0
+    },
+    "close": {
+      "null": 0,
+      "nan": 0,
+      "infinity": 0
+    },
+    "base_volume": {
+      "null": 0,
+      "nan": 0,
+      "infinity": 0
+    },
+    "close_time_us": {
+      "null": 0,
+      "nan": 0,
+      "infinity": 0
+    },
+    "quote_volume": {
+      "null": 0,
+      "nan": 0,
+      "infinity": 0
+    },
+    "trade_count": {
+      "null": 0,
+      "nan": 0,
+      "infinity": 0
+    },
+    "taker_buy_base_asset_volume": {
+      "null": 0,
+      "nan": 0,
+      "infinity": 0
+    },
+    "taker_buy_quote_asset_volume": {
+      "null": 0,
+      "nan": 0,
+      "infinity": 0
+    },
+    "simple_return_1m": {
+      "null": 2,
+      "nan": 0,
+      "infinity": 0
+    },
+    "log_return_1m": {
+      "null": 2,
+      "nan": 0,
+      "infinity": 0
+    },
+    "abs_log_return": {
+      "null": 2,
+      "nan": 0,
+      "infinity": 0
+    },
+    "volume_change_1m": {
+      "null": 2,
+      "nan": 0,
+      "infinity": 0
+    },
+    "trades_change_1m": {
+      "null": 2,
+      "nan": 0,
+      "infinity": 0
+    },
+    "taker_buy_ratio": {
+      "null": 0,
+      "nan": 0,
+      "infinity": 0
+    },
+    "hour_utc": {
+      "null": 0,
+      "nan": 0,
+      "infinity": 0
+    },
+    "hour_sin": {
+      "null": 0,
+      "nan": 0,
+      "infinity": 0
+    },
+    "hour_cos": {
+      "null": 0,
+      "nan": 0,
+      "infinity": 0
+    },
+    "volatility_5m": {
+      "null": 12,
+      "nan": 0,
+      "infinity": 0
+    },
+    "return_zscore_5m": {
+      "null": 158,
+      "nan": 0,
+      "infinity": 0
+    },
+    "volume_zscore_5m": {
+      "null": 10,
+      "nan": 0,
+      "infinity": 0
+    },
+    "trades_zscore_5m": {
+      "null": 10,
+      "nan": 0,
+      "infinity": 0
+    },
+    "volatility_15m": {
+      "null": 32,
+      "nan": 0,
+      "infinity": 0
+    },
+    "return_zscore_15m": {
+      "null": 32,
+      "nan": 0,
+      "infinity": 0
+    },
+    "volume_zscore_15m": {
+      "null": 30,
+      "nan": 0,
+      "infinity": 0
+    },
+    "trades_zscore_15m": {
+      "null": 30,
+      "nan": 0,
+      "infinity": 0
+    },
+    "volatility_60m": {
+      "null": 122,
+      "nan": 0,
+      "infinity": 0
+    },
+    "return_zscore_60m": {
+      "null": 122,
+      "nan": 0,
+      "infinity": 0
+    },
+    "volume_zscore_60m": {
+      "null": 120,
+      "nan": 0,
+      "infinity": 0
+    },
+    "trades_zscore_60m": {
+      "null": 120,
+      "nan": 0,
+      "infinity": 0
+    }
+  },
+  "checks": {
+    "expected_symbols": true,
+    "rows_per_symbol": true,
+    "unique_symbol_timestamp": true,
+    "one_minute_continuity": true,
+    "no_nan": true,
+    "no_infinity": true
+  },
+  "status": "PASS"
+}

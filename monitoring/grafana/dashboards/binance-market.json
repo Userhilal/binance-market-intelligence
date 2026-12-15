@@ -1,0 +1,450 @@
+{
+  "title": "Binance · Marché en direct",
+  "uid": "binance-market",
+  "schemaVersion": 39,
+  "version": 2,
+  "timezone": "utc",
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Sources et fraîcheur",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Binance Spot → Kafka → Spark / Delta → Prometheus. **En direct uniquement** : ni archives ni rejeu. Aucun chiffre avant la première mesure réelle. Les prévisions expirées sont masquées. [État du pipeline](/d/binance-health)."
+      }
+    },
+    {
+      "id": 2,
+      "title": "Prix de clôture (USDT)",
+      "description": "Dernière bougie clôturée, Binance Spot. Masqué si vieux de plus de 5 minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 7,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "expr": "binance_live_close_usdt and on(symbol) (binance_live_candle_age_seconds < 300)",
+          "legendFormat": "{{symbol}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "noValue": "Pas de donnée récente"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 3,
+      "title": "Volume par bougie (actif de base)",
+      "description": "BTC et ETH ont des unités distinctes. Les points correspondent à des scrapes, pas à de nouvelles bougies.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 7,
+        "x": 12,
+        "y": 4
+      },
+      "targets": [
+        {
+          "expr": "binance_live_base_volume and on(symbol) (binance_live_candle_age_seconds < 300)",
+          "legendFormat": "{{symbol}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Pas de donnée récente"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 4,
+      "title": "Transactions par bougie",
+      "description": "Nombre de trades de la dernière bougie clôturée par paire.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 7,
+        "x": 0,
+        "y": 11
+      },
+      "targets": [
+        {
+          "expr": "binance_live_trade_count and on(symbol) (binance_live_candle_age_seconds < 300)",
+          "legendFormat": "{{symbol}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Pas de donnée récente"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 5,
+      "title": "Dernier score : alerte d’anomalie (0/1)",
+      "description": "0 = pas d’alerte au dernier score, 1 = anomalie. Sans données = pas de score récent.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 7,
+        "x": 12,
+        "y": 11
+      },
+      "targets": [
+        {
+          "expr": "binance_live_anomaly_flag and on(symbol) (binance_live_anomaly_age_seconds < 300)",
+          "legendFormat": "{{symbol}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Pas de donnée récente"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 6,
+      "title": "Risque estimé de forte volatilité à +5 min",
+      "description": "Random Forest. Pas de signal de trading. Masqué dès la fin de la fenêtre prévue.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 7,
+        "x": 0,
+        "y": 18
+      },
+      "targets": [
+        {
+          "expr": "binance_live_forecast_probability and on(symbol) (binance_live_forecast_target_timestamp_seconds > time())",
+          "legendFormat": "{{symbol}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Pas de donnée récente"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 7,
+      "title": "Classification : risque élevé (0/1)",
+      "description": "1 = probabilité supérieure ou égale au seuil de validation. Sans données = aucune prévision actuelle.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 7,
+        "x": 12,
+        "y": 18
+      },
+      "targets": [
+        {
+          "expr": "binance_live_forecast_flag and on(symbol) (binance_live_forecast_target_timestamp_seconds > time())",
+          "legendFormat": "{{symbol}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Pas de donnée récente"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 8,
+      "title": "Heure de décision (UTC)",
+      "description": "Clôture de la bougie utilisée. L’heure reste visible pour contrôler la fraîcheur.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 7,
+        "x": 0,
+        "y": 25
+      },
+      "targets": [
+        {
+          "expr": "binance_live_forecast_decision_timestamp_seconds * 1000",
+          "legendFormat": "{{symbol}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "noValue": "Pas de donnée récente"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 9,
+      "title": "Fin d’horizon (UTC)",
+      "description": "Heure de décision + 5 minutes, même si la prévision est expirée.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 7,
+        "x": 12,
+        "y": 25
+      },
+      "targets": [
+        {
+          "expr": "binance_live_forecast_target_timestamp_seconds * 1000",
+          "legendFormat": "{{symbol}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "noValue": "Pas de donnée récente"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Délai réel de calcul depuis la clôture (s)",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 32
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "binance_live_forecast_inference_delay_seconds",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Indisponible"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Temps restant avant fin de cible (s)",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 32
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "binance_live_forecast_remaining_seconds",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Indisponible"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Volatilité réalisée après une prévision",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 40
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "binance_live_outcome_rv_5m",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Indisponible"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Dernière classe réellement observée",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 40
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "binance_live_outcome_label",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Indisponible"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "version": "1.0",
+  "status": "APPROVED",
+  "scope": "Phase 3 numerical stability",
+  "rolling_windows_minutes": [
+    5,
+    15,
+    60
+  ],
+  "baseline": {
+    "method": "Previous completed observations",
+    "current_observation_excluded": true,
+    "standard_deviation": "Sample standard deviation"
+  },
+  "rules": {
+    "insufficient_history": "NULL",
+    "zero_standard_deviation": "NULL",
+    "positive_small_standard_deviation": "Preserve raw Z-score; diagnostic only",
+    "extreme_zscores": "Preserve without clipping",
+    "imputation": "No imputation in feature engineering",
+    "rounding": "No rounding of computed features",
+    "model_preprocessing": "Any scaling or clipping must be fitted on training data only in Phase 4"
+  },
+  "diagnostic_only_threshold": {
+    "standard_deviation": 1e-06,
+    "meaning": "Reporting threshold only; NOT a validity floor"
+  },
+  "low_variance_verified_events": [
+    {
+      "symbol": "BTCUSDT",
+      "event": "2026-01-24 13:59:00",
+      "window_minutes": 5,
+      "baseline_unique_closes": 2
+    },
+    {
+      "symbol": "BTCUSDT",
+      "event": "2026-08-16 09:34:00",
+      "window_minutes": 60,
+      "baseline_unique_closes": 2
+    }
+  ],
+  "stability_summary": [
+    {
+      "symbol": "BTCUSDT",
+      "window_minutes": 5,
+      "minimum_positive_std": 4.688109420794537e-08,
+      "maximum_absolute_zscore": 23859.032210065874,
+      "std_below_1e_6_diagnostic_count": 2514,
+      "extreme_zscore_above_100_count": 768
+    },
+    {
+      "symbol": "BTCUSDT",
+      "window_minutes": 15,
+      "minimum_positive_std": 3.962797920952752e-08,
+      "maximum_absolute_zscore": 22318.08102751765,
+      "std_below_1e_6_diagnostic_count": 271,
+      "extreme_zscore_above_100_count": 29
+    },
+    {
+      "symbol": "BTCUSDT",
+      "window_minutes": 60,
+      "minimum_positive_std": 1.2384706406903046e-07,
+      "maximum_absolute_zscore": 2313.6366838486138,
+      "std_below_1e_6_diagnostic_count": 4,
+      "extreme_zscore_above_100_count": 1
+    },
+    {
+      "symbol": "ETHUSDT",
+      "window_minutes": 5,
+      "minimum_positive_std": 1.3475382878448642e-06,
+      "maximum_absolute_zscore": 329.26116743947546,
+      "std_below_1e_6_diagnostic_count": 0,
+      "extreme_zscore_above_100_count": 27
+    },
+    {
+      "symbol": "ETHUSDT",
+      "window_minutes": 15,
+      "minimum_positive_std": 1.3725624008135518e-06,
+      "maximum_absolute_zscore": 45.98091605982907,
+      "std_below_1e_6_diagnostic_count": 0,
+      "extreme_zscore_above_100_count": 0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "window_minutes": 60,
+      "minimum_positive_std": 4.838804502029656e-05,
+      "maximum_absolute_zscore": 54.156203314618416,
+      "std_below_1e_6_diagnostic_count": 0,
+      "extreme_zscore_above_100_count": 0
+    }
+  ]
+}
