@@ -90,3 +90,7 @@ monitoring/live-outcomes-*.json
 
 # Unusable full-page browser capture retained locally; viewport proofs are committed.
 docs/validation_windows/20261219T201814Z/captures/superset-market-full.jpg
+
+.delivery/
+!delivery/artifacts/bmi-rc1-data-models.zip
+monitoring/superset/output/bootstrap-local.json

@@ -60,6 +60,7 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Comma-separated symbols. Defaults to BINANCE_SYMBOLS or BTCUSDT,ETHUSDT.",
     )
+    parser.add_argument("--env-file", type=Path, help="Explicit isolated environment; overrides ambient variables when supplied")
     parser.add_argument("--duration-seconds", type=int, default=0, help="Bounded observation before clean flush (0 = unlimited)")
     return parser.parse_args()
 
@@ -98,7 +99,7 @@ def validate_topic(bootstrap_servers: str, topic: str) -> None:
 async def run() -> int:
     args = parse_args()
     configure_logging()
-    load_dotenv(ROOT_DIR / ".env", override=False)
+    load_dotenv(args.env_file or ROOT_DIR / ".env", override=args.env_file is not None)
 
     bootstrap_servers = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "127.0.0.1:9092")
     topic = os.getenv("KAFKA_TOPIC_REALTIME", "binance.trades.realtime.v1")

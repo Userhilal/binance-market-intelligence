@@ -58,6 +58,13 @@ class ConvergenceTests(unittest.TestCase):
             with self.subTest(rows=rows), self.assertRaises(ValueError):
                 publisher.ensure_valid(self.frame(rows), 'test fixture')
 
+    def test_recovery_is_pinned_after_file_replacement(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.recovery(folder, [self.row(close=100.0)])
+            pinned = publisher.read_recovery(self.spark, path)
+            self.recovery(folder, [self.row(close=101.0)])
+            self.assertEqual(pinned.first().close, 100.0)
+
     def test_recovery_supports_live_candle_schema(self):
         from pyspark.sql import functions as F
         pipeline = importlib.import_module('streaming.spark.03_run_phase6_pipeline')

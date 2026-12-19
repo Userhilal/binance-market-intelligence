@@ -1,3 +1,5 @@
+> Candidate finale Windows : consulter [la procédure unique RC1](delivery/GUIDE.md), [la checklist Hind](delivery/HIND_CHECKLIST.md) et [les limites explicites](delivery/LIMITS.md). Les anciens guides ci-dessous décrivent les étapes historiques.
+
 # Binance Market Intelligence — version consolidée
 
 Projet académique BTCUSDT / ETHUSDT, données publiques réelles Binance uniquement. Architecture Lambda : traitement historique, flux WebSocket/Kafka/Spark, Delta Lake, détection d'anomalies, classification supervisée du risque de volatilité, Grafana et Superset.

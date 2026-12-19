@@ -23,11 +23,12 @@ LIVE_TIME_RANGE = "DATEADD(DATETIME('now'), -1, HOUR) : DATETIME('now')"
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8088)
+    parser.add_argument('--env-file', type=Path, default=ROOT / 'monitoring/superset/.env')
     parser.add_argument('--report', type=Path, required=True)
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error('Invalid local port')
-    values = dotenv_values(ROOT / 'monitoring/superset/.env')
+    values = dotenv_values(args.env_file)
     if not all(values.get(k) for k in ('SUPERSET_ADMIN_PASSWORD', 'MARKET_READER_PASSWORD')):
         raise SystemExit('Run setup_superset.ps1 first; local credentials are missing')
     secrets = [str(v) for v in values.values() if v]

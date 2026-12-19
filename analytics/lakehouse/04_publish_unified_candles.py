@@ -51,7 +51,15 @@ def ensure_valid(frame, label):
 
 def read_recovery(spark, path):
     schema = 'symbol string, open_time string, ' + ', '.join(f'{k} {v}' for k, v in FIELDS.items())
-    frame = canonical(spark.read.schema(schema).option('mode', 'FAILFAST').json(str(path)), 'exchange_backfill')
+    # Pin one bounded official REST snapshot before any lazy Spark action.
+    # The controller can atomically replace the file while this frame is evaluated.
+    with Path(path).open('r', encoding='utf-8') as source:
+        payload = source.read(64 * 1024 * 1024 + 1)
+    if len(payload) > 64 * 1024 * 1024:
+        raise ValueError('Official recovery exceeds the bounded 64 MiB input limit')
+    lines = [line for line in payload.splitlines() if line.strip()]
+    records = spark.sparkContext.parallelize(lines, min(4, max(1, len(lines))))
+    frame = canonical(spark.read.schema(schema).option('mode', 'FAILFAST').json(records), 'exchange_backfill')
     ensure_valid(frame, 'Official recovery')
     return frame
 
