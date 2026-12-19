@@ -1,0 +1,4 @@
+Reviewed result excerpts; complete local output preserved in spark-convergence-tests-final.raw.log (ignored by Git).
+Ran 4 tests in 116.455s
+OK
+EXIT_CODE=0

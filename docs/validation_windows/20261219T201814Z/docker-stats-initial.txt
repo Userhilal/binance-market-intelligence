@@ -1,0 +1,1 @@
+binance-consolide-kafka-1 362.7MiB / 1GiB 232.23%

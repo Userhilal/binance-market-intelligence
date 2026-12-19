@@ -1,0 +1,176 @@
+{
+  "binance_phase6_kafka_to_bronze": {
+    "id": "d9201456-300d-487d-9821-a92e630e6e1f",
+    "runId": "fb5a85fd-0de2-463c-8cd7-285aba9a7085",
+    "name": "binance_phase6_kafka_to_bronze",
+    "timestamp": "2026-12-19T22:46:20.486Z",
+    "batchId": 103,
+    "batchDuration": 27323,
+    "numInputRows": 5027,
+    "inputRowsPerSecond": 167.31569312697619,
+    "processedRowsPerSecond": 183.98418914467663,
+    "durationMs": {
+      "addBatch": 26187,
+      "commitOffsets": 183,
+      "getBatch": 9,
+      "latestOffset": 15,
+      "queryPlanning": 536,
+      "triggerExecution": 27304,
+      "walCommit": 306
+    },
+    "stateOperators": [],
+    "sources": [
+      {
+        "description": "KafkaV2[Subscribe[binance.trades.realtime.v1]]",
+        "startOffset": {
+          "binance.trades.realtime.v1": {
+            "0": 40740,
+            "1": 76934
+          }
+        },
+        "endOffset": {
+          "binance.trades.realtime.v1": {
+            "0": 42864,
+            "1": 79837
+          }
+        },
+        "latestOffset": {
+          "binance.trades.realtime.v1": {
+            "0": 42864,
+            "1": 79837
+          }
+        },
+        "numInputRows": 5027,
+        "inputRowsPerSecond": 167.31569312697619,
+        "processedRowsPerSecond": 183.98418914467663,
+        "metrics": {
+          "avgOffsetsBehindLatest": "0.0",
+          "maxOffsetsBehindLatest": "0",
+          "minOffsetsBehindLatest": "0"
+        }
+      }
+    ],
+    "sink": {
+      "description": "DeltaSink[/home/jovyan/lakehouse/bronze/binance_trades_realtime_v3]",
+      "numOutputRows": -1
+    }
+  },
+  "binance_phase6_bronze_to_silver": {
+    "id": "56c6aef1-7059-4d4a-8424-33b8cd2a5402",
+    "runId": "75947cb6-3617-45e1-9599-5ff3ff3658ff",
+    "name": "binance_phase6_bronze_to_silver",
+    "timestamp": "2026-12-19T22:47:17.795Z",
+    "batchId": 38,
+    "batchDuration": 50826,
+    "numInputRows": 29672,
+    "inputRowsPerSecond": 1029.4913607660815,
+    "processedRowsPerSecond": 583.7956951166726,
+    "durationMs": {
+      "addBatch": 49307,
+      "commitOffsets": 564,
+      "getBatch": 184,
+      "latestOffset": 386,
+      "queryPlanning": 89,
+      "triggerExecution": 50826,
+      "walCommit": 281
+    },
+    "stateOperators": [],
+    "sources": [
+      {
+        "description": "DeltaSource[file:/home/jovyan/lakehouse/bronze/binance_trades_realtime_v3]",
+        "startOffset": {
+          "sourceVersion": 1,
+          "reservoirId": "b3dc7ad7-13cd-4cb0-b0ad-cb9498ca52d2",
+          "reservoirVersion": 101,
+          "index": -1,
+          "isStartingVersion": false
+        },
+        "endOffset": {
+          "sourceVersion": 1,
+          "reservoirId": "b3dc7ad7-13cd-4cb0-b0ad-cb9498ca52d2",
+          "reservoirVersion": 105,
+          "index": -1,
+          "isStartingVersion": false
+        },
+        "latestOffset": null,
+        "numInputRows": 29672,
+        "inputRowsPerSecond": 1029.4913607660815,
+        "processedRowsPerSecond": 583.7956951166726
+      }
+    ],
+    "sink": {
+      "description": "ForeachBatchSink",
+      "numOutputRows": -1
+    }
+  },
+  "binance_phase6_silver_to_gold_ml": {
+    "id": "fdfd5558-eee1-4243-a665-62a42ab426b5",
+    "runId": "3763f7c3-ea3b-4bf5-878b-1190d41f1c86",
+    "name": "binance_phase6_silver_to_gold_ml",
+    "timestamp": "2026-12-19T22:51:34.353Z",
+    "batchId": 28,
+    "batchDuration": 175562,
+    "numInputRows": 0,
+    "inputRowsPerSecond": 0.0,
+    "processedRowsPerSecond": 0.0,
+    "durationMs": {
+      "addBatch": 174920,
+      "commitOffsets": 274,
+      "getBatch": 0,
+      "latestOffset": 13,
+      "queryPlanning": 137,
+      "triggerExecution": 175562,
+      "walCommit": 214
+    },
+    "eventTime": {
+      "watermark": "2026-12-19T22:38:19.536Z"
+    },
+    "stateOperators": [
+      {
+        "operatorName": "stateStoreSave",
+        "numRowsTotal": 6,
+        "numRowsUpdated": 0,
+        "allUpdatesTimeMs": 0,
+        "numRowsRemoved": 82,
+        "allRemovalsTimeMs": 312,
+        "commitTimeMs": 766,
+        "memoryUsedBytes": 33792,
+        "numRowsDroppedByWatermark": 0,
+        "numShufflePartitions": 4,
+        "numStateStoreInstances": 4,
+        "customMetrics": {
+          "loadedMapCacheHitCount": 20,
+          "loadedMapCacheMissCount": 4,
+          "stateOnCurrentVersionSizeBytes": 4000
+        }
+      }
+    ],
+    "sources": [
+      {
+        "description": "DeltaSource[file:/home/jovyan/lakehouse/silver/binance_trades_realtime_v3]",
+        "startOffset": {
+          "sourceVersion": 1,
+          "reservoirId": "0db0dc51-5cd4-4b0a-846a-04313b03b34a",
+          "reservoirVersion": 39,
+          "index": -1,
+          "isStartingVersion": false
+        },
+        "endOffset": {
+          "sourceVersion": 1,
+          "reservoirId": "0db0dc51-5cd4-4b0a-846a-04313b03b34a",
+          "reservoirVersion": 39,
+          "index": -1,
+          "isStartingVersion": false
+        },
+        "latestOffset": null,
+        "numInputRows": 0,
+        "inputRowsPerSecond": 0.0,
+        "processedRowsPerSecond": 0.0
+      }
+    ],
+    "sink": {
+      "description": "ForeachBatchSink",
+      "numOutputRows": -1
+    }
+  }
+}

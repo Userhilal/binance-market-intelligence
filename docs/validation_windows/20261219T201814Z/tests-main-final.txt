@@ -1,0 +1,40 @@
+test_archived_counts_and_outcomes (test_delivery.DeliveryTests.test_archived_counts_and_outcomes) ... ok
+test_duplicate_candle (test_delivery.DeliveryTests.test_duplicate_candle) ... ok
+test_invalid_reports (test_delivery.DeliveryTests.test_invalid_reports) ... ok
+test_price_return_target_against_observed_closes (test_delivery.DeliveryTests.test_price_return_target_against_observed_closes) ... ok
+test_wrong_metric (test_delivery.DeliveryTests.test_wrong_metric) ... ok
+test_metric_edge_cases (test_forecast.ForecastContractTests.test_metric_edge_cases) ... ok
+test_observed_outcomes_and_decision_times (test_forecast.ForecastContractTests.test_observed_outcomes_and_decision_times) ... ok
+test_one_percent_boundary_is_inclusive (test_forecast.ForecastContractTests.test_one_percent_boundary_is_inclusive) ... ok
+test_published_test_counts_and_metrics (test_forecast.ForecastContractTests.test_published_test_counts_and_metrics) ... ok
+test_realized_threshold_is_strict (test_forecast.ForecastContractTests.test_realized_threshold_is_strict) ... ok
+test_actual_inference_delay_and_remaining_time (test_grafana_metrics.GrafanaMetricsTests.test_actual_inference_delay_and_remaining_time) ... ok
+test_future_outcome_is_rejected (test_grafana_metrics.GrafanaMetricsTests.test_future_outcome_is_rejected) ... ok
+test_latest_live_row_excludes_replay_and_records_actual_horizon (test_grafana_metrics.GrafanaMetricsTests.test_latest_live_row_excludes_replay_and_records_actual_horizon) ... ok
+test_no_file_and_no_live_data_make_no_forecast (test_grafana_metrics.GrafanaMetricsTests.test_no_file_and_no_live_data_make_no_forecast) ... ok
+test_observed_outcome_excludes_replay (test_grafana_metrics.GrafanaMetricsTests.test_observed_outcome_excludes_replay) ... ok
+test_realized_forecast_clock_uses_outcome_due_at (test_grafana_metrics.GrafanaMetricsTests.test_realized_forecast_clock_uses_outcome_due_at) ... ok
+test_realized_forecast_rejects_wrong_observation_due_time (test_grafana_metrics.GrafanaMetricsTests.test_realized_forecast_rejects_wrong_observation_due_time) ... ok
+test_stopped_state_overrides_pre_stop_active_query_flag (test_grafana_metrics.GrafanaMetricsTests.test_stopped_state_overrides_pre_stop_active_query_flag) ... ok
+test_stream_health_is_available_before_market_snapshot (test_grafana_metrics.GrafanaMetricsTests.test_stream_health_is_available_before_market_snapshot) ... ok
+test_wrong_horizon_is_rejected (test_grafana_metrics.GrafanaMetricsTests.test_wrong_horizon_is_rejected) ... ok
+test_interruption_does_not_publish_incomplete_file (test_historical_ingestion.HistoricalIngestionTest.test_interruption_does_not_publish_incomplete_file) ... ok
+test_mismatched_zip_or_csv_is_rejected (test_historical_ingestion.HistoricalIngestionTest.test_mismatched_zip_or_csv_is_rejected) ... ok
+test_chronological_split (test_phase45_policy.TestAnomalyPolicy.test_chronological_split) ... ok
+test_extreme_price_override (test_phase45_policy.TestAnomalyPolicy.test_extreme_price_override) ... ok
+test_one_non_extreme_signal_does_not_trigger (test_phase45_policy.TestAnomalyPolicy.test_one_non_extreme_signal_does_not_trigger) ... ok
+test_short_window_return_zscore_is_not_an_input (test_phase45_policy.TestAnomalyPolicy.test_short_window_return_zscore_is_not_an_input) ... ok
+test_signed_log_preserves_sign_and_compresses (test_phase45_policy.TestAnomalyPolicy.test_signed_log_preserves_sign_and_compresses) ... ok
+test_two_signal_families_trigger_alert (test_phase45_policy.TestAnomalyPolicy.test_two_signal_families_trigger_alert) ... ok
+test_existing_destination_is_preserved (test_restore_safety.RestoreSafetyTests.test_existing_destination_is_preserved) ... ok
+test_metadata_only_archive_never_publishes (test_restore_safety.RestoreSafetyTests.test_metadata_only_archive_never_publishes) ... ok
+test_draft_api_requests_layout_and_origins (test_superset_market.SupersetMarketTests.test_draft_api_requests_layout_and_origins) ... ok
+test_invalid_timestamp_and_inconsistent_duplicate_rejected (test_superset_market.SupersetMarketTests.test_invalid_timestamp_and_inconsistent_duplicate_rejected) ... ok
+test_missing_scores_are_never_treated_as_negatives (test_superset_market.SupersetMarketTests.test_missing_scores_are_never_treated_as_negatives) ... ok
+test_real_snapshot_counts_and_clocks (test_superset_market.SupersetMarketTests.test_real_snapshot_counts_and_clocks) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 2.307s
+
+OK
+EXIT_CODE=0

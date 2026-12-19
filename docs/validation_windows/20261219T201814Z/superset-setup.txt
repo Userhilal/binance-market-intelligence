@@ -1,0 +1,2 @@
+Reviewed excerpts; complete local log preserved in superset-setup.raw.log (ignored by Git).
+EXIT_CODE=0

@@ -1,0 +1,10 @@
+[
+  {
+    "Path": "C:\\IA-DEV\\binance-market-intelligence\\models\\anomaly_detection\\btcusdt_anomaly_models.joblib",
+    "Hash": "B6947306956A13C516B2A93BAD37BF9301FD85F3272ABB632A93D78026572437"
+  },
+  {
+    "Path": "C:\\IA-DEV\\binance-market-intelligence\\models\\anomaly_detection\\ethusdt_anomaly_models.joblib",
+    "Hash": "3F7AFC02028ACA021379B2CD369753EA9654F2832AB6F4E5AC26B9626F8F2AFC"
+  }
+]

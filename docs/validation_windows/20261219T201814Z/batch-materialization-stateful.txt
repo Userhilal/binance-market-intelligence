@@ -1,0 +1,6 @@
+Reviewed result excerpts; complete local output preserved in batch-materialization-stateful.raw.log (ignored by Git).
+OBSERVED_SOURCE_EVALUATIONS 8
+STATEFUL_AVAILABLE_NOW_FULL_CONSUMPTION_PASS 2
+Ran 2 tests in 269.051s
+OK
+EXIT_CODE=0

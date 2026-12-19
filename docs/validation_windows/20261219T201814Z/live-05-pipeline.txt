@@ -1,0 +1,15 @@
+Reviewed excerpts; full original preserved locally in live-05-pipeline.raw.log (ignored by Git).
+26/12/19 22:26:13 ERROR Inbox: Ignoring error
+Caused by: org.apache.spark.rpc.RpcEndpointNotFoundException: Cannot find endpoint: spark://CoarseGrainedScheduler@localhost:37333
+Caused by: org.apache.spark.SparkException: Exception thrown in awaitResult:
+Caused by: org.apache.spark.rpc.RpcEndpointNotFoundException: Cannot find endpoint: spark://CoarseGrainedScheduler@localhost:37333
+2026-12-19 22:26:53,559 | INFO | Local low-CPU mode: SQL code generation disabled; business rules unchanged
+PHASE6_PIPELINE_STARTED
+2026-12-19 22:32:02,712 | INFO | Silver micro-batch=34 | valid candidates=4225 | inserted=4225 | invalid Bronze rows=0
+2026-12-19 22:33:12,577 | INFO | Silver micro-batch=35 | valid candidates=16781 | inserted=16781 | invalid Bronze rows=0
+2026-12-19 22:34:55,839 | INFO | Silver micro-batch=36 | valid candidates=2153 | inserted=2153 | invalid Bronze rows=0
+2026-12-19 22:36:56,534 | INFO | Stop requested (signal 15); preserving checkpoints
+26/12/19 22:37:40 WARN BlockManager: Putting block rdd_1213_1 failed due to exception java.nio.channels.ClosedByInterruptException.
+26/12/19 22:37:40 WARN BlockManager: Putting block rdd_1213_0 failed due to exception java.nio.channels.ClosedByInterruptException.
+END_UTC=2026-12-19T22:37:54.2449680Z
+EXIT_CODE=0

@@ -1,0 +1,5 @@
+{
+  "date_utc": "2026-12-19T20:23:45.9132414Z",
+  "error": "Cannot convert the JSON string because it contains keys with different casing. Please use the -AsHashTable switch instead. The key that was attempted to be added to the existing key 'e' was 'E'.",
+  "events": 0
+}

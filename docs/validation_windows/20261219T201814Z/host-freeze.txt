@@ -1,0 +1,17 @@
+certifi==2026.11.20
+charset-normalizer==3.5.3
+confluent-kafka==2.16.2
+idna==3.22
+joblib==1.5.1
+numpy==2.2.6
+pandas==2.2.3
+python-dateutil==4.0.0
+python-dotenv==1.2.4
+pytz==2026.6
+requests==2.34.2
+scikit-learn==1.7.1
+scipy==1.15.3
+threadpoolctl==3.8.0
+tzdata==2026.6
+urllib3==2.8.1
+websockets==15.0.1

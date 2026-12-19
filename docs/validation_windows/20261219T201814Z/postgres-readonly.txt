@@ -1,0 +1,6 @@
+ current_user  | can_select | can_insert | can_update | can_delete | stored_rows
+---------------+------------+------------+------------+------------+-------------
+ market_reader | t          | f          | f          | f          |           0
+(1 row)
+
+EXIT_CODE=0

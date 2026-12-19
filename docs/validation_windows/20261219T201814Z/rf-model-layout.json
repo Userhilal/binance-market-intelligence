@@ -1,0 +1,14 @@
+{
+  "model_path": "/home/jovyan/lakehouse/models/volatility-rf-return-1pct-v1",
+  "parquet_files": [
+    {
+      "path": "stages/1_RandomForestClassifier_8ae76e0941e6/treesMetadata/part-00000-c684a9d2-cb8b-46e0-85d8-115e6d2c71c4-c000.snappy.parquet",
+      "bytes": 6314
+    },
+    {
+      "path": "stages/1_RandomForestClassifier_8ae76e0941e6/data/part-00000-057e6e08-89a5-41c5-9109-f0b8d0b4ca47-c000.snappy.parquet",
+      "bytes": 63596
+    }
+  ],
+  "structural_guard": "PASS; PipelineModel.load is checked separately by VerifyHoldout"
+}

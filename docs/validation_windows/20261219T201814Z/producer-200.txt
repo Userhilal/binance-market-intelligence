@@ -1,0 +1,19 @@
+%3|1797712426.866|FAIL|binance-phase6-topic-check#producer-1| [thrd:localhost:9092/bootstrap]: localhost:9092/bootstrap: Connect to ipv6#[::1]:9092 failed: Unknown error (after 2296ms in state CONNECT)
+%3|1797712429.254|FAIL|binance-phase6-topic-check#producer-1| [thrd:localhost:9092/bootstrap]: localhost:9092/bootstrap: Connect to ipv6#[::1]:9092 failed: Unknown error (after 2387ms in state CONNECT)
+2026-12-19 20:33:49 | INFO | binance_trade_producer | Kafka ready | brokers=1 | topic=binance.trades.realtime.v1 | partitions=2
+2026-12-19 20:33:49 | INFO | binance_trade_producer | Starting Binance stream | symbols=BTCUSDT,ETHUSDT | topic=binance.trades.realtime.v1 | broker=localhost:9092
+2026-12-19 20:33:49 | INFO | binance_trade_producer | WebSocket URL: wss://stream.binance.com:443/stream?streams=btcusdt@trade/ethusdt@trade
+2026-12-19 20:33:50 | INFO | binance_trade_producer | Connected to Binance Spot WebSocket
+%3|1797712432.064|FAIL|binance-spot-trade-producer#producer-2| [thrd:localhost:9092/bootstrap]: localhost:9092/bootstrap: Connect to ipv6#[::1]:9092 failed: Unknown error (after 2501ms in state CONNECT)
+%3|1797712434.472|FAIL|binance-spot-trade-producer#producer-2| [thrd:localhost:9092/bootstrap]: localhost:9092/bootstrap: Connect to ipv6#[::1]:9092 failed: Unknown error (after 2350ms in state CONNECT)
+%3|1797712437.171|FAIL|binance-spot-trade-producer#producer-2| [thrd:localhost:9092/bootstrap]: localhost:9092/bootstrap: Connect to ipv6#[::1]:9092 failed: Unknown error (after 2587ms in state CONNECT)
+%3|1797712439.575|FAIL|binance-spot-trade-producer#producer-2| [thrd:localhost:9092/bootstrap]: localhost:9092/bootstrap: Connect to ipv6#[::1]:9092 failed: Unknown error (after 2336ms in state CONNECT)
+%4|1797712440.386|GETPID|binance-spot-trade-producer#producer-2| [thrd:main]: Failed to acquire idempotence PID from broker 127.0.0.1:9092/1: Broker: Coordinator load in progress: retrying
+2026-12-19 20:34:01 | INFO | binance_trade_producer | Delivered=50 | topic=binance.trades.realtime.v1 | partition=0 | offset=49
+2026-12-19 20:34:01 | INFO | binance_trade_producer | Delivered=100 | topic=binance.trades.realtime.v1 | partition=0 | offset=99
+2026-12-19 20:34:01 | INFO | binance_trade_producer | Delivered=150 | topic=binance.trades.realtime.v1 | partition=1 | offset=30
+2026-12-19 20:34:04 | INFO | binance_trade_producer | Reached --max-messages=200
+2026-12-19 20:34:12 | INFO | binance_trade_producer | Flushing Kafka producer...
+2026-12-19 20:34:12 | INFO | binance_trade_producer | Delivered=200 | topic=binance.trades.realtime.v1 | partition=1 | offset=56
+2026-12-19 20:34:12 | INFO | binance_trade_producer | Producer stopped | enqueued=200 | delivered=200 | failed=0 | remaining=0
+EXIT_CODE=0

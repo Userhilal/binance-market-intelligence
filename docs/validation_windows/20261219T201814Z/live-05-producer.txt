@@ -1,0 +1,15 @@
+2026-12-19 22:30:20 | INFO | binance_trade_producer | Kafka ready | brokers=1 | topic=binance.trades.realtime.v1 | partitions=2
+2026-12-19 22:30:20 | INFO | binance_trade_producer | Bounded observation: 600 seconds before clean flush
+2026-12-19 22:30:20 | INFO | binance_trade_producer | Starting Binance stream | symbols=BTCUSDT,ETHUSDT | topic=binance.trades.realtime.v1 | broker=127.0.0.1:9092
+2026-12-19 22:30:20 | INFO | binance_trade_producer | WebSocket URL: wss://stream.binance.com:443/stream?streams=btcusdt@trade/ethusdt@trade
+2026-12-19 22:30:21 | INFO | binance_trade_producer | Connected to Binance Spot WebSocket
+2026-12-19 22:31:22 | INFO | binance_trade_producer | Delivered=2000 | topic=binance.trades.realtime.v1 | partition=1 | offset=73080
+2026-12-19 22:32:20 | INFO | binance_trade_producer | Delivered=4000 | topic=binance.trades.realtime.v1 | partition=1 | offset=74296
+2026-12-19 22:33:34 | INFO | binance_trade_producer | Delivered=6000 | topic=binance.trades.realtime.v1 | partition=1 | offset=75498
+2026-12-19 22:35:59 | INFO | binance_trade_producer | Delivered=8000 | topic=binance.trades.realtime.v1 | partition=0 | offset=40333
+2026-12-19 22:37:54 | INFO | binance_trade_producer | Delivered=10000 | topic=binance.trades.realtime.v1 | partition=0 | offset=41201
+2026-12-19 22:38:49 | INFO | binance_trade_producer | Delivered=12000 | topic=binance.trades.realtime.v1 | partition=1 | offset=78866
+2026-12-19 22:40:31 | INFO | binance_trade_producer | Flushing Kafka producer...
+2026-12-19 22:40:31 | INFO | binance_trade_producer | Producer stopped | enqueued=13700 | delivered=13700 | failed=0 | remaining=0
+END_UTC=2026-12-19T22:40:32.1212767Z
+EXIT_CODE=0

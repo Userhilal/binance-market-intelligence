@@ -1,0 +1,18 @@
+{
+  "utc": "2026-12-19T20:25:51.6855892Z",
+  "cwd": "C:\\IA-DEV\\binance-market-intelligence",
+  "commit": "209dc91a6afe655ef4a505e2a0518e3089e077c2",
+  "branch": "validation/asmaa-windows",
+  "git_name": "ASMAA EL RHERARI",
+  "git_email": "185633495+Asmaa-web99@users.noreply.github.com",
+  "python": "Python 3.12.10",
+  "docker_context": "desktop-linux",
+  "docker": "29.6.1 / 29.6.1",
+  "compose": "Docker Compose version v5.2.0",
+  "resources": "bytes=8330694656 CPUs=3",
+  "windows_memory": {
+    "TotalVisibleMemorySize": 25043548,
+    "FreePhysicalMemory": 9608340
+  },
+  "free_disk_bytes": 398578704384
+}

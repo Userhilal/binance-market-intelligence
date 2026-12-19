@@ -1,0 +1,20 @@
+Reviewed excerpts; complete local log preserved in live-02-pipeline.raw.log (ignored by Git).
+Starting complete Phase 6: Kafka -> Bronze -> Silver -> Gold -> ML alerts...
+PHASE6_PIPELINE_STARTED
+2026-12-19 21:26:25,248 | INFO | Silver micro-batch=1 | valid candidates=200 | inserted=200 | invalid Bronze rows=0
+2026-12-19 21:27:36,170 | INFO | Silver micro-batch=2 | valid candidates=75 | inserted=75 | invalid Bronze rows=0
+2026-12-19 21:28:07,652 | INFO | Silver micro-batch=3 | valid candidates=828 | inserted=828 | invalid Bronze rows=0
+2026-12-19 21:28:40,054 | INFO | Silver micro-batch=4 | valid candidates=1185 | inserted=1185 | invalid Bronze rows=0
+2026-12-19 21:29:04,959 | INFO | Silver micro-batch=5 | valid candidates=523 | inserted=523 | invalid Bronze rows=0
+2026-12-19 21:29:29,152 | INFO | Silver micro-batch=6 | valid candidates=1198 | inserted=1198 | invalid Bronze rows=0
+2026-12-19 21:30:04,464 | INFO | Silver micro-batch=7 | valid candidates=1071 | inserted=1071 | invalid Bronze rows=0
+2026-12-19 21:30:33,231 | INFO | Silver micro-batch=8 | valid candidates=628 | inserted=628 | invalid Bronze rows=0
+2026-12-19 21:30:58,200 | INFO | Silver micro-batch=9 | valid candidates=2076 | inserted=2076 | invalid Bronze rows=0
+2026-12-19 21:31:37,034 | INFO | Silver micro-batch=10 | valid candidates=113 | inserted=113 | invalid Bronze rows=0
+2026-12-19 21:32:07,129 | INFO | Silver micro-batch=11 | valid candidates=3111 | inserted=3111 | invalid Bronze rows=0
+2026-12-19 21:32:31,605 | INFO | Silver micro-batch=12 | valid candidates=1044 | inserted=1044 | invalid Bronze rows=0
+2026-12-19 21:32:52,043 | INFO | Silver micro-batch=13 | valid candidates=848 | inserted=848 | invalid Bronze rows=0
+2026-12-19 21:32:53,158 | ERROR | [UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `vwap` cannot be resolved. Did you mean one of the following? [`low`, `high`, `open`, `close`, `symbol`]. SQLSTATE: 42703
+: org.apache.spark.sql.AnalysisException: [UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `vwap` cannot be resolved. Did you mean one of the following? [`low`, `high`, `open`, `close`, `symbol`]. SQLSTATE: 42703;
+pyspark.errors.exceptions.captured.AnalysisException: [UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `vwap` cannot be resolved. Did you mean one of the following? [`low`, `high`, `open`, `close`, `symbol`]. SQLSTATE: 42703;
+OBSERVED_PROCESS_EXIT_CODE=1 (Gold recovery vwap unresolved; checkpoints retained)

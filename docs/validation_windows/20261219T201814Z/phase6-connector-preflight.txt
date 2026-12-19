@@ -1,0 +1,138 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+:: loading settings :: url = jar:file:/usr/local/spark-4.0.0-bin-hadoop3/jars/ivy-2.5.3.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /home/jovyan/.ivy2/cache
+The jars for the packages stored in: /home/jovyan/.ivy2/jars
+io.delta#delta-spark_2.13 added as a dependency
+org.apache.spark#spark-sql-kafka-0-10_2.13 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-4969ef42-7605-45ae-80c0-bc26fa6426b5;1.0
+	confs: [default]
+	found io.delta#delta-spark_2.13;4.0.0 in central
+	found io.delta#delta-storage;4.0.0 in central
+	found org.antlr#antlr4-runtime;4.13.1 in central
+	found org.apache.spark#spark-sql-kafka-0-10_2.13;4.0.0 in central
+	found org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.0.0 in central
+	found org.apache.kafka#kafka-clients;3.9.0 in central
+	found org.lz4#lz4-java;1.8.0 in central
+	found org.xerial.snappy#snappy-java;1.1.10.7 in central
+	found org.slf4j#slf4j-api;2.0.16 in central
+	found org.apache.hadoop#hadoop-client-runtime;3.4.1 in central
+	found org.apache.hadoop#hadoop-client-api;3.4.1 in central
+	found com.google.code.findbugs#jsr305;3.0.0 in central
+	found org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0 in central
+	found org.apache.commons#commons-pool2;2.12.0 in central
+downloading https://repo1.maven.org/maven2/org/apache/spark/spark-sql-kafka-0-10_2.13/4.0.0/spark-sql-kafka-0-10_2.13-4.0.0.jar ...
+	[SUCCESSFUL ] org.apache.spark#spark-sql-kafka-0-10_2.13;4.0.0!spark-sql-kafka-0-10_2.13.jar (2785ms)
+downloading https://repo1.maven.org/maven2/org/apache/spark/spark-token-provider-kafka-0-10_2.13/4.0.0/spark-token-provider-kafka-0-10_2.13-4.0.0.jar ...
+	[SUCCESSFUL ] org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.0.0!spark-token-provider-kafka-0-10_2.13.jar (764ms)
+downloading https://repo1.maven.org/maven2/org/scala-lang/modules/scala-parallel-collections_2.13/1.2.0/scala-parallel-collections_2.13-1.2.0.jar ...
+	[SUCCESSFUL ] org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0!scala-parallel-collections_2.13.jar (5224ms)
+downloading https://repo1.maven.org/maven2/org/apache/kafka/kafka-clients/3.9.0/kafka-clients-3.9.0.jar ...
+	[SUCCESSFUL ] org.apache.kafka#kafka-clients;3.9.0!kafka-clients.jar (35012ms)
+downloading https://repo1.maven.org/maven2/com/google/code/findbugs/jsr305/3.0.0/jsr305-3.0.0.jar ...
+	[SUCCESSFUL ] com.google.code.findbugs#jsr305;3.0.0!jsr305.jar (554ms)
+downloading https://repo1.maven.org/maven2/org/apache/commons/commons-pool2/2.12.0/commons-pool2-2.12.0.jar ...
+	[SUCCESSFUL ] org.apache.commons#commons-pool2;2.12.0!commons-pool2.jar (1533ms)
+downloading https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-client-runtime/3.4.1/hadoop-client-runtime-3.4.1.jar ...
+	[SUCCESSFUL ] org.apache.hadoop#hadoop-client-runtime;3.4.1!hadoop-client-runtime.jar (101040ms)
+downloading https://repo1.maven.org/maven2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar ...
+	[SUCCESSFUL ] org.lz4#lz4-java;1.8.0!lz4-java.jar (1950ms)
+downloading https://repo1.maven.org/maven2/org/xerial/snappy/snappy-java/1.1.10.7/snappy-java-1.1.10.7.jar ...
+	[SUCCESSFUL ] org.xerial.snappy#snappy-java;1.1.10.7!snappy-java.jar(bundle) (5665ms)
+downloading https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.jar ...
+	[SUCCESSFUL ] org.slf4j#slf4j-api;2.0.16!slf4j-api.jar (479ms)
+downloading https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-client-api/3.4.1/hadoop-client-api-3.4.1.jar ...
+	[SUCCESSFUL ] org.apache.hadoop#hadoop-client-api;3.4.1!hadoop-client-api.jar (37289ms)
+:: resolution report :: resolve 74538ms :: artifacts dl 192782ms
+	:: modules in use:
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	io.delta#delta-spark_2.13;4.0.0 from central in [default]
+	io.delta#delta-storage;4.0.0 from central in [default]
+	org.antlr#antlr4-runtime;4.13.1 from central in [default]
+	org.apache.commons#commons-pool2;2.12.0 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.4.1 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.4.1 from central in [default]
+	org.apache.kafka#kafka-clients;3.9.0 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.13;4.0.0 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.0.0 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.16 from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.7 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   14  |   11  |   11  |   0   ||   14  |   11  |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-4969ef42-7605-45ae-80c0-bc26fa6426b5
+	confs: [default]
+	11 artifacts copied, 3 already retrieved (62673kB/1434ms)
+26/12/19 21:16:15 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+usage: 03_run_phase6_pipeline.py [-h]
+                                 [--kafka-bootstrap-servers KAFKA_BOOTSTRAP_SERVERS]
+                                 [--input-topic INPUT_TOPIC]
+                                 [--alert-topic ALERT_TOPIC]
+                                 --bronze-path BRONZE_PATH
+                                 --bronze-checkpoint BRONZE_CHECKPOINT
+                                 --silver-path SILVER_PATH
+                                 --silver-checkpoint SILVER_CHECKPOINT
+                                 --gold-candles-path GOLD_CANDLES_PATH
+                                 --gold-scores-path GOLD_SCORES_PATH
+                                 --gold-alerts-path GOLD_ALERTS_PATH
+                                 --gold-checkpoint GOLD_CHECKPOINT
+                                 [--config CONFIG] [--model-dir MODEL_DIR]
+                                 [--historical-feature-path HISTORICAL_FEATURE_PATH]
+                                 [--bootstrap-minutes BOOTSTRAP_MINUTES]
+                                 [--bootstrap-max-age-hours BOOTSTRAP_MAX_AGE_HOURS]
+                                 [--watermark-delay WATERMARK_DELAY]
+                                 [--trigger-seconds TRIGGER_SECONDS]
+                                 [--run-seconds RUN_SECONDS]
+                                 [--recovery-file RECOVERY_FILE]
+                                 [--health-file HEALTH_FILE]
+                                 [--max-offsets-per-trigger MAX_OFFSETS_PER_TRIGGER]
+                                 [--starting-offsets {earliest,latest}]
+                                 [--data-origin {live_stream,historical_replay}]
+                                 [--available-now]
+
+Run the complete Phase 6 Binance stream: Kafka -> Bronze -> Silver -> Gold +
+ML alerts. This is a continuous Structured Streaming application. It reuses
+the existing Phase 5 Isolation Forest and MiniBatch K-Means bundles and the
+exact Phase 4/5 17-feature contract. No synthetic market events are generated.
+
+options:
+  -h, --help            show this help message and exit
+  --kafka-bootstrap-servers KAFKA_BOOTSTRAP_SERVERS
+  --input-topic INPUT_TOPIC
+  --alert-topic ALERT_TOPIC
+  --bronze-path BRONZE_PATH
+  --bronze-checkpoint BRONZE_CHECKPOINT
+  --silver-path SILVER_PATH
+  --silver-checkpoint SILVER_CHECKPOINT
+  --gold-candles-path GOLD_CANDLES_PATH
+  --gold-scores-path GOLD_SCORES_PATH
+  --gold-alerts-path GOLD_ALERTS_PATH
+  --gold-checkpoint GOLD_CHECKPOINT
+  --config CONFIG
+  --model-dir MODEL_DIR
+  --historical-feature-path HISTORICAL_FEATURE_PATH
+  --bootstrap-minutes BOOTSTRAP_MINUTES
+  --bootstrap-max-age-hours BOOTSTRAP_MAX_AGE_HOURS
+  --watermark-delay WATERMARK_DELAY
+  --trigger-seconds TRIGGER_SECONDS
+  --run-seconds RUN_SECONDS
+                        Bounded live observation, then stop with checkpoints
+                        retained (0 = unlimited)
+  --recovery-file RECOVERY_FILE
+                        Optional official closed REST candles, context only
+  --health-file HEALTH_FILE
+                        Optional atomic live status for Prometheus
+  --max-offsets-per-trigger MAX_OFFSETS_PER_TRIGGER
+  --starting-offsets {earliest,latest}
+  --data-origin {live_stream,historical_replay}
+                        Label this isolated run; archived trades are not live
+                        observations.
+  --available-now       Drain the retained input through Bronze, Silver and
+                        Gold in sequence, then exit.
+26/12/19 21:16:45 INFO ShutdownHookManager: Shutdown hook called
+26/12/19 21:16:45 INFO ShutdownHookManager: Deleting directory /tmp/spark-cce5cf05-7cab-491c-973c-185545b7a4b6
+EXIT_CODE=0

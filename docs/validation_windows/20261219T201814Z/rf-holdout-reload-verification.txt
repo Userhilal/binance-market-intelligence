@@ -1,0 +1,7 @@
+Reviewed result excerpts; complete local output preserved in rf-holdout-reload-verification.raw.log (ignored by Git).
+  "model_uid": "PipelineModel_07478c8b4a6e",
+    "rows": 157670,
+    "rows": 157670,
+    "rows": 157670,
+BINANCE_HOLDOUT_VERIFIED
+EXIT_CODE=0

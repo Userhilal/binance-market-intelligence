@@ -1,0 +1,2 @@
+binance-consolide-spark-1 Up 22 minutes (healthy)
+binance-consolide-kafka-1 Up 30 minutes (healthy)

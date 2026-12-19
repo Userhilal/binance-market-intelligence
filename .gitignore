@@ -87,3 +87,6 @@ monitoring/live-outcomes-*.json
 # Source code, not generated lakehouse data
 !analytics/lakehouse/
 !analytics/lakehouse/*.py
+
+# Unusable full-page browser capture retained locally; viewport proofs are committed.
+docs/validation_windows/20261219T201814Z/captures/superset-market-full.jpg

@@ -1,0 +1,26 @@
+{
+  "read_events": 200,
+  "by_symbol": {
+    "ETHUSDT": 143,
+    "BTCUSDT": 57
+  },
+  "partition_offsets": [
+    [
+      0,
+      [
+        0,
+        143
+      ]
+    ],
+    [
+      1,
+      [
+        0,
+        57
+      ]
+    ]
+  ],
+  "duplicate_symbol_trade_ids": 0,
+  "errors": [],
+  "scope": "Actual WebSocket producer to Kafka only; no Spark claim"
+}

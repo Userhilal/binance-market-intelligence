@@ -1,0 +1,3 @@
+ Container binance-superset-market-db-1 Restarting
+ Container binance-superset-market-db-1 Started
+EXIT_CODE=0

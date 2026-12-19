@@ -1,0 +1,15 @@
+ Network grafana_default Creating
+ Network grafana_default Created
+ Container grafana-prometheus-1 Creating
+ Container grafana-binance-exporter-1 Creating
+ Container grafana-grafana-1 Creating
+ Container grafana-grafana-1 Created
+ Container grafana-binance-exporter-1 Created
+ Container grafana-prometheus-1 Created
+ Container grafana-binance-exporter-1 Starting
+ Container grafana-prometheus-1 Starting
+ Container grafana-grafana-1 Starting
+ Container grafana-prometheus-1 Started
+ Container grafana-binance-exporter-1 Started
+ Container grafana-grafana-1 Started
+EXIT_CODE=0
