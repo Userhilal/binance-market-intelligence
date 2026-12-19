@@ -66,3 +66,45 @@ class GrafanaMetricsTests(unittest.TestCase):
         row["outcome_due_at"] = "2026-12-14T14:25:00Z"
         with self.assertRaises(ValueError):
             self.metrics(forecasts=[row])
+
+    def test_stream_health_is_available_before_market_snapshot(self):
+        health = {'timestamp': '2026-12-14T14:19:40Z', 'state': 'running',
+                  'queries': {'bronze': {'active': True, 'rows_per_second': None, 'batch_ms': None, 'late_rows': None}}}
+        (self.path.parent / 'stream-health.json').write_text(json.dumps(health))
+        result = text_metrics(self.path, self.now)
+        self.assertIn('binance_snapshot_available 0', result)
+        self.assertIn('binance_stream_health_age_seconds 20.0', result)
+        self.assertIn('binance_stream_active{query="bronze"} 1.0', result)
+        self.assertNotIn('binance_stream_input_rows_per_second', result)
+
+    def test_stopped_state_overrides_pre_stop_active_query_flag(self):
+        health = {'timestamp': '2026-12-14T14:19:40Z', 'state': 'stopped',
+                  'queries': {'bronze': {'active': True, 'rows_per_second': 12.5, 'batch_ms': 150, 'late_rows': 0}}}
+        (self.path.parent / 'stream-health.json').write_text(json.dumps(health))
+        result = text_metrics(self.path, self.now)
+        self.assertIn('binance_stream_active{query="bronze"} 0.0', result)
+        self.assertIn('binance_stream_input_rows_per_second{query="bronze"} 12.5', result)
+
+    def test_actual_inference_delay_and_remaining_time(self):
+        row = self.forecast('live_stream', '2026-12-14T14:24:00Z')
+        row['issued_at_utc'] = '2026-12-14T14:19:30Z'
+        result = self.metrics(forecasts=[row])
+        self.assertIn('binance_live_forecast_inference_delay_seconds{symbol="BTCUSDT"} 30.0', result)
+        self.assertIn('binance_live_forecast_remaining_seconds{symbol="BTCUSDT"} 240.0', result)
+
+    def test_observed_outcome_excludes_replay(self):
+        self.path.write_text(json.dumps({'generated_at': '2026-12-14T14:19:30Z', 'outcomes': {'delta_version': 0, 'rows': [
+            {'symbol': 'BTCUSDT', 'data_origin': 'live_stream', 'outcome_observed_at': '2026-12-14T14:19:00Z',
+             'outcome_due_at': '2026-12-14T14:18:00Z', 'future_rv_5m': 0.001, 'label': 1},
+            {'symbol': 'BTCUSDT', 'data_origin': 'historical_replay', 'outcome_observed_at': '2026-12-14T14:19:30Z',
+             'outcome_due_at': '2026-12-14T14:18:00Z', 'future_rv_5m': 0.5, 'label': 0}]}}))
+        result = text_metrics(self.path, self.now)
+        self.assertIn('binance_live_outcome_rv_5m{symbol="BTCUSDT"} 0.001', result)
+        self.assertIn('binance_live_outcome_label{symbol="BTCUSDT"} 1.0', result)
+
+    def test_future_outcome_is_rejected(self):
+        self.path.write_text(json.dumps({'generated_at': '2026-12-14T14:19:30Z', 'outcomes': {'delta_version': 0, 'rows': [
+            {'symbol': 'BTCUSDT', 'data_origin': 'live_stream', 'outcome_observed_at': '2026-12-14T14:25:00Z',
+             'outcome_due_at': '2026-12-14T14:24:00Z', 'future_rv_5m': 0.001, 'label': 1}]}}))
+        with self.assertRaises(ValueError):
+            text_metrics(self.path, self.now)

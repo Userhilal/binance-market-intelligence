@@ -22,7 +22,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Binance Spot → Kafka → Spark / Delta → Prometheus. **En direct uniquement** : ni archives ni rejeu. Aucun chiffre avant la première mesure réelle. Les prévisions expirées sont masquées. [État du pipeline](/d/binance-health)."
+        "content": "Binance Spot → Kafka → Spark / Delta → Prometheus. **En direct uniquement** : ni archives ni rejeu. Aucun chiffre avant la première mesure réelle. Les prévisions expirées sont masquées. [État du pipeline](/d/binance-health). La cible approuvée est le mouvement absolu du prix >= 1 % en cinq minutes réelles (return-1pct). realized-p90 reste une expérience distincte ; ne pas en mélanger les résultats."
       }
     },
     {
@@ -168,7 +168,7 @@
     },
     {
       "id": 6,
-      "title": "Risque estimé de forte volatilité à +5 min",
+      "title": "Probabilité de la cible RF à +5 min",
       "description": "Random Forest. Pas de signal de trading. Masqué dès la fin de la fenêtre prévue.",
       "type": "stat",
       "datasource": {
