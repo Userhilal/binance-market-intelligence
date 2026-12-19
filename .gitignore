@@ -78,3 +78,12 @@ checkpoints/
 *.zip
 *.bin
 *.log
+
+monitoring/forecast-metrics-return-1pct-v1.json
+
+monitoring/holdout-verification-*.json
+monitoring/live-outcomes-*.json
+
+# Source code, not generated lakehouse data
+!analytics/lakehouse/
+!analytics/lakehouse/*.py
