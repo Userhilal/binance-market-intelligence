@@ -1,0 +1,51 @@
+"""Spark tests on synthetic fixtures; no fixture is a market observation."""
+import sys
+import unittest
+from datetime import datetime, timedelta
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from pyspark.sql import SparkSession, functions as F
+from machine_learning.forecast.volatility import add_features
+from machine_learning.forecast.contract import classify_target, RETURN_TARGET
+
+
+class ForwardLabelTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.spark = SparkSession.builder.appName('SyntheticForwardLabelTests').getOrCreate()
+        cls.spark.sparkContext.setLogLevel('ERROR')
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.spark.stop()
+
+    def frame(self, final_close, omit=None):
+        rows = [dict(symbol=s, open_time=datetime(2025, 1, 1) + timedelta(minutes=i),
+                     close=100.0 if i != 5 else final_close, base_volume=10.0, trade_count=10,
+                     taker_buy_ratio=0.5) for s in ('BTCUSDT', 'ETHUSDT') for i in range(6) if i != omit]
+        return self.spark.createDataFrame(rows)
+
+    def test_exact_boundary_both_signs_and_below(self):
+        for price, label in ((101.0, 1), (99.0, 1), (100.999, 0)):
+            with self.subTest(price=price):
+                result = add_features(self.frame(price), labels=True).filter("open_time = timestamp'2025-01-01 00:00:00'")
+                result = result.withColumn('label', classify_target(RETURN_TARGET, F.col('future_rv_5m'), F.col('future_abs_return_5m'), F.lit(0.01)).cast('int'))
+                actual = result.collect()
+                self.assertEqual(len(actual), 2)
+                for row in actual:
+                    self.assertEqual(row.label, label)
+                    self.assertEqual((row.outcome_due_at - row.decision_time).total_seconds(), 300)
+
+    def test_gap_and_incomplete_horizon_have_no_label_value(self):
+        result = add_features(self.frame(101.0, omit=3), labels=True)
+        self.assertEqual(result.filter(F.col('future_abs_return_5m').isNotNull()).count(), 0)
+        self.assertEqual(result.filter(F.col('future_rv_5m').isNotNull()).count(), 0)
+
+    def test_future_price_does_not_change_current_features(self):
+        a = add_features(self.frame(101.0)).filter("open_time = timestamp'2025-01-01 00:04:00'").orderBy('symbol').collect()
+        b = add_features(self.frame(150.0)).filter("open_time = timestamp'2025-01-01 00:04:00'").orderBy('symbol').collect()
+        self.assertEqual(a, b)
+
+
+if __name__ == '__main__':
+    unittest.main()
