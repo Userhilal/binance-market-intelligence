@@ -11,7 +11,9 @@ import argparse
 import json
 import logging
 import math
+import signal
 import sys
+import time
 from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
@@ -122,6 +124,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--bootstrap-max-age-hours", type=int, default=1)
     parser.add_argument("--watermark-delay", default="2 minutes")
     parser.add_argument("--trigger-seconds", type=int, default=5)
+    parser.add_argument("--disable-sql-codegen", action="store_true", help="Optional local low-CPU mode; preserve SQL semantics while avoiding per-batch compilation")
+    parser.add_argument("--run-seconds", type=int, default=0, help="Bounded live observation, then stop with checkpoints retained (0 = unlimited)")
     parser.add_argument("--recovery-file", type=Path, help="Optional official closed REST candles, context only")
     parser.add_argument("--health-file", type=Path, help="Optional atomic live status for Prometheus")
     parser.add_argument("--max-offsets-per-trigger", type=int, default=0)
@@ -607,11 +611,12 @@ def _process_gold_batch(
     model_broadcasts: dict[str, Any],
 ) -> None:
     with ExitStack() as cleanup:
-        # Stateful streaming batches must be fully consumed exactly once.
-        # Cache before the first action, including the empty-watermark case.
-        cleanup.callback(batch.persist().unpersist)
-        if batch.count():
-            _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup)
+        # Delta writes invalidate SQL caches. Detach the fully consumed batch
+        # first so later actions cannot re-evaluate its stateful input plan.
+        materialized = batch.localCheckpoint(eager=True)
+        cleanup.callback(materialized.unpersist)
+        if not materialized.isEmpty():
+            _write_gold(spark, materialized, batch_id, args, config, model_broadcasts, cleanup)
 
 
 def _check_candle_coverage(candles: DataFrame, silver: DataFrame, replay: bool) -> DataFrame:
@@ -792,11 +797,18 @@ def report_status(path, queries, state):
     if not path:
         return
     try:
-        status = {"state": state, "timestamp": datetime.now(timezone.utc).isoformat(), "queries": {}}
+        status = {"state": state, "stop_protocol": "signal-flag-v1", "timestamp": datetime.now(timezone.utc).isoformat(), "queries": {}}
         for query in queries:
             progress = query.lastProgress or {}
             status["queries"][query.name] = {
                 "active": query.isActive,
+                "query_id": str(query.id),
+                "run_id": str(query.runId),
+                "batch_id": progress.get("batchId"),
+                "input_rows": progress.get("numInputRows"),
+                "processed_rows_per_second": progress.get("processedRowsPerSecond"),
+                "watermark": progress.get("eventTime", {}).get("watermark"),
+                "max_event_time": progress.get("eventTime", {}).get("max"),
                 "rows_per_second": progress.get("inputRowsPerSecond"),
                 "batch_ms": progress.get("batchDuration"),
                 "late_rows": sum(op["numRowsDroppedByWatermark"] for op in progress.get("stateOperators", []))
@@ -817,8 +829,8 @@ def main() -> None:
             raise ValueError("Replay requires isolated input and alert topics")
     if args.input_topic == args.alert_topic:
         raise ValueError("Input and alert topics must be distinct")
-    if args.trigger_seconds < 1 or args.max_offsets_per_trigger < 0:
-        raise ValueError("trigger-seconds must be >= 1 and max-offsets-per-trigger >= 0")
+    if args.trigger_seconds < 1 or args.max_offsets_per_trigger < 0 or args.run_seconds < 0:
+        raise ValueError("trigger-seconds must be >= 1; max-offsets-per-trigger and run-seconds must be >= 0")
     if args.bootstrap_minutes < 61 or args.bootstrap_max_age_hours < 1:
         raise ValueError("bootstrap-minutes must be >= 61 and bootstrap-max-age-hours >= 1")
 
@@ -835,9 +847,23 @@ def main() -> None:
         .config("spark.sql.adaptive.enabled", "true")
         .getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
+    if args.disable_sql_codegen:
+        spark.conf.set("spark.sql.codegen.wholeStage", "false")
+        spark.conf.set("spark.sql.codegen.factoryMode", "NO_CODEGEN")
+        LOG.info("Local low-CPU mode: SQL code generation disabled; business rules unchanged")
 
     queries = []
     broadcasts: dict[str, Any] = {}
+    exit_state = "stopped"
+    stop_signal = None
+
+    def request_stop(signum, _frame):
+        # No gateway calls from a signal handler: request normal loop shutdown.
+        nonlocal stop_signal
+        stop_signal = signum
+
+    for signum in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(signum, request_stop)
     try:
         # Preserve any files and offsets created by the previous Parquet sink.
         # Its checkpoint cannot safely be reused for Delta replay.
@@ -907,9 +933,15 @@ def main() -> None:
         stages = [(bronze_query, args.bronze_path), (silver_query, None), (gold_query, None)]
         if args.available_now:
             for writer, path in stages:
+                if stop_signal is not None:
+                    return
                 query = writer.trigger(availableNow=True).start(path)
                 queries.append(query)
-                query.awaitTermination()
+                while not query.awaitTermination(5):
+                    report_status(args.health_file, queries, "draining")
+                    if stop_signal is not None:
+                        LOG.info("Stop requested during bounded drain; preserving checkpoints")
+                        return
                 LOG.info("Drained %s: %s", query.name, query.lastProgress)
             print("PHASE6_AVAILABLE_NOW_COMPLETED")
             return
@@ -925,7 +957,16 @@ def main() -> None:
         print(f"Alert Kafka topic: {args.alert_topic}")
         print("Press Ctrl+C to stop all three streaming queries gracefully.")
 
+        deadline = time.monotonic() + args.run_seconds if args.run_seconds else None
         while True:
+            if stop_signal is not None:
+                LOG.info("Stop requested (signal %s); preserving checkpoints", stop_signal)
+                report_status(args.health_file, queries, "stopped")
+                break
+            if deadline is not None and time.monotonic() >= deadline:
+                LOG.info("Bounded observation completed; stopping with checkpoints preserved")
+                report_status(args.health_file, queries, "stopped")
+                break
             report_status(args.health_file, queries, "running")
             # PySpark accepts seconds, unlike the JVM API.
             if spark.streams.awaitAnyTermination(15):
@@ -935,6 +976,7 @@ def main() -> None:
         report_status(args.health_file, queries, "stopped")
         LOG.info("Stop requested; stopping streaming queries...")
     except Exception:
+        exit_state = "failed"
         report_status(args.health_file, queries, "failed")
         raise
     finally:
@@ -946,6 +988,7 @@ def main() -> None:
                 broadcast.destroy()
             except Exception:
                 LOG.exception("Could not destroy model broadcast")
+        report_status(args.health_file, queries, exit_state)
         spark.stop()
 
 

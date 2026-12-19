@@ -1,0 +1,4 @@
+# Runtime installed inside the Spark image; Spark itself comes from that image.
+-r requirements-ml.txt
+numba==0.61.2
+importlib-metadata>=8,<9

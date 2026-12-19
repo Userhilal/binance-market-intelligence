@@ -102,7 +102,7 @@ def main(argv=None, session=None):
         scored.write.format("delta").mode("overwrite").option("overwriteSchema","true").save(args.output_path)
         count = spark.read.format("delta").load(args.output_path).count()
         if not count:
-            print("FORECAST_NOT_AVAILABLE: not enough consecutive observed candles.")
+            print("FORECAST_NOT_AVAILABLE: no eligible forecast remains; inspect candle continuity, source provenance, inference delay and the five-minute deadline.")
         print("BINANCE_FORECAST_SNAPSHOT",count,args.origin)
     finally:
         if cached is not None:

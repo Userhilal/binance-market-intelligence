@@ -60,6 +60,7 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Comma-separated symbols. Defaults to BINANCE_SYMBOLS or BTCUSDT,ETHUSDT.",
     )
+    parser.add_argument("--duration-seconds", type=int, default=0, help="Bounded observation before clean flush (0 = unlimited)")
     return parser.parse_args()
 
 
@@ -107,8 +108,8 @@ async def run() -> int:
 
     if not symbols or any(symbol not in {"BTCUSDT", "ETHUSDT"} for symbol in symbols):
         raise ValueError("BINANCE_SYMBOLS must contain BTCUSDT and/or ETHUSDT only")
-    if args.max_messages < 0 or args.log_every < 1:
-        raise ValueError("--max-messages must be >= 0 and --log-every must be >= 1")
+    if args.max_messages < 0 or args.log_every < 1 or args.duration_seconds < 0:
+        raise ValueError("--max-messages/--duration-seconds must be >= 0 and --log-every must be >= 1")
 
     validate_topic(bootstrap_servers, topic)
 
@@ -130,6 +131,9 @@ async def run() -> int:
     state: dict[str, int] = {"enqueued": 0, "delivered": 0, "failed": 0}
     stop_event = asyncio.Event()
     loop = asyncio.get_running_loop()
+    if args.duration_seconds:
+        loop.call_later(args.duration_seconds, stop_event.set)
+        LOG.info("Bounded observation: %d seconds before clean flush", args.duration_seconds)
 
     def request_stop(signum: int, _frame: Any) -> None:
         LOG.info("Stop requested (signal %s)", signum)
