@@ -68,7 +68,8 @@
         "PYTHONPATH": "/usr/local/spark/python/lib/pyspark.zip:/usr/local/spark/python/lib/py4j-0.10.9.9-src.zip:/home/jovyan/lakehouse/runtime/python-locked:/home/jovyan/work",
         "SPARK_LOCAL_IP": "127.0.0.1",
         "TZ": "UTC",
-        "BINANCE_FEATURE_REPORT_DIR": "/home/jovyan/work/.delivery/evidence/feature-reports"
+        "BINANCE_FEATURE_REPORT_DIR": "/home/jovyan/work/.delivery/evidence/feature-reports",
+        "PYTHONUNBUFFERED": "1"
       },
       "hostname": "spark",
       "healthcheck": {

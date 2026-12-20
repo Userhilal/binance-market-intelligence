@@ -190,6 +190,7 @@ def demo(args):
         spark('persisted-verifier','streaming/spark/04_verify_phase6_pipeline.py',*paths(),'--kafka-bootstrap-servers','kafka:19092','--recovery-file',WORK+'/data/raw/recovery.jsonl')
         recover('recovery-final');refresh('live-cycle-final')
         summary=dict(timestamp=utc(),seconds=args.seconds,project=STATE['project'],source='Binance Spot WebSocket; REST context separately labelled',gate_exit_code=gate,live_snapshot_gate_passed=gate==0,fully_compliant=False,independent_validation="Hind pending",checkpoints_retained=True,evidence=str(events.relative_to(ROOT)))
+        save(events/'summary.json',summary)
         save(EVIDENCE/'demo-latest.json',summary)
         print(json.dumps(summary,indent=2),flush=True)
         return 0 if gate==0 else 2
