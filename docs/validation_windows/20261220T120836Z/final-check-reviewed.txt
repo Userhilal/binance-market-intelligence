@@ -1,0 +1,110 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+:: loading settings :: url = jar:file:/usr/local/spark-4.0.0-bin-hadoop3/jars/ivy-2.5.3.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /home/jovyan/.ivy2/cache
+The jars for the packages stored in: /home/jovyan/.ivy2/jars
+io.delta#delta-spark_2.13 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-f976af55-b692-46ef-8f1f-37cec6c9c509;1.0
+	confs: [default]
+	found io.delta#delta-spark_2.13;4.0.0 in central
+	found io.delta#delta-storage;4.0.0 in central
+	found org.antlr#antlr4-runtime;4.13.1 in central
+:: resolution report :: resolve 436ms :: artifacts dl 32ms
+	:: modules in use:
+	io.delta#delta-spark_2.13;4.0.0 from central in [default]
+	io.delta#delta-storage;4.0.0 from central in [default]
+	org.antlr#antlr4-runtime;4.13.1 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   3   |   0   |   0   |   0   ||   3   |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-f976af55-b692-46ef-8f1f-37cec6c9c509
+	confs: [default]
+	0 artifacts copied, 3 already retrieved (0kB/22ms)
+26/12/20 13:48:57 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/20 13:49:01 INFO SparkContext: Running Spark version 4.0.0
+26/12/20 13:49:01 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/20 13:49:01 INFO SparkContext: Java version 17.0.16
+26/12/20 13:49:01 INFO ResourceUtils: ==============================================================
+26/12/20 13:49:01 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/20 13:49:01 INFO ResourceUtils: ==============================================================
+26/12/20 13:49:01 INFO SparkContext: Submitted application: SyntheticForwardLabelTests
+26/12/20 13:49:01 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/20 13:49:01 INFO ResourceProfile: Limiting resource is cpu
+26/12/20 13:49:01 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/20 13:49:01 INFO SecurityManager: Changing view acls to: jovyan
+26/12/20 13:49:01 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/20 13:49:01 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/20 13:49:01 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/20 13:49:01 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/20 13:49:02 INFO Utils: Successfully started service 'sparkDriver' on port 39383.
+26/12/20 13:49:02 INFO SparkEnv: Registering MapOutputTracker
+26/12/20 13:49:02 INFO SparkEnv: Registering BlockManagerMaster
+26/12/20 13:49:02 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/20 13:49:02 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/20 13:49:02 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/20 13:49:02 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-bc7d4338-fbf4-4864-81cb-84d13735556f
+26/12/20 13:49:02 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/20 13:49:02 INFO JettyUtils: Start Jetty 127.0.0.1:4040 for SparkUI
+26/12/20 13:49:03 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/20 13:49:03 INFO SparkContext: Added JAR file:///home/jovyan/.ivy2/jars/io.delta_delta-spark_2.13-4.0.0.jar at spark://localhost:39383/jars/io.delta_delta-spark_2.13-4.0.0.jar with timestamp 1797774541186
+26/12/20 13:49:03 INFO SparkContext: Added JAR file:///home/jovyan/.ivy2/jars/io.delta_delta-storage-4.0.0.jar at spark://localhost:39383/jars/io.delta_delta-storage-4.0.0.jar with timestamp 1797774541186
+26/12/20 13:49:03 INFO SparkContext: Added JAR file:///home/jovyan/.ivy2/jars/org.antlr_antlr4-runtime-4.13.1.jar at spark://localhost:39383/jars/org.antlr_antlr4-runtime-4.13.1.jar with timestamp 1797774541186
+26/12/20 13:49:03 INFO SparkContext: Added file file:///home/jovyan/.ivy2/jars/io.delta_delta-spark_2.13-4.0.0.jar at file:///home/jovyan/.ivy2/jars/io.delta_delta-spark_2.13-4.0.0.jar with timestamp 1797774541186
+26/12/20 13:49:03 INFO Utils: Copying /home/jovyan/.ivy2/jars/io.delta_delta-spark_2.13-4.0.0.jar to /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/io.delta_delta-spark_2.13-4.0.0.jar
+26/12/20 13:49:03 INFO SparkContext: Added file file:///home/jovyan/.ivy2/jars/io.delta_delta-storage-4.0.0.jar at file:///home/jovyan/.ivy2/jars/io.delta_delta-storage-4.0.0.jar with timestamp 1797774541186
+26/12/20 13:49:03 INFO Utils: Copying /home/jovyan/.ivy2/jars/io.delta_delta-storage-4.0.0.jar to /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/io.delta_delta-storage-4.0.0.jar
+26/12/20 13:49:03 INFO SparkContext: Added file file:///home/jovyan/.ivy2/jars/org.antlr_antlr4-runtime-4.13.1.jar at file:///home/jovyan/.ivy2/jars/org.antlr_antlr4-runtime-4.13.1.jar with timestamp 1797774541186
+26/12/20 13:49:03 INFO Utils: Copying /home/jovyan/.ivy2/jars/org.antlr_antlr4-runtime-4.13.1.jar to /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/org.antlr_antlr4-runtime-4.13.1.jar
+26/12/20 13:49:03 INFO SecurityManager: Changing view acls to: jovyan
+26/12/20 13:49:03 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/20 13:49:03 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/20 13:49:03 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/20 13:49:03 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/20 13:49:04 INFO Executor: Starting executor ID driver on host localhost
+26/12/20 13:49:04 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/20 13:49:04 INFO Executor: Java version 17.0.16
+26/12/20 13:49:04 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/20 13:49:04 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@551c103b for default.
+26/12/20 13:49:04 INFO Executor: Fetching file:///home/jovyan/.ivy2/jars/io.delta_delta-spark_2.13-4.0.0.jar with timestamp 1797774541186
+26/12/20 13:49:04 INFO Utils: /home/jovyan/.ivy2/jars/io.delta_delta-spark_2.13-4.0.0.jar has been previously copied to /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/io.delta_delta-spark_2.13-4.0.0.jar
+26/12/20 13:49:04 INFO Executor: Fetching file:///home/jovyan/.ivy2/jars/org.antlr_antlr4-runtime-4.13.1.jar with timestamp 1797774541186
+26/12/20 13:49:04 INFO Utils: /home/jovyan/.ivy2/jars/org.antlr_antlr4-runtime-4.13.1.jar has been previously copied to /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/org.antlr_antlr4-runtime-4.13.1.jar
+26/12/20 13:49:04 INFO Executor: Fetching file:///home/jovyan/.ivy2/jars/io.delta_delta-storage-4.0.0.jar with timestamp 1797774541186
+26/12/20 13:49:04 INFO Utils: /home/jovyan/.ivy2/jars/io.delta_delta-storage-4.0.0.jar has been previously copied to /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/io.delta_delta-storage-4.0.0.jar
+26/12/20 13:49:04 INFO Executor: Fetching spark://localhost:39383/jars/io.delta_delta-spark_2.13-4.0.0.jar with timestamp 1797774541186
+26/12/20 13:49:04 INFO TransportClientFactory: Successfully created connection to localhost/127.0.0.1:39383 after 117 ms (0 ms spent in bootstraps)
+26/12/20 13:49:04 INFO Utils: Fetching spark://localhost:39383/jars/io.delta_delta-spark_2.13-4.0.0.jar to /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/fetchFileTemp9103100500788811457.tmp
+26/12/20 13:49:05 INFO Utils: /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/fetchFileTemp9103100500788811457.tmp has been previously copied to /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/io.delta_delta-spark_2.13-4.0.0.jar
+26/12/20 13:49:05 INFO Executor: Adding file:/tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/io.delta_delta-spark_2.13-4.0.0.jar to class loader default
+26/12/20 13:49:05 INFO Executor: Fetching spark://localhost:39383/jars/io.delta_delta-storage-4.0.0.jar with timestamp 1797774541186
+26/12/20 13:49:05 INFO Utils: Fetching spark://localhost:39383/jars/io.delta_delta-storage-4.0.0.jar to /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/fetchFileTemp10321704586802505880.tmp
+26/12/20 13:49:05 INFO Utils: /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/fetchFileTemp10321704586802505880.tmp has been previously copied to /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/io.delta_delta-storage-4.0.0.jar
+26/12/20 13:49:05 INFO Executor: Adding file:/tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/io.delta_delta-storage-4.0.0.jar to class loader default
+26/12/20 13:49:05 INFO Executor: Fetching spark://localhost:39383/jars/org.antlr_antlr4-runtime-4.13.1.jar with timestamp 1797774541186
+26/12/20 13:49:05 INFO Utils: Fetching spark://localhost:39383/jars/org.antlr_antlr4-runtime-4.13.1.jar to /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/fetchFileTemp10161140736151210334.tmp
+26/12/20 13:49:05 INFO Utils: /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/fetchFileTemp10161140736151210334.tmp has been previously copied to /tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/org.antlr_antlr4-runtime-4.13.1.jar
+26/12/20 13:49:05 INFO Executor: Adding file:/tmp/spark-badd9255-cc8b-474a-a232-6743a38d7282/userFiles-a43a4d1d-421e-4289-a3f5-025b3e939827/org.antlr_antlr4-runtime-4.13.1.jar to class loader default
+26/12/20 13:49:05 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 38393.
+26/12/20 13:49:05 INFO NettyBlockTransferService: Server created on localhost:38393
+26/12/20 13:49:05 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/20 13:49:05 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, localhost, 38393, None)
+26/12/20 13:49:05 INFO BlockManagerMasterEndpoint: Registering block manager localhost:38393 with 741.6 MiB RAM, BlockManagerId(driver, localhost, 38393, None)
+26/12/20 13:49:05 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, localhost, 38393, None)
+26/12/20 13:49:05 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, localhost, 38393, None)
+.FORECAST_NOT_AVAILABLE: all trade-derived candidates already passed their five-minute deadline; RF load skipped.
+BINANCE_FORECAST_SNAPSHOT 0 live_stream
+26/12/20 13:49:48 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+...FORECAST_STAGE_TIMING {"stage": "input_window", "ended_at_utc": "2026-12-20T13:50:02.597752+00:00", "seconds": 1.642}
+FORECAST_STAGE_TIMING {"stage": "model_ready", "ended_at_utc": "2026-12-20T13:50:02.597929+00:00", "seconds": 0.0}
+FORECAST_STAGE_TIMING {"stage": "inference_materialized", "ended_at_utc": "2026-12-20T13:50:06.778237+00:00", "seconds": 4.188}
+FORECAST_NOT_AVAILABLE: no unexpired inference remains; ledger writes skipped.
+BINANCE_FORECAST_SNAPSHOT 0 live_stream
+.
+----------------------------------------------------------------------
+Ran 5 tests in 76.236s
+
+OK
+PUBLIC_LIVE_TRADE_TRACE_VERIFIED 2 {"bronze": 257, "silver": 92, "candle": 19, "score": 18}
