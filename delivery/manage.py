@@ -154,6 +154,7 @@ def demo(args):
         else:raise RuntimeError('Three streaming queries did not start within 600 seconds')
         save(events/'started-health.json',h)
         producer=subprocess.Popen([sys.executable,'streaming/producer/binance_trade_producer.py','--env-file',str(LOCAL/'producer.env'),'--duration-seconds',str(args.seconds),'--log-every','2000'],cwd=ROOT,stdout=producer_log,stderr=subprocess.STDOUT)
+        save(events/'processes.json',dict(recorded_at=utc(),driver=dict(launcher_pid=driver.pid,argv=driver.args),producer=dict(launcher_pid=producer.pid,argv=producer.args)))
         end=time.monotonic()+args.seconds;next_recovery=0;next_stats=0;next_cycle=time.monotonic()+180;cycle=0
         while producer.poll() is None:
             now=time.monotonic()
@@ -201,6 +202,7 @@ def demo(args):
         if auxiliary is not None:
             auxiliary.wait(timeout=900);auxiliary_log.close()
         if driver.poll() is None:stop_driver();driver.wait(timeout=60)
+        save(events/'processes.json',dict(recorded_at=utc(),driver=dict(launcher_pid=driver.pid,argv=driver.args,exit_code=driver.returncode),producer=None if producer is None else dict(launcher_pid=producer.pid,argv=producer.args,exit_code=producer.returncode)))
         driver_log.close();producer_log.close()
 
 def stop():
