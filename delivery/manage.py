@@ -189,7 +189,7 @@ def demo(args):
         spark('drain','streaming/spark/03_run_phase6_pipeline.py',*paths(True),'--available-now')
         spark('persisted-verifier','streaming/spark/04_verify_phase6_pipeline.py',*paths(),'--kafka-bootstrap-servers','kafka:19092','--recovery-file',WORK+'/data/raw/recovery.jsonl')
         recover('recovery-final');refresh('live-cycle-final')
-        summary=dict(timestamp=utc(),seconds=args.seconds,project=STATE['project'],source='Binance Spot WebSocket; REST context separately labelled',gate_exit_code=gate,fully_compliant=gate==0,checkpoints_retained=True,evidence=str(events.relative_to(ROOT)))
+        summary=dict(timestamp=utc(),seconds=args.seconds,project=STATE['project'],source='Binance Spot WebSocket; REST context separately labelled',gate_exit_code=gate,live_snapshot_gate_passed=gate==0,fully_compliant=False,independent_validation="Hind pending",checkpoints_retained=True,evidence=str(events.relative_to(ROOT)))
         save(EVIDENCE/'demo-latest.json',summary)
         print(json.dumps(summary,indent=2),flush=True)
         return 0 if gate==0 else 2
@@ -227,7 +227,7 @@ def main():
         elif args.action=='Verify':
             assets.verify(ROOT/'delivery/artifacts/bmi-rc1-data-models.zip',ROOT/'delivery/package-manifest.json')
             spark('persisted-verifier','streaming/spark/04_verify_phase6_pipeline.py',*paths(),'--kafka-bootstrap-servers','kafka:19092','--recovery-file',WORK+'/data/raw/recovery.jsonl')
-            latest=json.loads((EVIDENCE/'demo-latest.json').read_text());print(json.dumps(latest,indent=2));return 0 if latest['fully_compliant'] else 2
+            latest=json.loads((EVIDENCE/'demo-latest.json').read_text());print(json.dumps(latest,indent=2));return 0 if latest.get('live_snapshot_gate_passed',latest['gate_exit_code']==0) else 2
         else:
             print(json.dumps({k:v for k,v in STATE.items() if k!='secrets'},indent=2));dc('status','ps')
         return 0
