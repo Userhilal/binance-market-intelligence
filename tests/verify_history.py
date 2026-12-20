@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import sys
 from datetime import datetime, timezone
@@ -210,10 +211,11 @@ def verify_detectors(symbol, candles, cols, test, rule, flags, models, report, c
         check(np.logical_or.reduce(list(alerts.values())).sum() == int(overlap["any_detector_alerts"])
               and np.logical_and.reduce(list(alerts.values())).sum() == int(overlap["all_three"]),
               f"{symbol} detector overlap")
-        drift = [r for r in records(DETECTION / "monthly_test_score_drift.csv") if r["symbol"] == symbol]
+        drift = [r for r in records(DETECTION / "monthly_test_reference_delivered_models.csv") if r["symbol"] == symbol]
         months = times.astype("datetime64[us]").astype("datetime64[M]")
         check(len(drift) == len(np.unique(months)), f"{symbol} missing monthly test periods")
         for row in drift:
+            check(hashlib.sha256(model_path.read_bytes()).hexdigest() == row["bundle_sha256"], f"{symbol} reference belongs to another model")
             period = months == np.datetime64(row["month"], "M")
             check(period.sum() == int(row["row_count"]), f"{symbol} {row['month']} coverage")
             for detector, prefix in [("rule", "rule"), ("isolation_forest", "iforest"),

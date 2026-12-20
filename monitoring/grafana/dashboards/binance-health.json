@@ -26,7 +26,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(2 * binance_producer_running * (binance_snapshot_age_seconds <= bool 300) * (min(binance_stream_active) == bool 1) * (binance_stream_health_age_seconds <= bool 90) * (max(binance_live_candle_age_seconds) <= bool 300)) + ((1 - binance_producer_explicitly_stopped) * (1 - binance_producer_running * (binance_snapshot_age_seconds <= bool 300) * (min(binance_stream_active) == bool 1) * (binance_stream_health_age_seconds <= bool 90) * (max(binance_live_candle_age_seconds) <= bool 300)))"
+          "expr": "2 * (max(binance_producer_running) * (max(binance_snapshot_age_seconds) <= bool 300) * min(binance_stream_active) * (max(binance_stream_health_age_seconds) <= bool 90) * (max(binance_live_candle_age_seconds) <= bool 300)) + (1 - max(binance_producer_explicitly_stopped)) * (1 - (max(binance_producer_running) * (max(binance_snapshot_age_seconds) <= bool 300) * min(binance_stream_active) * (max(binance_stream_health_age_seconds) <= bool 90) * (max(binance_live_candle_age_seconds) <= bool 300)))"
         }
       ],
       "fieldConfig": {
@@ -50,7 +50,16 @@
                 }
               }
             }
-          ]
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              }
+            ]
+          }
         },
         "overrides": []
       },
@@ -117,7 +126,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "**Période : sélecteur en haut à droite, heures UTC. Actualisation : 30 s.**\\n\\nLive = transactions WebSocket réellement reçues. exchange_backfill = bougies REST de contexte/réparation ; historical_holdout = test enregistré. Une requête active ne garantit pas des résultats frais. Le statut « données actuelles » exige aussi une publication et des bougies récentes.\\n\\nUn risque vide signifie qu’aucune prévision recevable n’est publiée avant son échéance de cinq minutes ; zéro alerte peut être normal. Aucun ordre de trading."
+        "content": "**Période : sélecteur en haut à droite, heures UTC. Actualisation : 30 s.**\n\nLive = transactions WebSocket réellement reçues. exchange_backfill = bougies REST de contexte/réparation ; historical_holdout = test enregistré. Une requête active ne garantit pas des résultats frais. Le statut « données actuelles » exige aussi une publication et des bougies récentes.\n\nUn risque vide signifie qu’aucune prévision recevable n’est publiée avant son échéance de cinq minutes ; zéro alerte peut être normal. Aucun ordre de trading."
       }
     },
     {
