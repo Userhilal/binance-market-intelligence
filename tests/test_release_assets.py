@@ -31,3 +31,12 @@ class ReleaseAssetsTests(unittest.TestCase):
             r=Path(folder);s=r/'source';d=r/'target';s.write_text('new');d.write_text('keep')
             with self.assertRaises(ValueError):a.copy_identical_or_new(s,d)
             self.assertEqual(d.read_text(),'keep')
+
+    def test_long_model_member_path(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);p=root/'long.zip';m=root/'manifest.json';name='models/'+('x'*110)+'/'+('y'*110)+'.parquet';b=b'model bytes'
+            files=[dict(path=name,size=len(b),sha256=hashlib.sha256(b).hexdigest())]
+            with zipfile.ZipFile(p,'w') as z:z.writestr(name,b);z.writestr('MANIFEST.json',json.dumps(dict(files=files)))
+            m.write_text(json.dumps(dict(package_sha256=a.digest(p),files=files)))
+            a.unpack(p,m,root/'out')
+            self.assertEqual((a.native_path(root/'out')/name).read_bytes(),b)

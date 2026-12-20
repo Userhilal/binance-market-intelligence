@@ -1,6 +1,7 @@
 """Content-addressed release assets. No pickle is loaded before manifest verification."""
 import hashlib
 import json
+import os
 import shutil
 import stat
 import uuid
@@ -8,9 +9,17 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 
+def native_path(path):
+    path = Path(path).resolve()
+    # Extended Windows paths keep the verified model tree intact in long clone paths.
+    if os.name == "nt" and not str(path).startswith("\\\\?\\"):
+        return Path("\\\\?\\" + str(path))
+    return path
+
+
 def digest(path):
     value=hashlib.sha256()
-    with Path(path).open('rb') as source:
+    with native_path(path).open('rb') as source:
         for block in iter(lambda:source.read(1024*1024),b''):value.update(block)
     return value.hexdigest()
 
@@ -47,7 +56,7 @@ def verify(package, manifest):
 
 def unpack(package, manifest, destination):
     meta=verify(package,manifest)
-    destination=Path(destination)
+    destination=native_path(destination)
     if destination.exists():
         for row in meta['files']:
             path=destination/row['path']
