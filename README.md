@@ -1,3 +1,5 @@
+> État actuel : version locale prête pour revue sur la branche `asmaa/release-v1`, pas encore publiée. Le transfert à Hind n'est pas encore effectué. Usage : [utilisation locale continue, arrêt et reprise](delivery/LOCAL_USAGE.md). Dernières preuves : [live du 20 décembre](docs/validation_windows/20261220T190000Z/LIVE_1928_2027.md), [présentation Superset](docs/presentation/SUPERSET.md). La validation sur une autre machine reste à faire.
+
 > Candidate finale Windows : consulter [la procédure unique RC1](delivery/GUIDE.md), [la checklist Hind](delivery/HIND_CHECKLIST.md) et [les limites explicites](delivery/LIMITS.md). Les anciens guides ci-dessous décrivent les étapes historiques.
 
 # Binance Market Intelligence — version consolidée
