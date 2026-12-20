@@ -178,10 +178,11 @@ async def run() -> int:
             )
 
     last_events = {}
+    link = dict(websocket="connecting", reconnections=0, last_trade_utc=None)
     def write_health(status):
         if args.health_file:
             record = dict(state=status, timestamp=datetime.now(timezone.utc).isoformat(),
-                          counters=dict(state), last_events=dict(last_events))
+                          counters=dict(state), last_events=dict(last_events), **link)
             args.health_file.parent.mkdir(parents=True, exist_ok=True)
             pending = args.health_file.with_suffix('.pending')
             pending.write_text(json.dumps(record)+'\n', encoding='utf-8')
@@ -224,6 +225,7 @@ async def run() -> int:
                     max_size=2**20,
                 ) as websocket:
                     LOG.info("Connected to Binance Spot WebSocket")
+                    link["websocket"] = "connected"
                     reconnect_delay = 1.0
 
                     while not stop_event.is_set():
@@ -250,6 +252,7 @@ async def run() -> int:
                             continue
 
                         last_events[event["symbol"]] = event
+                        link["last_trade_utc"] = event["received_at_utc"]
                         payload = json.dumps(
                             event,
                             ensure_ascii=False,
@@ -269,7 +272,14 @@ async def run() -> int:
                                 producer.poll(0)
                                 break
                             except BufferError:
-                                producer.poll(0.5)
+                                # Kafka is slow or down: wait without freezing the heartbeat
+                                # or ignoring a stop request.
+                                producer.poll(0)
+                                if stop_event.is_set():
+                                    state["failed"] += 1
+                                    LOG.error("Stop requested while the Kafka queue was full; last trade not delivered")
+                                    break
+                                await asyncio.sleep(0.2)
 
                         if args.max_messages and state["enqueued"] >= args.max_messages:
                             LOG.info("Reached --max-messages=%d", args.max_messages)
@@ -279,6 +289,8 @@ async def run() -> int:
             except (WebSocketException, OSError, asyncio.TimeoutError) as exc:
                 if stop_event.is_set():
                     break
+                link["websocket"] = "reconnecting"
+                link["reconnections"] += 1
                 LOG.warning(
                     "WebSocket disconnected: %s. Reconnecting in %.1fs",
                     exc,

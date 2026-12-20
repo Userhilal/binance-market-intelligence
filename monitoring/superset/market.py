@@ -31,7 +31,7 @@ def observations(snapshot, allow_empty=False):
     generated = utc(snapshot["generated_at"])
     default_target = (snapshot.get("metrics") or {}).get("target_kind", "realized-p90")
     points = {}
-    for table in ("candles", "scores", "alerts", "holdout", "forecasts", "outcomes"):
+    for table in ("candles", "scores", "alerts", "holdout", "forecasts", "issued", "outcomes"):
         for row in (snapshot.get(table) or {}).get("rows", []):
             symbol, origin = row["symbol"], row["data_origin"]
             if symbol not in SYMBOLS or origin not in ORIGINS:
@@ -50,11 +50,13 @@ def observations(snapshot, allow_empty=False):
                 target = row.get("target_kind", default_target)
                 if target not in ("realized-p90", "return-1pct"):
                     raise ValueError(f"Unknown risk target {target!r}")
-                values = {"probability_5m": row["probability_high_volatility"],
-                          "risk_5m": row["predict_high_volatility"]}
+                # "issued" is the durable ledger: it keeps forecasts whose deadline has passed.
+                values = ({"probability_5m_issued": row["probability_high_volatility"]} if table == "issued" else
+                          {"probability_5m": row["probability_high_volatility"],
+                           "risk_5m": row["predict_high_volatility"]})
             for measure, value in values.items():
                 key = (utc(when), symbol, origin, measure)
-                if not math.isfinite(value) or value < 0 or (measure == "probability_5m" and value > 1):
+                if not math.isfinite(value) or value < 0 or (measure.startswith("probability_5m") and value > 1):
                     raise ValueError(f"Invalid {measure} for {key}")
                 if measure in ("risk_5m", "anomaly") and value not in (0, 1):
                     raise ValueError(f"Invalid flag for {key}")
@@ -80,6 +82,32 @@ def export(snapshot, destination, allow_empty=False):
         writer.writerows(rows)
     pending.replace(destination)
     return len(rows)
+
+
+def status(snapshot, destination, collection, folder):
+    """Facts only. PostgreSQL derives ages and states when the panel is displayed."""
+    def read(name):
+        try:
+            return json.loads((folder / name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+    data = json.loads(snapshot.read_text(encoding="utf-8")) if snapshot.is_file() else {}
+    context, producer = read("context-health.json"), read("producer-health.json")
+    def latest(table, symbol, field):
+        rows = [r for r in (data.get(table) or {}).get("rows", [])
+                if r["symbol"] == symbol and r["data_origin"] == "live_stream"]
+        return max(rows, key=lambda r: r[field], default={})
+    pending = destination.with_suffix(".csv.tmp")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with pending.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        for symbol in SYMBOLS:
+            forecast = latest("forecasts", symbol, "decision_time")
+            writer.writerow([symbol, datetime.now(timezone.utc).isoformat(), collection,
+                producer.get("websocket", "unknown"), context.get("state", "unknown"), data.get("generated_at"),
+                latest("candles", symbol, "open_time").get("open_time"), latest("scores", symbol, "open_time").get("open_time"),
+                forecast.get("decision_time"), forecast.get("recorded_at_utc"), forecast.get("outcome_due_at")])
+    pending.replace(destination)
 
 
 def chart(dataset, dashboard, symbol, measure, title, viz, fmt):
@@ -153,11 +181,18 @@ if __name__ == "__main__":
     write.add_argument("snapshot", type=Path)
     write.add_argument("destination", type=Path)
     write.add_argument("--allow-empty", action="store_true")
+    state = cmd.add_parser("status")
+    state.add_argument("snapshot", type=Path)
+    state.add_argument("destination", type=Path)
+    state.add_argument("--collection", choices=("running", "stopped", "interrupted", "failed"), required=True)
     create = cmd.add_parser("create")
     create.add_argument("--dataset", type=int, required=True)
     create.add_argument("--port", type=int, default=8088)
     args = parser.parse_args()
     if args.command == "export":
         print("SUPERSET_MEASURES_EXPORTED", export(args.snapshot, args.destination, allow_empty=args.allow_empty))
+    elif args.command == "status":
+        status(args.snapshot, args.destination, args.collection, Path(__file__).resolve().parents[1])
+        print("SUPERSET_STATUS_EXPORTED", args.collection)
     else:
         provision(args.port, args.dataset)

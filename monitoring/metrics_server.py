@@ -54,6 +54,15 @@ def text_metrics(path=PATH, now=None):
             value = producer.get("counters", {}).get(key)
             if value is not None:
                 health_lines.append(f'binance_producer_messages{{status="{key}"}} {int(value)}')
+        if producer.get("websocket"):
+            health_lines.append(f"binance_websocket_connected {int(producer['websocket'] == 'connected' and producer_age <= 15)}")
+    context_file = path.with_name("context-health.json")
+    if context_file.is_file():
+        context = json.loads(context_file.read_text(encoding="utf-8"))
+        health_lines.extend([f"binance_context_degraded {int(context.get('state') != 'current')}",
+                             f"binance_context_consecutive_failures {int(context['consecutive_failures'])}"])
+        if context.get("last_success_utc"):
+            health_lines.append(f"binance_context_age_seconds {max(0.0, now-timestamp(context['last_success_utc']))}")
     if not path.is_file():
         return "\n".join(["binance_snapshot_available 0", *health_lines]) + "\n"
     data = json.loads(path.read_text(encoding="utf-8"))
