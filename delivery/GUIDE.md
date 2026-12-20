@@ -12,7 +12,7 @@ Internet : GitHub (clone), registres Docker Hub et quay.io (images), PyPI et fil
 
 ## Clone et intégrité
 
-Cloner la branche `codex/release-rc1` puis se placer dans le clone. La checklist indique le commit exact de la candidate. Le package **réel** est versionné dans `delivery/artifacts/bmi-rc1-data-models.zip` (68 351 541 octets) :
+Cloner la branche `asmaa/release-v1` puis se placer dans le clone. La checklist indique le commit exact de la candidate. Le package **réel** est versionné dans `delivery/artifacts/bmi-rc1-data-models.zip` (68 351 541 octets) :
 
 ```powershell
 Get-FileHash .\delivery\artifacts\bmi-rc1-data-models.zip -Algorithm SHA256
@@ -56,8 +56,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\delivery.ps1 -Action C
 ```
 
 Live collecte sans limite de durée avec une seule application Spark ; garder la fenêtre ouverte. Les premières bougies et prévisions apparaissent après 5 à 10 minutes. StopLive, depuis une autre fenêtre, s’arrête en moins d’une minute ; il reprend aussi une session dont la fenêtre a été fermée brutalement (état « INTERROMPUE »). Consolidate lance la convergence canonique différée, jamais pendant Live.
-Après un lancement, recharger Superset avec **Ctrl+F5** : un onglet ouvert avant la configuration garde l’ancienne mise en page.
-Superset : le tableau « État de la collecte et des prévisions », en haut, est recalculé à chaque actualisation (colonne `Vérifié_à_UTC`). `probability_5m` ne montre que les prévisions dont l’échéance n’est pas passée à cet instant ; `probability_5m_issued` est l’historique. Toute la configuration des dashboards vient de `monitoring/superset/bootstrap_market.py`, `status.sql` et `monitoring/grafana/dashboards/*.json`.
+Superset : tableau de bord **Binance Market Intelligence — Surveillance du marché**. Après un lancement, **fermer** les anciens onglets Superset puis rouvrir le lien : un onglet ouvert avant la configuration garde l’ancienne mise en page et peut réenregistrer les anciennes couleurs. La synthèse en haut est recalculée à chaque actualisation (colonne « Vérifié à »). La série « encore valide » ne montre que les prévisions dont l’échéance n’est pas passée à cet instant ; « historique émis » les conserve toutes. Présentation détaillée et retour arrière : [SUPERSET.md](../docs/presentation/SUPERSET.md). Toute la configuration des dashboards vient de `monitoring/superset/bootstrap_market.py`, `status.sql` et `monitoring/grafana/dashboards/*.json`.
 
 Stop n’arrête que le projet RC1. Aucun volume n’est supprimé. Resume redémarre le même projet et rejoue une observation en conservant les checkpoints. Ne pas employer les anciens lanceurs en parallèle : ils ciblent d’autres projets Compose. Ne pas supprimer `.delivery/.env` tant que les volumes existent : il contient les accès persistants. En cas d’échec, préserver les preuves et données puis relever le premier message `RELEASE_BLOCKED`. Ne pas relancer une reconstruction sur des tables partielles sans diagnostic.
 
@@ -69,6 +68,6 @@ Conserver pour Hind : commit `git rev-parse HEAD`, résultats Install/Start/Demo
 
 ## Résultats de la candidate
 
-Sur le PC d’Asmaa (20 décembre 2026, Live corrigé) : gate live réussi 50 fois sur 57 entre 19:28 et 20:27 UTC, sans échec après la première réussite ; bougies publiées environ 3 minutes après leur clôture ; toutes les prévisions enregistrées avant leur échéance. Détails : [rapport](../docs/validation_windows/20261220T190000Z/REPORT.md). Ce résultat n’est pas encore reproduit sur une autre machine. Le [bilan du clone propre](../docs/validation_windows/20261219T235903Z/VALIDATION_REPORT.md), antérieur aux corrections, échouait sur le gate.
+Sur le PC d’Asmaa (20 décembre 2026, Live corrigé) : gate live réussi 50 fois sur 57 entre 19:28 et 20:27 UTC (83 sur 92 depuis le lancement jusqu’à 21:03), sans échec après la première réussite ; bougies publiées environ 3 minutes après leur clôture ; toutes les prévisions enregistrées avant leur échéance. Détails : [rapport](../docs/validation_windows/20261220T190000Z/REPORT.md). Ce résultat n’est pas encore reproduit sur une autre machine. Le [bilan du clone propre](../docs/validation_windows/20261219T235903Z/VALIDATION_REPORT.md), antérieur aux corrections, échouait sur le gate.
 
 La reprise locale de cette session a été testée pendant 180 s, avec conservation des trois identités de requêtes, nouveaux run_id et audit sans doublon. Le scénario Hind garde 600 s. La rétention Kafka configurée est de 24 h, avec 1 Gio par partition ; une reprise après expiration de cette rétention n’est pas validée ici. Aucun checkpoint ne doit être effacé pour masquer une perte d’offset.

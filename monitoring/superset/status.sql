@@ -18,22 +18,25 @@ WITH facts AS (
          WHEN candle_open IS NULL OR now() - candle_open > interval '6 minutes' THEN 'EN RETARD'
          ELSE 'ACTUELLE' END AS state
   FROM market.live_facts)
-SELECT symbol AS "Marché", state AS "Collecte",
-  to_char((candle_open + interval '1 minute') AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI') AS "Bougie_clôturée_UTC",
-  round(extract(epoch FROM candle_age) / 60.0, 1) AS "Âge_bougie_min",
-  to_char(published_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS "Publication_UTC",
+SELECT
+  CASE state WHEN 'ACTUELLE' THEN '🟢 ACTUELLE' WHEN 'EN RETARD' THEN '🟠 EN RETARD'
+       WHEN 'EN ÉCHEC' THEN '🔴 EN ÉCHEC' ELSE '⚪ ' || state END AS "État",
+  left(symbol, 3) || ' / USDT' AS "Marché",
+  to_char((candle_open + interval '1 minute') AT TIME ZONE 'UTC', 'DD/MM HH24:MI') AS "Dernière_bougie_UTC",
+  round(extract(epoch FROM candle_age) / 60.0, 1) AS "Âge_min",
+  to_char(published_at AT TIME ZONE 'UTC', 'DD/MM HH24:MI:SS') AS "Publication_UTC",
   CASE WHEN forecast_due > now() THEN 'Valide jusqu’à ' || to_char(forecast_due AT TIME ZONE 'UTC', 'HH24:MI')
-            || ' · préavis à l’enregistrement ' || round(extract(epoch FROM forecast_due - forecast_recorded)) || ' s'
+            || ' · préavis réel ' || round(extract(epoch FROM forecast_due - forecast_recorded)) || ' s'
        ELSE 'Aucune prévision actuellement valide · ' || CASE
          WHEN state NOT IN ('ACTUELLE', 'EN RETARD') THEN 'collecte non active'
          WHEN candle_open IS NULL THEN 'aucune bougie live'
          WHEN score_open IS DISTINCT FROM candle_open THEN 'contexte de 61 min incomplet'
          WHEN forecast_due IS NOT NULL THEN 'dernière expirée à ' || to_char(forecast_due AT TIME ZONE 'UTC', 'HH24:MI') || ', suivante attendue'
          ELSE 'bougies traitées après l’échéance' END END AS "Prévision_5_min",
-  CASE context WHEN 'current' THEN 'À jour' WHEN 'degraded' THEN 'Dégradé (REST indisponible)'
-       WHEN 'unavailable' THEN 'Indisponible' ELSE 'Inconnu' END AS "Contexte_REST",
-  CASE websocket WHEN 'connected' THEN 'Connecté' WHEN 'reconnecting' THEN 'Reconnexion en cours'
-       WHEN 'connecting' THEN 'Connexion en cours' ELSE '—' END AS "WebSocket",
+  'WebSocket ' || CASE websocket WHEN 'connected' THEN 'connecté' WHEN 'reconnecting' THEN 'en reconnexion'
+       WHEN 'connecting' THEN 'en connexion' ELSE 'inconnu' END
+  || ' · REST ' || CASE context WHEN 'current' THEN 'à jour' WHEN 'degraded' THEN 'dégradé'
+       WHEN 'unavailable' THEN 'indisponible' ELSE 'inconnu' END AS "Sources",
   to_char(now() AT TIME ZONE 'UTC', 'HH24:MI:SS') AS "Vérifié_à_UTC"
 FROM facts ORDER BY symbol;
 GRANT SELECT ON market.live_status TO market_reader;
