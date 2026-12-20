@@ -98,7 +98,11 @@
       "fieldConfig": {
         "defaults": {
           "unit": "dateTimeAsIso",
-          "noValue": "Indisponible"
+          "noValue": "Indisponible",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
         },
         "overrides": []
       },

@@ -1,0 +1,90 @@
+{
+  "published_at_utc": "2026-12-20T19:04:55.006530+00:00",
+  "generated_at_utc": "2026-12-20T19:04:52.781374+00:00",
+  "candle_view": "trade_derived_gold",
+  "gate_exit_code": 0,
+  "context": "current",
+  "rows": {
+    "candles": 306,
+    "scores": 294,
+    "alerts": 28,
+    "forecasts": 4,
+    "outcomes": 78
+  },
+  "forecasts": [
+    {
+      "symbol": "BTCUSDT",
+      "open_time": "2026-12-20T19:00:00Z",
+      "data_origin": "live_stream",
+      "decision_time": "2026-12-20T19:01:00Z",
+      "target_end_time": "2026-12-20T19:05:00Z",
+      "target_kind": "return-1pct",
+      "outcome_due_at": "2026-12-20T19:06:00Z",
+      "issued_at_utc": "2026-12-20T19:04:06Z",
+      "recorded_at_utc": "2026-12-20T19:04:07Z",
+      "model_uid": "PipelineModel_07478c8b4a6e",
+      "probability_high_volatility": 0.000454851650187421,
+      "predict_high_volatility": false
+    },
+    {
+      "symbol": "BTCUSDT",
+      "open_time": "2026-12-20T19:01:00Z",
+      "data_origin": "live_stream",
+      "decision_time": "2026-12-20T19:02:00Z",
+      "target_end_time": "2026-12-20T19:06:00Z",
+      "target_kind": "return-1pct",
+      "outcome_due_at": "2026-12-20T19:07:00Z",
+      "issued_at_utc": "2026-12-20T19:04:39Z",
+      "recorded_at_utc": "2026-12-20T19:04:40Z",
+      "model_uid": "PipelineModel_07478c8b4a6e",
+      "probability_high_volatility": 0.000454851650187421,
+      "predict_high_volatility": false
+    },
+    {
+      "symbol": "ETHUSDT",
+      "open_time": "2026-12-20T19:00:00Z",
+      "data_origin": "live_stream",
+      "decision_time": "2026-12-20T19:01:00Z",
+      "target_end_time": "2026-12-20T19:05:00Z",
+      "target_kind": "return-1pct",
+      "outcome_due_at": "2026-12-20T19:06:00Z",
+      "issued_at_utc": "2026-12-20T19:04:06Z",
+      "recorded_at_utc": "2026-12-20T19:04:07Z",
+      "model_uid": "PipelineModel_07478c8b4a6e",
+      "probability_high_volatility": 0.000454851650187421,
+      "predict_high_volatility": false
+    },
+    {
+      "symbol": "ETHUSDT",
+      "open_time": "2026-12-20T19:01:00Z",
+      "data_origin": "live_stream",
+      "decision_time": "2026-12-20T19:02:00Z",
+      "target_end_time": "2026-12-20T19:06:00Z",
+      "target_kind": "return-1pct",
+      "outcome_due_at": "2026-12-20T19:07:00Z",
+      "issued_at_utc": "2026-12-20T19:04:39Z",
+      "recorded_at_utc": "2026-12-20T19:04:40Z",
+      "model_uid": "PipelineModel_07478c8b4a6e",
+      "probability_high_volatility": 0.000454851650187421,
+      "predict_high_volatility": false
+    }
+  ],
+  "latest_live": {
+    "candles": {
+      "BTCUSDT": "2026-12-20T19:01:00Z",
+      "ETHUSDT": "2026-12-20T19:01:00Z"
+    },
+    "scores": {
+      "BTCUSDT": "2026-12-20T19:01:00Z",
+      "ETHUSDT": "2026-12-20T19:01:00Z"
+    },
+    "forecasts": {
+      "BTCUSDT": "2026-12-20T19:02:00Z",
+      "ETHUSDT": "2026-12-20T19:02:00Z"
+    },
+    "outcomes": {
+      "BTCUSDT": "2026-12-20T18:42:00Z",
+      "ETHUSDT": "2026-12-20T18:42:00Z"
+    }
+  }
+}

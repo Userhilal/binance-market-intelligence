@@ -1,0 +1,57 @@
+{
+  "captured_at_utc": "2026-12-20T19:01:16.857098+00:00",
+  "events": {
+    "ETHUSDT": {
+      "schema_version": 1,
+      "source": "binance_spot_websocket",
+      "event_type": "trade",
+      "symbol": "ETHUSDT",
+      "trade_id": 4606510432,
+      "event_time_ms": 1797793276236,
+      "trade_time_ms": 1797793276236,
+      "price": "1553.37000000",
+      "quantity": "0.00340000",
+      "quote_quantity": "5.2814580000000000",
+      "buyer_maker": true,
+      "stream": "ethusdt@trade",
+      "received_at_utc": "2026-12-20T19:01:15.106Z",
+      "raw_event": {
+        "e": "trade",
+        "E": 1797793276236,
+        "s": "ETHUSDT",
+        "t": 4606510432,
+        "p": "1553.37000000",
+        "q": "0.00340000",
+        "T": 1797793276236,
+        "m": true,
+        "M": true
+      }
+    },
+    "BTCUSDT": {
+      "schema_version": 1,
+      "source": "binance_spot_websocket",
+      "event_type": "trade",
+      "symbol": "BTCUSDT",
+      "trade_id": 7057072580,
+      "event_time_ms": 1797793277643,
+      "trade_time_ms": 1797793277643,
+      "price": "46883.89000000",
+      "quantity": "0.00915000",
+      "quote_quantity": "428.9875935000000000",
+      "buyer_maker": true,
+      "stream": "btcusdt@trade",
+      "received_at_utc": "2026-12-20T19:01:16.512Z",
+      "raw_event": {
+        "e": "trade",
+        "E": 1797793277643,
+        "s": "BTCUSDT",
+        "t": 7057072580,
+        "p": "46883.89000000",
+        "q": "0.00915000",
+        "T": 1797793277643,
+        "m": true,
+        "M": true
+      }
+    }
+  }
+}

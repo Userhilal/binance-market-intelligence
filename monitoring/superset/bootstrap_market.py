@@ -160,8 +160,8 @@ def main():
             status_dataset = request('POST', 'dataset/', database=database, schema='market', table_name='live_status')['id']
         else:
             request('PUT', f'dataset/{status_dataset}/refresh')
-        status_columns = ['Marché', 'Collecte', 'Dernière bougie clôturée (UTC)', 'Âge de la bougie (min)',
-                          'Dernière publication (UTC)', 'Prévision à +5 min', 'Contexte REST', 'WebSocket']
+        status_columns = ['Marché', 'Collecte', 'Bougie_clôturée_UTC', 'Âge_bougie_min',
+                          'Publication_UTC', 'Prévision_5_min', 'Contexte_REST', 'WebSocket']
         status_body = dict(slice_name=STATUS_CHART, viz_type='table', datasource_id=status_dataset, datasource_type='table',
             dashboards=[dashboard], params=json.dumps(dict(datasource=f'{status_dataset}__table', viz_type='table', query_mode='raw',
                 all_columns=status_columns, order_by_cols=[], adhoc_filters=[], row_limit=10, table_timestamp_format='smart_date')))
