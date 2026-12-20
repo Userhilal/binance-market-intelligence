@@ -12,6 +12,7 @@ from pyspark.sql import SparkSession, Window, functions as F
 def main(argv=None, session=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--candles",required=True)
+    p.add_argument("--candle-view",choices=("canonical_unified","trade_derived_gold"),default="canonical_unified")
     p.add_argument("--scores")
     p.add_argument("--alerts")
     p.add_argument("--holdout-predictions")
@@ -48,7 +49,7 @@ def main(argv=None, session=None):
 
     common=("symbol","open_time","data_origin")
     try:
-        snapshot={"generated_at":datetime.now(timezone.utc).isoformat(),"timezone":"UTC",
+        snapshot={"generated_at":datetime.now(timezone.utc).isoformat(),"timezone":"UTC","candle_view":args.candle_view,
           "candles":export(args.candles,(*common,"open","high","low","close","base_volume","quote_volume","trade_count","taker_buy_ratio")),
           "scores":export(args.scores,(*common,"iforest_score","kmeans_distance_score","rule_alert","anomaly_alert","alert_severity")),
           "alerts":export(args.alerts,(*common,"close","alert_id","alert_sources","alert_severity","iforest_score","kmeans_distance_score")),

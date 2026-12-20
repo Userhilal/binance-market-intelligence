@@ -10,7 +10,9 @@ LAKE='/home/jovyan/lakehouse'; WORK='/home/jovyan/work'
 def utc():return datetime.now(timezone.utc).isoformat()
 def save(path,value):
     path.parent.mkdir(parents=True,exist_ok=True)
-    path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
+    pending=path.with_suffix(path.suffix+'.pending')
+    pending.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
+    pending.replace(path)
 
 def run(argv,label,allow=False):
     print(utc(),label,flush=True)
@@ -126,6 +128,7 @@ def recover(label):host(label,'ingestion/batch/recover_minutes.py','--minutes','
 def publish(label):
     host(label+'-csv','monitoring/superset/market.py','export','monitoring/snapshot.json','monitoring/superset/output/market.csv','--allow-empty')
     dc(label+'-postgres','exec','-T','market-db','psql','-U','binance_admin','-d','binance','-v','ON_ERROR_STOP=1','-f','/scripts/publish.sql')
+    host(label+'-status','monitoring/superset/bootstrap_market.py','--env-file',str(LOCAL/'.env'),'--port',str(STATE['ports']['SUPERSET']),'--status-only','--report',str(EVIDENCE/(label+'-status.json')))
 
 def refresh(label):
     spark(label,'scripts/run_live_cycle.py','--recovery-file',WORK+'/data/raw/recovery.jsonl','--artifact-tag','return-1pct-v1')
@@ -133,14 +136,39 @@ def refresh(label):
 
 def stop_driver():dc('stop-driver','exec','-T','spark','python','streaming/scripts/request_phase6_stop.py','--wait-seconds','180')
 
+def request_live_stop():
+    state_file=LOCAL/'live-session.json'
+    if not state_file.exists():
+        print('No continuous session has been recorded.');return
+    session=json.loads(state_file.read_text())
+    if session.get('state')=='stopped':
+        print('Continuous session already stopped; dashboards remain available.');return
+    (LOCAL/'live-stop.request').touch()
+    deadline=time.monotonic()+1800
+    while time.monotonic()<deadline:
+        session=json.loads(state_file.read_text())
+        if session.get('state') in ('stopped','failed'):
+            print('Continuous session:',session['state'],'; data/checkpoints retained.')
+            if session['state']=='failed':raise RuntimeError('Inspect continuous session evidence')
+            return
+        time.sleep(2)
+    raise RuntimeError('Stop requested but not completed in 1800s; processes preserved for diagnosis.')
+
+def cycle_due(now, next_cycle, end, continuous, stopping):
+    return not stopping and now >= next_cycle and (continuous or end-now > 120)
+
 def demo(args):
+    continuous=args.action=='Live'
+    stop_file=LOCAL/'live-stop.request'
     stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ');events=EVIDENCE/stamp;events.mkdir()
+    if not continuous:stop_file=events/'stop.request'
+    dc('assert-stream-idle','exec','-T','spark','python','streaming/scripts/request_phase6_stop.py','--require-idle')
     for topic in ('binance.trades.realtime.v1','binance.anomalies.realtime.v1'):
         dc('topic-'+topic,'exec','-T','kafka','/opt/kafka/bin/kafka-topics.sh','--bootstrap-server','kafka:19092','--create','--if-not-exists','--topic',topic,'--partitions','2','--replication-factor','1')
     recover('recovery-start')
     health=ROOT/'monitoring/stream-health.json'; launched=time.time()
     driver_log=(events/'stream.log').open('wb'); producer_log=(events/'producer.log').open('wb')
-    driver=subprocess.Popen(compose('exec','-T','spark','bash','scripts/spark_batch.sh','streaming/spark/03_run_phase6_pipeline.py',*paths(True),'--run-seconds',str(args.seconds+1800)),cwd=ROOT,stdout=driver_log,stderr=subprocess.STDOUT)
+    driver=subprocess.Popen(compose('exec','-T','spark','bash','scripts/spark_batch.sh','streaming/spark/03_run_phase6_pipeline.py',*paths(True),*(['--forecast-inline'] if continuous else []),'--run-seconds',str(0 if continuous else args.seconds+1800)),cwd=ROOT,stdout=driver_log,stderr=subprocess.STDOUT)
     producer=None; auxiliary=None; auxiliary_log=None
     try:
         deadline=time.monotonic()+600
@@ -153,36 +181,55 @@ def demo(args):
             time.sleep(5)
         else:raise RuntimeError('Three streaming queries did not start within 600 seconds')
         save(events/'started-health.json',h)
-        producer=subprocess.Popen([sys.executable,'streaming/producer/binance_trade_producer.py','--env-file',str(LOCAL/'producer.env'),'--duration-seconds',str(args.seconds),'--log-every','2000'],cwd=ROOT,stdout=producer_log,stderr=subprocess.STDOUT)
+        producer=subprocess.Popen([sys.executable,'streaming/producer/binance_trade_producer.py','--env-file',str(LOCAL/'producer.env'),'--duration-seconds',str(0 if continuous else args.seconds),'--log-every','2000','--stop-file',str(stop_file),'--health-file',str(ROOT/'monitoring/producer-health.json')],cwd=ROOT,stdout=producer_log,stderr=subprocess.STDOUT)
         save(events/'processes.json',dict(recorded_at=utc(),driver=dict(launcher_pid=driver.pid,argv=driver.args),producer=dict(launcher_pid=producer.pid,argv=producer.args)))
-        end=time.monotonic()+args.seconds;next_recovery=0;next_stats=0;next_cycle=time.monotonic()+180;cycle=0
+        if continuous:save(LOCAL/'live-session.json',dict(state='running',timestamp=utc(),controller_pid=os.getpid(),evidence=str(events.relative_to(ROOT))))
+        last_gate=None
+        end=float('inf') if continuous else time.monotonic()+args.seconds;next_recovery=0;next_stats=0;next_cycle=time.monotonic()+180;cycle=0
         while producer.poll() is None:
             now=time.monotonic()
             if driver.poll() is not None:raise RuntimeError('Streaming driver stopped during observation')
             if now>=next_recovery:recover('recovery-periodic');next_recovery=time.monotonic()+60
             if auxiliary is not None and auxiliary.poll() is not None:
                 if auxiliary.returncode:raise RuntimeError('Active live cycle failed; inspect cycle log')
+                save(events/f'cycle-{cycle}-process.json',dict(ended_at_utc=utc(),launcher_pid=auxiliary.pid,argv=auxiliary.args,exit_code=auxiliary.returncode))
+                timing=ROOT/'monitoring/live-cycle-timing.json'
+                if timing.exists():shutil.copyfile(timing,events/f'cycle-{cycle}-timing.json')
                 auxiliary_log.close();auxiliary=None
                 publish('live-cycle-periodic')
-                host('live-acceptance-periodic','tests/verify_live_acceptance.py',allow=True)
+                if producer.poll() is None:
+                    last_gate=host('live-acceptance-periodic','tests/verify_live_acceptance.py','--report',str(events/f'gate-{cycle}.json'),allow=True)
+                    shutil.copyfile(EVIDENCE/'live-acceptance-periodic.log',events/f'gate-{cycle}.log')
+                    save(events/f'health-{cycle}.json',json.loads(health.read_text()))
+                    save(events/f'producer-health-{cycle}.json',json.loads((ROOT/'monitoring/producer-health.json').read_text(encoding='utf-8')))
                 next_cycle=time.monotonic()+30
-            if auxiliary is None and now>=next_cycle:
+            if auxiliary is None and cycle_due(now,next_cycle,end,continuous,continuous and stop_file.exists()):
                 cycle+=1;auxiliary_log=(events/f'cycle-{cycle}.log').open('wb')
-                auxiliary=subprocess.Popen(compose('exec','-T','spark','bash','scripts/spark_batch.sh','scripts/run_live_cycle.py','--recovery-file',WORK+'/data/raw/recovery.jsonl','--artifact-tag','return-1pct-v1'),cwd=ROOT,stdout=auxiliary_log,stderr=subprocess.STDOUT)
+                auxiliary=subprocess.Popen(compose('exec','-T','spark','bash','scripts/spark_batch.sh','scripts/run_live_cycle.py','--recovery-file',WORK+'/data/raw/recovery.jsonl','--artifact-tag','return-1pct-v1',*(['--skip-forecast','--live-gold-view'] if continuous else [])),cwd=ROOT,stdout=auxiliary_log,stderr=subprocess.STDOUT)
+                save(events/f'cycle-{cycle}-process.json',dict(started_at_utc=utc(),launcher_pid=auxiliary.pid,argv=auxiliary.args,exit_code=None))
             if now>=next_stats:
                 result=capture(['docker','stats','--no-stream','--format','{{json .}}'])
                 with (events/'docker-stats.jsonl').open('a',encoding='utf-8') as out:out.write(json.dumps(dict(timestamp=utc(),containers=[json.loads(x) for x in result.splitlines()]))+'\n')
                 next_stats=time.monotonic()+30
-                print(utc(),'Live observation remaining seconds:',max(0,round(end-now)),flush=True)
+                print(utc(),'Live observation remaining seconds:','continuous' if continuous else max(0,round(end-now)),flush=True)
             time.sleep(5)
         if producer.returncode:raise RuntimeError('WebSocket producer failed; inspect producer.log')
+        completed_cycle=auxiliary is not None
         if auxiliary is not None:
             auxiliary.wait(timeout=900)
             if auxiliary.returncode:raise RuntimeError('Active live cycle failed; inspect cycle log')
             auxiliary_log.close();auxiliary=None
+        if continuous:
+            publish('continuous-last-publish')
+            stop_gate=host('live-acceptance-continuous-final','tests/verify_live_acceptance.py','--report',str(events/'post-collection-gate.json'),allow=True)
+            stop_driver();driver.wait(timeout=60)
+            save(EVIDENCE/'live-latest.json',dict(timestamp=utc(),operating_gate_exit_code=last_gate,post_collection_gate_exit_code=stop_gate,fully_compliant=False,evidence=str(events.relative_to(ROOT))))
+            save(LOCAL/'live-session.json',dict(state='stopped',timestamp=utc(),controller_pid=os.getpid(),operating_gate_exit_code=last_gate,evidence=str(events.relative_to(ROOT))))
+            return 0
         # Build a real snapshot while the three queries are still active.
-        refresh('live-cycle-active')
-        gate=host('live-acceptance-active','tests/verify_live_acceptance.py',allow=True)
+        if completed_cycle:publish('live-cycle-active')
+        else:refresh('live-cycle-active')
+        gate=host('live-acceptance-active','tests/verify_live_acceptance.py','--report',str(events/'active-gate.json'),allow=True)
         shutil.copyfile(EVIDENCE/'live-acceptance-active.log',events/'live-gate.log')
         save(events/'active-health.json',json.loads(health.read_text()))
         stop_driver();driver.wait(timeout=60)
@@ -198,11 +245,15 @@ def demo(args):
     finally:
         if producer is not None and producer.poll() is None:
             # No broad process termination: request this owned Python producer only.
-            producer.terminate();producer.wait(timeout=60)
+            stop_file.touch();producer.wait(timeout=60)
         if auxiliary is not None:
             auxiliary.wait(timeout=900);auxiliary_log.close()
         if driver.poll() is None:stop_driver();driver.wait(timeout=60)
         save(events/'processes.json',dict(recorded_at=utc(),driver=dict(launcher_pid=driver.pid,argv=driver.args,exit_code=driver.returncode),producer=None if producer is None else dict(launcher_pid=producer.pid,argv=producer.args,exit_code=producer.returncode)))
+        if continuous:
+            session=json.loads((LOCAL/'live-session.json').read_text())
+            if session.get('state')!='stopped':
+                session.update(state='failed',timestamp=utc());save(LOCAL/'live-session.json',session)
         driver_log.close();producer_log.close()
 
 def stop():
@@ -212,10 +263,21 @@ def stop():
     print('Only this release project stopped; volumes, topics, data and checkpoints retained.',flush=True)
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['Install','Start','Demo','Stop','Resume','Verify','Status'])
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['Install','Start','Live','StopLive','Demo','Stop','Resume','Verify','Status'])
     p.add_argument('--project');p.add_argument('--port-base',type=int);p.add_argument('--seconds',type=int,default=600);p.add_argument('--package');args=p.parse_args()
     if not 180<=args.seconds<=3600:p.error('Observation must be 180–3600 seconds')
     global STATE;STATE=configure(args)
+    if args.action=='StopLive':
+        request_live_stop()
+        return 0
+    if args.action=='Status':
+        print(json.dumps(STATE,indent=2))
+        if (LOCAL/'live-session.json').exists():print((LOCAL/'live-session.json').read_text(encoding='utf-8'))
+        dc('status','ps')
+        return 0
+    if args.action=='Stop' and (LOCAL/'live-session.json').exists():
+        if json.loads((LOCAL/'live-session.json').read_text(encoding='utf-8')).get('state') in ('starting','running'):
+            request_live_stop()
     # Cross-process lock, automatically released on exit; stale lock files are harmless.
     import msvcrt
     lock=(LOCAL/'controller.lock').open('a+b');lock.seek(0);lock.write(b'0');lock.flush();lock.seek(0)
@@ -224,6 +286,17 @@ def main():
     try:
         if args.action=='Install':install(args)
         elif args.action=='Start':start()
+        elif args.action=='Live':
+            stop_file=LOCAL/'live-stop.request'
+            if stop_file.exists():
+                stop_file.rename(LOCAL/('live-stop-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')+'.completed'))
+            save(LOCAL/'live-session.json',dict(state='starting',timestamp=utc(),controller_pid=os.getpid()))
+            try:
+                start()
+                return demo(args)
+            except BaseException:
+                save(LOCAL/'live-session.json',dict(state='failed',timestamp=utc(),controller_pid=os.getpid()))
+                raise
         elif args.action=='Demo':return demo(args)
         elif args.action=='Resume':start();return demo(args)
         elif args.action=='Stop':stop()

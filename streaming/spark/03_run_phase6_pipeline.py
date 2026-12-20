@@ -127,6 +127,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--disable-sql-codegen", action="store_true", help="Optional local low-CPU mode; preserve SQL semantics while avoiding per-batch compilation")
     parser.add_argument("--run-seconds", type=int, default=0, help="Bounded live observation, then stop with checkpoints retained (0 = unlimited)")
     parser.add_argument("--recovery-file", type=Path, help="Optional official closed REST candles, context only")
+    parser.add_argument("--forecast-inline", action="store_true", help="Record the existing return-1pct RF immediately after a closed live candle, in this driver")
     parser.add_argument("--health-file", type=Path, help="Optional atomic live status for Prometheus")
     parser.add_argument("--max-offsets-per-trigger", type=int, default=0)
     parser.add_argument("--starting-offsets", choices=("earliest", "latest"), default="earliest")
@@ -661,6 +662,12 @@ def _check_candle_coverage(candles: DataFrame, silver: DataFrame, replay: bool) 
 
 
 def _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup):
+    stage_clock = time.monotonic()
+    def measured(stage):
+        nonlocal stage_clock
+        now = time.monotonic()
+        LOG.info("GOLD_STAGE_TIMING batch=%d stage=%s seconds=%.3f", batch_id, stage, now-stage_clock)
+        stage_clock = now
 
     candles = (batch.select(
         F.col("symbol"),
@@ -691,9 +698,11 @@ def _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup)
     candles = checked.filter(F.col("quarantine_reason").isNull()).select(*CANDLE_SCHEMA.names)
     if candles.isEmpty():
         return
+    measured("coverage_and_quarantine")
     new_keys = candles.select("symbol", "open_time")
     _upsert_delta(spark, candles, args.gold_candles_path, ("symbol", "open_time"))
 
+    measured("candle_delta_merge")
     bounds = new_keys.groupBy("symbol").agg(
         F.min("open_time").alias("_min_open_time"),
         F.max("open_time").alias("_max_open_time"),
@@ -718,6 +727,22 @@ def _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup)
                      .join(history.select("symbol", "open_time"), ["symbol", "open_time"], "left_anti"))
         recovered = recovered.withColumn("close_time", F.col("close_time_exclusive")).withColumn("updated_at_utc", F.lit(None).cast("timestamp"))
         history = history.unionByName(recovered.select(*history.columns))
+    measured("context_plan_and_recovery_validation")
+    if getattr(args, "forecast_inline", False) and args.data_origin == "live_stream":
+        from machine_learning.forecast import score as forecast_score
+        from pyspark.ml import PipelineModel
+        clock = time.monotonic()
+        model_path = "/home/jovyan/lakehouse/models/volatility-rf-return-1pct-v1"
+        if not hasattr(args, "_forecast_model"):
+            args._forecast_model = PipelineModel.load(model_path)
+        forecast_score.main([
+            "--candles-path", args.gold_candles_path, "--model-path", model_path,
+            "--metrics", str(ROOT / "monitoring/forecast-metrics-return-1pct-v1.json"),
+            "--output-path", "/home/jovyan/lakehouse/gold/binance_volatility_forecast_live_return-1pct-v1",
+            "--ledger-path", "/home/jovyan/lakehouse/gold/binance_volatility_forecast_ledger_return-1pct-v1",
+        ], session=spark, candles_frame=history, model_instance=args._forecast_model)
+        LOG.info("Gold micro-batch=%d | prospective RF seconds=%.3f", batch_id, time.monotonic()-clock)
+    measured("prospective_rf")
     features = _compute_features(history, new_keys, config).persist()
     cleanup.callback(features.unpersist)
     scored = score_features(spark, features, model_broadcasts)
@@ -726,12 +751,14 @@ def _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup)
         return
     cleanup.callback(scored.unpersist)
     scored_count = scored.count()
+    measured("anomaly_features_and_inference")
     _upsert_delta(spark, scored, args.gold_scores_path, ("symbol", "open_time"))
     alerts = scored.filter(F.col("anomaly_alert"))
     _upsert_delta(spark, alerts, args.gold_alerts_path, ("symbol", "open_time"))
     alert_count = alerts.count()
     if alert_count:
         _publish_alerts(alerts, args.kafka_bootstrap_servers, args.alert_topic)
+    measured("scores_alerts_delta_and_kafka")
     LOG.info(
         "Gold micro-batch=%d | feature rows scored=%d | anomaly alerts=%d",
         batch_id, scored_count, alert_count,
@@ -811,6 +838,9 @@ def report_status(path, queries, state):
                 "max_event_time": progress.get("eventTime", {}).get("max"),
                 "rows_per_second": progress.get("inputRowsPerSecond"),
                 "batch_ms": progress.get("batchDuration"),
+                "durations_ms": progress.get("durationMs", {}),
+                "sources": [{key: source.get(key) for key in ("description", "startOffset", "endOffset", "latestOffset", "numInputRows", "metrics")}
+                            for source in progress.get("sources", [])],
                 "late_rows": sum(op["numRowsDroppedByWatermark"] for op in progress.get("stateOperators", []))
                              if progress else None,
             }

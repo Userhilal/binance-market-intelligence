@@ -24,6 +24,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8088)
     parser.add_argument('--env-file', type=Path, default=ROOT / 'monitoring/superset/.env')
+    parser.add_argument('--status-only', action='store_true', help='Refresh the explanatory status banner without changing charts')
     parser.add_argument('--report', type=Path, required=True)
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
@@ -64,6 +65,56 @@ def main():
                 if not chunk or len(rows) >= data['count']:
                     return rows
             raise RuntimeError('Unexpected metadata pagination size; nothing deleted')
+
+        def update_status(dashboard):
+            from datetime import datetime, timezone
+            now=datetime.now(timezone.utc)
+            snapshot_path=ROOT/'monitoring/snapshot.json'
+            health_path=ROOT/'monitoring/producer-health.json'
+            snapshot=json.loads(snapshot_path.read_text()) if snapshot_path.exists() else {}
+            producer=json.loads(health_path.read_text()) if health_path.exists() else {}
+            generated=snapshot.get('generated_at','indisponible')
+            view=snapshot.get('candle_view','canonical_unified')
+            collecting=producer.get('state','inconnu')
+            last=[]
+            for symbol in ('BTCUSDT','ETHUSDT'):
+                times=[r['open_time'] for r in snapshot.get('candles',{}).get('rows',[]) if r.get('symbol')==symbol and r.get('data_origin')=='live_stream']
+                last.append(symbol+': '+max(times,default='aucune bougie live publiée'))
+            text=("### Lecture des résultats · heures UTC\n"
+                  "**Période des graphiques : dernière heure glissante.** Actualiser les graphiques toutes les 30 s (menu du tableau de bord). "
+                  "Les trous restent visibles.\n\n"
+                  "**Dernière publication enregistrée : "+generated+"**. Dernières bougies WebSocket : "+" ; ".join(last)+".\n\n"
+                  "État du producteur constaté à "+now.isoformat()+": **"+collecting+"**. "
+                  "[État actuel, fraîcheur et retards dans Grafana](http://127.0.0.1:"+str(args.port-1)+"/d/binance-health/). "
+                  "Ce texte décrit la dernière publication ; Grafana suit le heartbeat en continu.\n\n"
+                  "**Vue des bougies : "+view+"**. trade_derived_gold = résultats Gold validés issus des transactions ; la convergence canonique REST/historique reste distincte pour l’évaluation.\n\n"
+                  "**Provenance :** live_stream = transactions WebSocket ; exchange_backfill = bougies officielles REST de contexte/réparation ; "
+                  "historical_holdout = résultats de test enregistrés, distincts du live.\n\n"
+                  "**Panneaux vides :** aucun point dans la période, contexte incomplet ou prévision refusée après son échéance. "
+                  "Le risque porte sur un mouvement absolu ≥ 1 % à cinq minutes ; probabilité non calibrée. "
+                  "Une anomalie est un signal des détecteurs, pas une vérité étiquetée. Aucun ordre de trading.")
+            detail=request('GET',f'dashboard/{dashboard}')['result']
+            layout=json.loads(detail.get('position_json') or '{}')
+            if 'GRID_ID' not in layout:raise RuntimeError('Existing dashboard layout missing; preserved')
+            key='MARKDOWN-LIVE-STATUS'
+            layout[key]=dict(id=key,type='MARKDOWN',children=[],parents=['ROOT_ID','GRID_ID'],
+                meta=dict(code=text,width=12,height=38))
+            children=layout['GRID_ID']['children']
+            if key not in children:children.insert(0,key)
+            metadata=json.loads(detail.get('json_metadata') or '{}')
+            metadata['refresh_frequency']=30
+            request('PUT',f'dashboard/{dashboard}',position_json=json.dumps(layout),json_metadata=json.dumps(metadata))
+            return dict(dashboard_id=dashboard,published_at_utc=generated,banner_updated_at_utc=now.isoformat())
+
+        if args.status_only:
+            dashboards=listing('dashboard/')
+            dashboard=next((x['id'] for x in dashboards if x['dashboard_title']==DASHBOARD),None)
+            if dashboard is None:raise RuntimeError('Reference dashboard absent; run Start first')
+            result=update_status(dashboard)
+            args.report.parent.mkdir(parents=True,exist_ok=True)
+            args.report.write_text(json.dumps(result,indent=2)+'\n')
+            print(json.dumps(result))
+            return
 
         databases = listing('database/')
         database = next((x['id'] for x in databases if x['database_name'] == DATABASE), None)
@@ -115,6 +166,7 @@ def main():
             if params.get('time_range') == 'Last hour':
                 params['time_range'] = LIVE_TIME_RANGE
                 request('PUT', f'chart/{chart_id}', params=json.dumps(params))
+        update_status(dashboard)
         result = dict(database_id=database, dataset_id=dataset, dashboard_id=dashboard,
                       chart_ids=charts, chart_count=len(charts), temporal_column='event_utc',
                       configured_live_time_range=LIVE_TIME_RANGE,

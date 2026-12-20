@@ -17,7 +17,7 @@ from machine_learning.forecast.volatility import FEATURES, add_features, valid_f
 from machine_learning.forecast.contract import DEFAULT_TARGET, TARGETS, RETURN_TARGET
 
 
-def main(argv=None, session=None):
+def main(argv=None, session=None, candles_frame=None, model_instance=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--candles-path",required=True)
     p.add_argument("--model-path",required=True)
@@ -44,7 +44,7 @@ def main(argv=None, session=None):
     spark.sparkContext.setLogLevel("WARN")
     cached = None
     try:
-        candles=spark.read.format("delta").load(args.candles_path)
+        candles=candles_frame if candles_frame is not None else spark.read.format("delta").load(args.candles_path)
         context = [args.origin] if args.origin != "live_stream" else ["live_stream", "exchange_backfill", "historical_exchange", "historical_bootstrap"]
         candles=candles.filter(F.col("data_origin").isin(context))
         latest=candles.filter(F.col("data_origin")==args.origin).agg(F.max(F.col("open_time").cast("long"))).first()[0]
@@ -52,7 +52,7 @@ def main(argv=None, session=None):
             F.col("open_time").cast("long") >= latest - (args.last_minutes - 1) * 60)
         inputs=valid_features(add_features(recent)).filter(F.col("data_origin")==args.origin)
         threshold=float(meta["prediction_threshold_selected_on_validation"])
-        model=PipelineModel.load(args.model_path)
+        model=model_instance if model_instance is not None else PipelineModel.load(args.model_path)
         if meta.get("model_uid") != model.uid:
             raise ValueError("The loaded model and forecast metrics come from different training runs.")
         scored=(model.transform(inputs)

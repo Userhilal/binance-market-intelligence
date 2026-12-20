@@ -10,6 +10,7 @@ from datetime import datetime
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--allow-legacy-termination',action='store_true',help='Explicit interruption of a pre-protocol driver; not claimed graceful')
+    p.add_argument('--require-idle',action='store_true',help='Read-only startup guard; refuse an already-running Phase 6 driver')
     p.add_argument('--wait-seconds',type=int,default=180)
     args=p.parse_args()
     if not 1 <= args.wait_seconds <= 600:
@@ -24,6 +25,7 @@ def main():
         except (OSError,UnicodeError,IndexError):pass
     if not matches:
         print('NO_RUNNING_PHASE6_DRIVER');raise SystemExit(0)
+    if args.require_idle:raise SystemExit('Phase 6 driver already running in this project; inspect Status and stop it cleanly before another launch')
     if len(matches)!=1:raise SystemExit('Refusing to signal multiple matching drivers')
     health_path=Path('/home/jovyan/work/monitoring/stream-health.json')
     health=json.loads(health_path.read_text()) if health_path.is_file() else {}

@@ -2,13 +2,85 @@
   "title": "Binance · État des données",
   "uid": "binance-health",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "refresh": "30s",
   "time": {
     "from": "now-1h",
     "to": "now"
   },
   "panels": [
+    {
+      "id": 100,
+      "type": "stat",
+      "title": "Collecte Binance · état actuel",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(2 * binance_producer_running * (binance_snapshot_age_seconds <= bool 300) * (min(binance_stream_active) == bool 1) * (max(binance_live_candle_age_seconds) <= bool 300)) + ((1 - binance_producer_explicitly_stopped) * (1 - binance_producer_running * (binance_snapshot_age_seconds <= bool 300) * (min(binance_stream_active) == bool 1) * (max(binance_live_candle_age_seconds) <= bool 300)))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Indisponible",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Collecte arrêtée",
+                  "color": "gray"
+                },
+                "1": {
+                  "text": "En retard / heartbeat absent",
+                  "color": "orange"
+                },
+                "2": {
+                  "text": "Données actuelles",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 101,
+      "type": "text",
+      "title": "Comment lire cette application · UTC",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 16,
+        "h": 6
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Période : sélecteur en haut à droite, heures UTC. Actualisation : 30 s.**\\n\\nLive = transactions WebSocket réellement reçues. exchange_backfill = bougies REST de contexte/réparation ; historical_holdout = test enregistré. Une requête active ne garantit pas des résultats frais. Le statut « données actuelles » exige aussi une publication et des bougies récentes.\\n\\nUn risque vide signifie qu’aucune prévision recevable n’est publiée avant son échéance de cinq minutes ; zéro alerte peut être normal. Aucun ordre de trading."
+      }
+    },
     {
       "type": "timeseries",
       "id": 1,
@@ -17,7 +89,7 @@
         "w": 12,
         "h": 8,
         "x": 0,
-        "y": 0
+        "y": 6
       },
       "datasource": {
         "type": "prometheus",
@@ -44,7 +116,7 @@
         "w": 12,
         "h": 8,
         "x": 12,
-        "y": 0
+        "y": 6
       },
       "datasource": {
         "type": "prometheus",
@@ -71,7 +143,7 @@
         "w": 12,
         "h": 8,
         "x": 0,
-        "y": 8
+        "y": 14
       },
       "datasource": {
         "type": "prometheus",
@@ -98,7 +170,7 @@
         "w": 12,
         "h": 8,
         "x": 12,
-        "y": 8
+        "y": 14
       },
       "datasource": {
         "type": "prometheus",
@@ -125,7 +197,7 @@
         "w": 12,
         "h": 8,
         "x": 0,
-        "y": 16
+        "y": 22
       },
       "datasource": {
         "type": "prometheus",
@@ -153,7 +225,7 @@
         "w": 12,
         "h": 8,
         "x": 12,
-        "y": 16
+        "y": 22
       },
       "datasource": {
         "type": "prometheus",
@@ -181,7 +253,7 @@
         "w": 12,
         "h": 8,
         "x": 0,
-        "y": 24
+        "y": 30
       },
       "datasource": {
         "type": "prometheus",
@@ -209,7 +281,7 @@
         "w": 12,
         "h": 8,
         "x": 12,
-        "y": 24
+        "y": 30
       },
       "datasource": {
         "type": "prometheus",
@@ -237,7 +309,7 @@
         "w": 12,
         "h": 8,
         "x": 0,
-        "y": 32
+        "y": 38
       },
       "datasource": {
         "type": "prometheus",
@@ -257,5 +329,6 @@
         "overrides": []
       }
     }
-  ]
+  ],
+  "timezone": "utc"
 }

@@ -41,6 +41,19 @@ def stream_metrics(path, now):
 def text_metrics(path=PATH, now=None):
     now = (now or datetime.now(timezone.utc)).timestamp()
     health_lines = stream_metrics(path.with_name("stream-health.json"), now)
+    producer_file = path.with_name("producer-health.json")
+    if producer_file.is_file():
+        producer = json.loads(producer_file.read_text(encoding="utf-8"))
+        producer_age = max(0.0, now-timestamp(producer["timestamp"]))
+        health_lines.extend([
+            f"binance_producer_heartbeat_age_seconds {producer_age}",
+            f"binance_producer_running {int(producer.get('state') == 'running' and producer_age <= 15)}",
+            f"binance_producer_explicitly_stopped {int(producer.get('state') == 'stopped')}",
+        ])
+        for key in ("enqueued", "delivered", "failed"):
+            value = producer.get("counters", {}).get(key)
+            if value is not None:
+                health_lines.append(f'binance_producer_messages{{status="{key}"}} {int(value)}')
     if not path.is_file():
         return "\n".join(["binance_snapshot_available 0", *health_lines]) + "\n"
     data = json.loads(path.read_text(encoding="utf-8"))

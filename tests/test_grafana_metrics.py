@@ -108,3 +108,24 @@ class GrafanaMetricsTests(unittest.TestCase):
              'outcome_due_at': '2026-12-14T14:24:00Z', 'future_rv_5m': 0.001, 'label': 1}]}}))
         with self.assertRaises(ValueError):
             text_metrics(self.path, self.now)
+
+
+class ProducerHeartbeatTests(unittest.TestCase):
+    def test_stale_heartbeat_is_not_reported_as_collecting(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"snapshot.json"
+            (path.parent/"producer-health.json").write_text(json.dumps(dict(
+                state="running",timestamp="2026-12-14T14:19:00Z",
+                counters=dict(enqueued=12,delivered=11,failed=0))))
+            text=text_metrics(path,datetime(2026,12,14,14,20,tzinfo=timezone.utc))
+            self.assertIn("binance_producer_running 0",text)
+            self.assertIn("binance_producer_explicitly_stopped 0",text)
+
+    def test_explicit_clean_stop_has_distinct_status(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"snapshot.json"
+            (path.parent/"producer-health.json").write_text(json.dumps(dict(
+                state="stopped",timestamp="2026-12-14T14:19:59Z",counters=dict(delivered=12))))
+            text=text_metrics(path,datetime(2026,12,14,14,20,tzinfo=timezone.utc))
+            self.assertIn("binance_producer_running 0",text)
+            self.assertIn("binance_producer_explicitly_stopped 1",text)

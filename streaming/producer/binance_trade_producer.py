@@ -62,6 +62,8 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--env-file", type=Path, help="Explicit isolated environment; overrides ambient variables when supplied")
     parser.add_argument("--duration-seconds", type=int, default=0, help="Bounded observation before clean flush (0 = unlimited)")
+    parser.add_argument("--stop-file", type=Path, help="Cooperative local stop request; flush Kafka before exit")
+    parser.add_argument("--health-file", type=Path, help="Atomic public-trade heartbeat, without credentials")
     return parser.parse_args()
 
 
@@ -161,6 +163,25 @@ async def run() -> int:
                 message.offset(),
             )
 
+    last_events = {}
+    def write_health(status):
+        if args.health_file:
+            record = dict(state=status, timestamp=datetime.now(timezone.utc).isoformat(),
+                          counters=dict(state), last_events=dict(last_events))
+            args.health_file.parent.mkdir(parents=True, exist_ok=True)
+            pending = args.health_file.with_suffix('.pending')
+            pending.write_text(json.dumps(record)+'\n', encoding='utf-8')
+            pending.replace(args.health_file)
+
+    async def control():
+        while not stop_event.is_set():
+            if args.stop_file and args.stop_file.exists():
+                LOG.info("Cooperative stop requested; flushing Kafka")
+                stop_event.set()
+            write_health("running")
+            await asyncio.sleep(1)
+
+    control_task = asyncio.create_task(control())
     reconnect_delay = 1.0
     LOG.info(
         "Starting Binance stream | symbols=%s | topic=%s | broker=%s",
@@ -205,6 +226,7 @@ async def run() -> int:
                         if event is None:
                             continue
 
+                        last_events[event["symbol"]] = event
                         payload = json.dumps(
                             event,
                             ensure_ascii=False,
@@ -246,6 +268,7 @@ async def run() -> int:
                 reconnect_delay = min(reconnect_delay * 2, 60.0)
 
     finally:
+        control_task.cancel()
         LOG.info("Flushing Kafka producer...")
         remaining = producer.flush(30)
         if remaining:
@@ -258,6 +281,7 @@ async def run() -> int:
             remaining,
         )
 
+    write_health("stopped")
     return 1 if state["failed"] or remaining else 0
 
 

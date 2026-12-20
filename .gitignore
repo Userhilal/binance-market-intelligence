@@ -94,3 +94,8 @@ docs/validation_windows/20261219T201814Z/captures/superset-market-full.jpg
 .delivery/
 !delivery/artifacts/bmi-rc1-data-models.zip
 monitoring/superset/output/bootstrap-local.json
+
+monitoring/producer-health.json
+monitoring/producer-health.pending
+monitoring/live-cycle-timing.json
+monitoring/live-cycle-timing.pending
