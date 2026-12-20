@@ -33,7 +33,9 @@ class ReleaseAssetsTests(unittest.TestCase):
             self.assertEqual(d.read_text(),'keep')
 
     def test_long_model_member_path(self):
-        with tempfile.TemporaryDirectory() as folder:
+        temporary = tempfile.TemporaryDirectory(prefix='bmi-release-long-')
+        temporary.name = str(a.native_path(temporary.name))
+        with temporary as folder:
             root=Path(folder);p=root/'long.zip';m=root/'manifest.json';name='models/'+('x'*110)+'/'+('y'*110)+'.parquet';b=b'model bytes'
             files=[dict(path=name,size=len(b),sha256=hashlib.sha256(b).hexdigest())]
             with zipfile.ZipFile(p,'w') as z:z.writestr(name,b);z.writestr('MANIFEST.json',json.dumps(dict(files=files)))
