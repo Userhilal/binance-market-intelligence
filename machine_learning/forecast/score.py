@@ -17,7 +17,7 @@ from machine_learning.forecast.volatility import FEATURES, add_features, valid_f
 from machine_learning.forecast.contract import DEFAULT_TARGET, TARGETS, RETURN_TARGET
 
 
-def main(argv=None, session=None, candles_frame=None, model_instance=None):
+def main(argv=None, session=None, candles_frame=None, model_instance=None, model_cache=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--candles-path",required=True)
     p.add_argument("--model-path",required=True)
@@ -50,11 +50,30 @@ def main(argv=None, session=None, candles_frame=None, model_instance=None):
         latest=candles.filter(F.col("data_origin")==args.origin).agg(F.max(F.col("open_time").cast("long"))).first()[0]
         recent = candles.limit(0) if latest is None else candles.filter(
             F.col("open_time").cast("long") >= latest - (args.last_minutes - 1) * 60)
+        # An expired catch-up batch cannot become prospective. Avoid loading the
+        # RF and running ledger jobs for it, but clear the latest view so stale
+        # forecasts cannot survive this gap. The durable ledger is preserved.
+        # open_time + one closed candle minute + five target minutes = open_time + six.
+        if args.origin == "live_stream" and recent.where(
+                (F.col("data_origin") == "live_stream")
+                & (F.col("open_time") + F.expr("INTERVAL 6 MINUTES") > F.current_timestamp())).isEmpty():
+            empty_schema = ("symbol string, open_time timestamp, decision_time timestamp, "
+                "target_end_time timestamp, outcome_due_at timestamp, data_origin string, close double, "
+                "probability_high_volatility double, target_kind string, predict_high_volatility boolean, "
+                "label_threshold double, issued_at_utc timestamp, model_uid string, recorded_at_utc timestamp")
+            (spark.createDataFrame([], empty_schema).write.format("delta").mode("overwrite")
+                .option("overwriteSchema","true").save(args.output_path))
+            print("FORECAST_NOT_AVAILABLE: all trade-derived candidates already passed their five-minute deadline; RF load skipped.")
+            print("BINANCE_FORECAST_SNAPSHOT",0,args.origin)
+            return 0
         inputs=valid_features(add_features(recent)).filter(F.col("data_origin")==args.origin)
         threshold=float(meta["prediction_threshold_selected_on_validation"])
-        model=model_instance if model_instance is not None else PipelineModel.load(args.model_path)
+        model=model_instance
+        if model is None and model_cache is not None:model=model_cache.get(args.model_path)
+        if model is None:model=PipelineModel.load(args.model_path)
         if meta.get("model_uid") != model.uid:
             raise ValueError("The loaded model and forecast metrics come from different training runs.")
+        if model_cache is not None:model_cache[args.model_path]=model
         scored=(model.transform(inputs)
             .select("symbol","open_time","decision_time","target_end_time","outcome_due_at","data_origin","close",
                     vector_to_array("probability")[1].alias("probability_high_volatility"))
@@ -104,6 +123,7 @@ def main(argv=None, session=None, candles_frame=None, model_instance=None):
         if not count:
             print("FORECAST_NOT_AVAILABLE: no eligible forecast remains; inspect candle continuity, source provenance, inference delay and the five-minute deadline.")
         print("BINANCE_FORECAST_SNAPSHOT",count,args.origin)
+        return count
     finally:
         if cached is not None:
             cached.unpersist()

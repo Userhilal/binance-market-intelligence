@@ -1,11 +1,13 @@
 """Spark tests on synthetic fixtures; no fixture is a market observation."""
 import sys
+import json
+import tempfile
 import unittest
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pyspark.sql import SparkSession, functions as F
-from machine_learning.forecast.volatility import add_features
+from machine_learning.forecast.volatility import add_features, FEATURES
 from machine_learning.forecast.contract import classify_target, RETURN_TARGET
 
 
@@ -40,6 +42,26 @@ class ForwardLabelTests(unittest.TestCase):
         result = add_features(self.frame(101.0, omit=3), labels=True)
         self.assertEqual(result.filter(F.col('future_abs_return_5m').isNotNull()).count(), 0)
         self.assertEqual(result.filter(F.col('future_rv_5m').isNotNull()).count(), 0)
+
+    def test_expired_catchup_clears_latest_without_loading_rf(self):
+        from machine_learning.forecast.score import main as score
+        old=datetime.now(timezone.utc).replace(second=0,microsecond=0)-timedelta(days=1)
+        frame=self.spark.createDataFrame([dict(symbol=s,open_time=old,close=100.0,
+            base_volume=10.0,trade_count=10,taker_buy_ratio=0.5,data_origin="live_stream")
+            for s in ("BTCUSDT","ETHUSDT")])
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);metrics=root/"metrics.json";output=root/"forecast";ledger=root/"ledger"
+            metrics.write_text(json.dumps(dict(features=FEATURES,target_kind=RETURN_TARGET)),encoding="utf-8")
+            cache={}
+            count=score(["--candles-path","/unused-synthetic-fixture","--model-path","/missing-model-must-not-be-loaded",
+                "--metrics",str(metrics),"--output-path",str(output),"--ledger-path",str(ledger)],
+                session=self.spark,candles_frame=frame,model_cache=cache)
+            self.assertEqual(count,0)
+            self.assertEqual(cache,{})
+            self.assertFalse(ledger.exists())
+            saved=self.spark.read.format("delta").load(str(output))
+            self.assertEqual(saved.count(),0)
+            self.assertIn("recorded_at_utc",saved.columns)
 
     def test_future_price_does_not_change_current_features(self):
         a = add_features(self.frame(101.0)).filter("open_time = timestamp'2025-01-01 00:04:00'").orderBy('symbol').collect()

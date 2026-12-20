@@ -103,6 +103,7 @@ def main(argv=None, session=None):
     spark = session or SparkSession.builder.appName('BinanceCanonicalCandles').getOrCreate()
     from delta.tables import DeltaTable
     versions = {}
+    winners = None
     try:
         frames = []
         for label, path, origin in [('historical', args.historical_path, 'historical_exchange'),
@@ -137,7 +138,7 @@ def main(argv=None, session=None):
         listing = Window.partitionBy(*KEYS)
         winners = (candidates.withColumn('source_candidates', F.count('*').over(listing))
                    .withColumn('_rank', F.row_number().over(listing.orderBy(priority)))
-                   .filter('_rank = 1').drop('_rank').cache())
+                   .filter('_rank = 1').drop('_rank').localCheckpoint(eager=True))
         ensure_valid(winners, 'Unified Gold')
         if not winners.limit(1).count():
             raise ValueError('No actual closed candles available; output preserved')
@@ -158,9 +159,10 @@ def main(argv=None, session=None):
         temp = args.audit_json.with_suffix('.pending')
         temp.write_text(json.dumps(audit, indent=2) + '\n', encoding='utf-8')
         temp.replace(args.audit_json)
-        winners.unpersist()
         print(json.dumps(audit, indent=2))
     finally:
+        if winners is not None:
+            winners.unpersist()
         if own:
             spark.stop()
 

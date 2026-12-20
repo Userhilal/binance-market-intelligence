@@ -98,6 +98,20 @@ def validate_topic(bootstrap_servers: str, topic: str) -> None:
     )
 
 
+async def watch_control(stop_event, stop_file, publish_health, interval=1.0):
+    """A transient Windows file lock must not disable cooperative shutdown."""
+    while not stop_event.is_set():
+        if stop_file and stop_file.exists():
+            LOG.info("Cooperative stop requested; flushing Kafka")
+            stop_event.set()
+        try:
+            publish_health("running")
+        except OSError:
+            LOG.warning("Health publication failed; stop control remains active", exc_info=True)
+        if not stop_event.is_set():
+            await asyncio.sleep(interval)
+
+
 async def run() -> int:
     args = parse_args()
     configure_logging()
@@ -173,15 +187,18 @@ async def run() -> int:
             pending.write_text(json.dumps(record)+'\n', encoding='utf-8')
             pending.replace(args.health_file)
 
-    async def control():
-        while not stop_event.is_set():
-            if args.stop_file and args.stop_file.exists():
-                LOG.info("Cooperative stop requested; flushing Kafka")
-                stop_event.set()
-            write_health("running")
-            await asyncio.sleep(1)
-
-    control_task = asyncio.create_task(control())
+    control_errors = []
+    control_task = asyncio.create_task(watch_control(stop_event, args.stop_file, write_health))
+    def control_finished(task):
+        if task.cancelled():
+            return
+        error = task.exception()
+        if error is not None:
+            control_errors.append(error)
+            LOG.error("Control task failed; stopping collection cleanly",
+                      exc_info=(type(error), error, error.__traceback__))
+            stop_event.set()
+    control_task.add_done_callback(control_finished)
     reconnect_delay = 1.0
     LOG.info(
         "Starting Binance stream | symbols=%s | topic=%s | broker=%s",
@@ -193,6 +210,9 @@ async def run() -> int:
 
     try:
         while not stop_event.is_set():
+            if args.stop_file and args.stop_file.exists():
+                stop_event.set()
+                break
             try:
                 async with websockets.connect(
                     websocket_url,
@@ -207,6 +227,9 @@ async def run() -> int:
                     reconnect_delay = 1.0
 
                     while not stop_event.is_set():
+                        if args.stop_file and args.stop_file.exists():
+                            stop_event.set()
+                            break
                         try:
                             raw_message = await asyncio.wait_for(
                                 websocket.recv(), timeout=1.0
@@ -269,6 +292,7 @@ async def run() -> int:
 
     finally:
         control_task.cancel()
+        await asyncio.gather(control_task, return_exceptions=True)
         LOG.info("Flushing Kafka producer...")
         remaining = producer.flush(30)
         if remaining:
@@ -281,8 +305,14 @@ async def run() -> int:
             remaining,
         )
 
-    write_health("stopped")
-    return 1 if state["failed"] or remaining else 0
+    for attempt in range(3):
+        try:
+            write_health("stopped")
+            break
+        except OSError:
+            LOG.warning("Stopped heartbeat could not be written (attempt %d/3)", attempt+1, exc_info=True)
+            await asyncio.sleep(0.1)
+    return 1 if state["failed"] or remaining or control_errors else 0
 
 
 def main() -> int:

@@ -1,5 +1,6 @@
 """Synthetic eight-row test: consume a batch once even if Delta invalidates SQL caches."""
 import importlib
+from contextlib import ExitStack
 import sys
 import json
 import tempfile
@@ -31,6 +32,29 @@ class BatchMaterializationTests(unittest.TestCase):
         finally:
             spark.stop()
 
+
+    def test_derived_context_is_fixed_when_source_delta_changes(self):
+        spark=SparkSession.builder.appName("SyntheticDerivedContextPin").getOrCreate()
+        spark.sparkContext.setLogLevel("ERROR")
+        try:
+            with tempfile.TemporaryDirectory() as folder, ExitStack() as cleanup:
+                path=str(Path(folder)/"source")
+                spark.range(8,numPartitions=2).write.format("delta").save(path)
+                evaluations=spark.sparkContext.accumulator(0)
+                def observed(value):
+                    evaluations.add(1)
+                    return int(value)
+                source=spark.read.format("delta").load(path)
+                derived=source.select(F.udf(observed,T.LongType())("id").alias("x"))
+                pinned=pipeline._pin_batch_frame(derived,cleanup)
+                self.assertEqual(pinned.agg(F.sum("x")).first()[0],28)
+                spark.range(8,9,numPartitions=1).write.format("delta").mode("append").save(path)
+                spark.catalog.clearCache()
+                self.assertEqual(pinned.agg(F.sum("x")).first()[0],28)
+                self.assertEqual(evaluations.value,8)
+                self.assertEqual(spark.read.format("delta").load(path).count(),9)
+                print("DERIVED_CONTEXT_PINNED_DURING_DELTA_APPEND_PASS")
+        finally:spark.stop()
 
     def test_watermarked_state_is_fully_consumed_across_batches(self):
         spark=SparkSession.builder.appName('SyntheticStatefulBatchMaterialization').getOrCreate()

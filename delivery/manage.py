@@ -162,6 +162,11 @@ def demo(args):
     stop_file=LOCAL/'live-stop.request'
     stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ');events=EVIDENCE/stamp;events.mkdir()
     if not continuous:stop_file=events/'stop.request'
+    save(events/'runtime.json',dict(started_at_utc=utc(),mode='continuous' if continuous else 'bounded',
+        commit=capture(['git','rev-parse','HEAD']),branch=capture(['git','branch','--show-current']),
+        working_tree_status=capture(['git','status','--short']),python=sys.version,project=STATE['project'],
+        ports=STATE['ports'],producer_duration_seconds=0 if continuous else args.seconds,
+        driver_run_seconds=0 if continuous else args.seconds+1800))
     dc('assert-stream-idle','exec','-T','spark','python','streaming/scripts/request_phase6_stop.py','--require-idle')
     for topic in ('binance.trades.realtime.v1','binance.anomalies.realtime.v1'):
         dc('topic-'+topic,'exec','-T','kafka','/opt/kafka/bin/kafka-topics.sh','--bootstrap-server','kafka:19092','--create','--if-not-exists','--topic',topic,'--partitions','2','--replication-factor','1')
@@ -248,7 +253,8 @@ def demo(args):
             stop_file.touch();producer.wait(timeout=60)
         if auxiliary is not None:
             auxiliary.wait(timeout=900);auxiliary_log.close()
-        if driver.poll() is None:stop_driver();driver.wait(timeout=60)
+        # A closed docker exec launcher does not prove its Linux driver has stopped.
+        if continuous or driver.poll() is None:stop_driver();driver.wait(timeout=60)
         save(events/'processes.json',dict(recorded_at=utc(),driver=dict(launcher_pid=driver.pid,argv=driver.args,exit_code=driver.returncode),producer=None if producer is None else dict(launcher_pid=producer.pid,argv=producer.args,exit_code=producer.returncode)))
         if continuous:
             session=json.loads((LOCAL/'live-session.json').read_text())

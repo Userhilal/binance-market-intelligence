@@ -380,7 +380,7 @@ def _validate_trades(raw: DataFrame, data_origin: str) -> DataFrame:
 def _process_silver_batch(spark: SparkSession, batch: DataFrame, batch_id: int, silver_path: str) -> None:
     totals = batch.agg(F.count("*").alias("total"), F.count_if("is_valid_trade").alias("valid")).first()
     invalid = batch.filter(~F.coalesce(F.col("is_valid_trade"), F.lit(False)))
-    if not invalid.isEmpty():
+    if totals.total > (totals.valid or 0):
         _upsert_delta(spark, invalid, silver_path.rstrip("/") + "_quarantine",
                       ("kafka_topic", "kafka_partition", "kafka_offset"))
     if not totals.valid:
@@ -603,6 +603,13 @@ def _publish_alerts(alerts: DataFrame, kafka_bootstrap_servers: str, topic: str)
         .save())
 
 
+def _pin_batch_frame(frame, cleanup):
+    """Freeze this batch's values independently of concurrent Delta cache refreshes."""
+    pinned = frame.localCheckpoint(eager=True)
+    cleanup.callback(pinned.unpersist)
+    return pinned
+
+
 def _process_gold_batch(
     spark: SparkSession,
     batch: DataFrame,
@@ -688,15 +695,18 @@ def _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup)
     ).dropDuplicates(["symbol", "open_time"]))
 
     silver = spark.read.format("delta").load(args.silver_path)
-    checked = _check_candle_coverage(candles, silver, args.data_origin == "historical_replay").persist()
-    cleanup.callback(checked.unpersist)
+    checked = _pin_batch_frame(
+        _check_candle_coverage(candles, silver, args.data_origin == "historical_replay"), cleanup)
     rejected = checked.filter(F.col("quarantine_reason").isNotNull())
-    if rejected.count():
+    counts = checked.agg(F.count("*").alias("total"),
+        F.count_if(F.col("quarantine_reason").isNotNull()).alias("rejected")).first()
+    if counts.rejected:
         path = args.gold_candles_path.rstrip("/") + "_quarantine"
         _upsert_delta(spark, rejected, path, ("symbol", "open_time"))
         LOG.warning("Gold micro-batch=%d | isolated questionable candles at %s", batch_id, path)
+    LOG.info("Gold micro-batch=%d | closed candles=%d | rejected=%d",batch_id,counts.total,counts.rejected or 0)
     candles = checked.filter(F.col("quarantine_reason").isNull()).select(*CANDLE_SCHEMA.names)
-    if candles.isEmpty():
+    if counts.total == (counts.rejected or 0):
         return
     measured("coverage_and_quarantine")
     new_keys = candles.select("symbol", "open_time")
@@ -727,24 +737,23 @@ def _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup)
                      .join(history.select("symbol", "open_time"), ["symbol", "open_time"], "left_anti"))
         recovered = recovered.withColumn("close_time", F.col("close_time_exclusive")).withColumn("updated_at_utc", F.lit(None).cast("timestamp"))
         history = history.unionByName(recovered.select(*history.columns))
+    history = _pin_batch_frame(history, cleanup)
     measured("context_plan_and_recovery_validation")
     if getattr(args, "forecast_inline", False) and args.data_origin == "live_stream":
         from machine_learning.forecast import score as forecast_score
-        from pyspark.ml import PipelineModel
         clock = time.monotonic()
         model_path = "/home/jovyan/lakehouse/models/volatility-rf-return-1pct-v1"
-        if not hasattr(args, "_forecast_model"):
-            args._forecast_model = PipelineModel.load(model_path)
+        if not hasattr(args, "_forecast_models"):
+            args._forecast_models = {}
         forecast_score.main([
             "--candles-path", args.gold_candles_path, "--model-path", model_path,
             "--metrics", str(ROOT / "monitoring/forecast-metrics-return-1pct-v1.json"),
             "--output-path", "/home/jovyan/lakehouse/gold/binance_volatility_forecast_live_return-1pct-v1",
             "--ledger-path", "/home/jovyan/lakehouse/gold/binance_volatility_forecast_ledger_return-1pct-v1",
-        ], session=spark, candles_frame=history, model_instance=args._forecast_model)
+        ], session=spark, candles_frame=history, model_cache=args._forecast_models)
         LOG.info("Gold micro-batch=%d | prospective RF seconds=%.3f", batch_id, time.monotonic()-clock)
     measured("prospective_rf")
-    features = _compute_features(history, new_keys, config).persist()
-    cleanup.callback(features.unpersist)
+    features = _pin_batch_frame(_compute_features(history, new_keys, config), cleanup)
     scored = score_features(spark, features, model_broadcasts)
     if scored is None:
         LOG.info("Gold micro-batch=%d: waiting for 62 consecutive valid candles.", batch_id)
@@ -754,9 +763,9 @@ def _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup)
     measured("anomaly_features_and_inference")
     _upsert_delta(spark, scored, args.gold_scores_path, ("symbol", "open_time"))
     alerts = scored.filter(F.col("anomaly_alert"))
-    _upsert_delta(spark, alerts, args.gold_alerts_path, ("symbol", "open_time"))
     alert_count = alerts.count()
     if alert_count:
+        _upsert_delta(spark, alerts, args.gold_alerts_path, ("symbol", "open_time"))
         _publish_alerts(alerts, args.kafka_bootstrap_servers, args.alert_topic)
     measured("scores_alerts_delta_and_kafka")
     LOG.info(
