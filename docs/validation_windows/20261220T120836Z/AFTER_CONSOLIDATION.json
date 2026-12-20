@@ -1,0 +1,34 @@
+{
+  "observed_at_utc": "2026-12-20T12:28:19+00:00",
+  "stopped_projects": [
+    "binance-consolide",
+    "binance-superset",
+    "grafana"
+  ],
+  "preserved_volumes": [
+    "binance-consolide_kafka_data",
+    "binance-consolide_lakehouse_data",
+    "binance-consolide_spark_dependencies",
+    "binance-superset_market_db"
+  ],
+  "reference_project": "bmi-rc1-validation-20261220",
+  "kafka_end_offsets": {
+    "0": 24008,
+    "1": 55091
+  },
+  "bronze_last_committed_batch": 81,
+  "bronze_committed_offsets": {
+    "0": 24008,
+    "1": 55091
+  },
+  "kafka_to_bronze_backlog_records": 0,
+  "note": "Bounded producer had stopped at 12:13:15; zero source backlog does not imply fresh Gold, forecasts or current collection.",
+  "cpu_pressure_some_avg10_before": 78.37,
+  "cpu_pressure_some_avg10_after": 56.31,
+  "spark_working_set_gib_after": 3.146,
+  "spark_cpu_percent_after": 186.15,
+  "memory_limit_events_after": 3108,
+  "oom_after": 0,
+  "oom_kill_after": 0,
+  "limitations": "Not a controlled benchmark: load changed, detector audit ended, another unrelated project started. No foreign project was stopped."
+}

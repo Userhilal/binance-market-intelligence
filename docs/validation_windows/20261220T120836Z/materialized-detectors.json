@@ -1,0 +1,55 @@
+{
+  "timestamp": "2026-12-20T12:24:26.028863+00:00",
+  "source": "Rebuilt Spark Delta version 0; same trusted bundles; inference only",
+  "groups": [
+    {
+      "symbol": "BTCUSDT",
+      "month": "2026-11",
+      "rows": 43200,
+      "iforest_alerts": 268,
+      "kmeans_alerts": 642,
+      "iforest_archived_alerts": 300,
+      "iforest_difference": -32,
+      "kmeans_archived_alerts": 615,
+      "kmeans_difference": 27
+    },
+    {
+      "symbol": "BTCUSDT",
+      "month": "2026-10",
+      "rows": 35630,
+      "iforest_alerts": 127,
+      "kmeans_alerts": 134,
+      "iforest_archived_alerts": 127,
+      "iforest_difference": 0,
+      "kmeans_archived_alerts": 124,
+      "kmeans_difference": 10
+    },
+    {
+      "symbol": "ETHUSDT",
+      "month": "2026-11",
+      "rows": 43200,
+      "iforest_alerts": 318,
+      "kmeans_alerts": 602,
+      "iforest_archived_alerts": 290,
+      "iforest_difference": 28,
+      "kmeans_archived_alerts": 568,
+      "kmeans_difference": 34
+    },
+    {
+      "symbol": "ETHUSDT",
+      "month": "2026-10",
+      "rows": 35630,
+      "iforest_alerts": 152,
+      "kmeans_alerts": 213,
+      "iforest_archived_alerts": 156,
+      "iforest_difference": -4,
+      "kmeans_archived_alerts": 219,
+      "kmeans_difference": -6
+    }
+  ],
+  "model_sha256": {
+    "BTCUSDT": "b6947306956a13c516b2a93bad37bf9301fd85f3272abb632a93d78026572437",
+    "ETHUSDT": "3f7afc02028aca021379b2cd369753ea9654f2832ab6f4e5ac26b9626f8f2afc"
+  },
+  "provenance_note": "Hashes verified against the tracked release manifest after this inference; model files unchanged in Git. No rescore or training performed to attach these identities."
+}
