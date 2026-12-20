@@ -58,7 +58,8 @@ def text_metrics(path=PATH, now=None):
         return "\n".join(["binance_snapshot_available 0", *health_lines]) + "\n"
     data = json.loads(path.read_text(encoding="utf-8"))
     age = max(0.0, now - timestamp(data["generated_at"]))
-    lines = ["binance_snapshot_available 1", f"binance_snapshot_age_seconds {age}", *health_lines]
+    lines = ["binance_snapshot_available 1", f"binance_snapshot_age_seconds {age}",
+             f"binance_snapshot_generated_timestamp_seconds {timestamp(data['generated_at'])}", *health_lines]
 
     def gauge(name, symbol, value):
         number = float(value)

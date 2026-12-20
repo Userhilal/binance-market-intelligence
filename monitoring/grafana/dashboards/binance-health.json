@@ -2,7 +2,7 @@
   "title": "Binance · État des données",
   "uid": "binance-health",
   "schemaVersion": 39,
-  "version": 3,
+  "version": 4,
   "refresh": "30s",
   "time": {
     "from": "now-1h",
@@ -16,7 +16,7 @@
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 8,
+        "w": 6,
         "h": 6
       },
       "datasource": {
@@ -26,7 +26,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(2 * binance_producer_running * (binance_snapshot_age_seconds <= bool 300) * (min(binance_stream_active) == bool 1) * (max(binance_live_candle_age_seconds) <= bool 300)) + ((1 - binance_producer_explicitly_stopped) * (1 - binance_producer_running * (binance_snapshot_age_seconds <= bool 300) * (min(binance_stream_active) == bool 1) * (max(binance_live_candle_age_seconds) <= bool 300)))"
+          "expr": "(2 * binance_producer_running * (binance_snapshot_age_seconds <= bool 300) * (min(binance_stream_active) == bool 1) * (binance_stream_health_age_seconds <= bool 90) * (max(binance_live_candle_age_seconds) <= bool 300)) + ((1 - binance_producer_explicitly_stopped) * (1 - binance_producer_running * (binance_snapshot_age_seconds <= bool 300) * (min(binance_stream_active) == bool 1) * (binance_stream_health_age_seconds <= bool 90) * (max(binance_live_candle_age_seconds) <= bool 300)))"
         }
       ],
       "fieldConfig": {
@@ -67,13 +67,52 @@
       }
     },
     {
+      "id": 102,
+      "type": "stat",
+      "title": "Dernière publication · UTC",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * binance_snapshot_generated_timestamp_seconds"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "noValue": "Indisponible"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
       "id": 101,
       "type": "text",
       "title": "Comment lire cette application · UTC",
       "gridPos": {
-        "x": 8,
+        "x": 12,
         "y": 0,
-        "w": 16,
+        "w": 12,
         "h": 6
       },
       "options": {
