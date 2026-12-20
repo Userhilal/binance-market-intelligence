@@ -80,10 +80,11 @@ def install(args):
     dc('install-runtime','exec','-T','spark','bash','-c',
        'set -euo pipefail; target=/home/jovyan/lakehouse/runtime/python-locked; if [ ! -d "$target" ]; then mkdir -p /home/jovyan/lakehouse/runtime; stage=$(mktemp -d /home/jovyan/lakehouse/runtime/rc1-stage-XXXXXX); python -m pip install --disable-pip-version-check --no-deps --ignore-installed --target "$stage" -r /home/jovyan/work/delivery/locks/runtime-py313.txt; mv "$stage" "$target"; fi')
     spark('runtime-driver-workers','scripts/verify_runtime_spark.py')
-    if not STATE.get('installed'):
+    if not STATE.get('history_built'):
         dc('historical-target-check','exec','-T','spark','python','-c',
            "from pathlib import Path; p=Path('/home/jovyan/lakehouse'); assert not any((p/x).exists() for x in ('bronze/binance_historical_klines_1m','silver/market_features')), 'Partial historical data preserved; inspect before a new build'")
         spark('historical-build','machine_learning/features/01_build_market_features.py','--materialize-layers')
+        STATE['history_built']=True;save(LOCAL/'state.json',STATE)
     spark('import-model','delivery/import_spark.py')
     spark('holdout-replay','machine_learning/forecast/verify_holdout.py','--model-path',LAKE+'/models/volatility-rf-return-1pct-v1','--predictions-path',LAKE+'/gold/binance_volatility_holdout_return-1pct-v1','--metrics',WORK+'/monitoring/forecast-metrics-return-1pct-v1.json','--report',WORK+'/.delivery/evidence/holdout.json')
     host('unit-main','-m','unittest','discover','-s','tests','-p','test_*.py')
