@@ -1,7 +1,7 @@
 # Utiliser l'application sur le PC d'Asmaa
 
 Copie installée de référence : C:\IA-DEV\validation clean\bmi-rc1.
-Branche codex/release-rc1 ; projet bmi-rc1-validation-20261220.
+Branche asmaa/release-v1 (anciennement codex/release-rc1) ; projet bmi-rc1-validation-20261220.
 Ne pas lancer en parallèle les anciens lanceurs d'une autre copie. Les copies et volumes sont préservés.
 
 ## Usage continu
