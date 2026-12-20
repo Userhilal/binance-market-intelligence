@@ -127,6 +127,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--disable-sql-codegen", action="store_true", help="Optional local low-CPU mode; preserve SQL semantics while avoiding per-batch compilation")
     parser.add_argument("--run-seconds", type=int, default=0, help="Bounded live observation, then stop with checkpoints retained (0 = unlimited)")
     parser.add_argument("--recovery-file", type=Path, help="Optional official closed REST candles, context only")
+    parser.add_argument("--inline-snapshot", action="store_true", help="Export current Gold in this driver; PostgreSQL publication remains in the controller")
     parser.add_argument("--forecast-inline", action="store_true", help="Record the existing return-1pct RF immediately after a closed live candle, in this driver")
     parser.add_argument("--health-file", type=Path, help="Optional atomic live status for Prometheus")
     parser.add_argument("--max-offsets-per-trigger", type=int, default=0)
@@ -772,6 +773,22 @@ def _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup)
         "Gold micro-batch=%d | feature rows scored=%d | anomaly alerts=%d",
         batch_id, scored_count, alert_count,
     )
+    if getattr(args, "inline_snapshot", False):
+        from monitoring.export_snapshot import main as export_snapshot
+        try:
+            export_snapshot([
+                "--candles",args.gold_candles_path,"--scores",args.gold_scores_path,
+                "--alerts",args.gold_alerts_path,"--candle-view","trade_derived_gold",
+                "--forward-predictions","/home/jovyan/lakehouse/gold/binance_volatility_forecast_live_return-1pct-v1",
+                "--outcomes","/home/jovyan/lakehouse/gold/binance_volatility_outcomes_return-1pct-v1",
+                "--metrics",str(ROOT/"monitoring/forecast-metrics-return-1pct-v1.json"),
+                "--convergence-audit",str(ROOT/"monitoring/convergence-recent.json"),
+                "--live-outcome-report",str(ROOT/"monitoring/live-outcomes-return-1pct-v1.json"),
+                "--output",str(ROOT/"monitoring/snapshot.json"),
+            ],session=spark)
+        except OSError:
+            LOG.exception("Snapshot publication unavailable; committed Gold retained, retry on the next closed batch")
+        measured("inline_snapshot")
 
 
 def score_features(spark, features, model_broadcasts):
@@ -927,6 +944,20 @@ def main() -> None:
 
         for symbol, bundle in bundles.items():
             broadcasts[symbol] = spark.sparkContext.broadcast(bundle)
+
+        if args.forecast_inline:
+            from pyspark.ml import PipelineModel
+            from machine_learning.forecast.volatility import FEATURES as RF_FEATURES
+            from machine_learning.forecast.contract import RETURN_TARGET
+            path = "/home/jovyan/lakehouse/models/volatility-rf-return-1pct-v1"
+            meta = json.loads((ROOT/"monitoring/forecast-metrics-return-1pct-v1.json").read_text(encoding="utf-8"))
+            clock = time.monotonic()
+            model = PipelineModel.load(path)
+            if model.uid != meta.get("model_uid") or meta.get("features") != RF_FEATURES or meta.get("target_kind") != RETURN_TARGET:
+                raise ValueError("Startup RF/report UID, ten-feature contract or return-1pct target differs")
+            args._forecast_models = {path:model}
+            LOG.info("RF_STARTUP_READY uid=%s seconds=%.3f; producer may start only after query readiness",model.uid,time.monotonic()-clock)
+
 
         # Build the writers before scheduling any work. For bounded replay
         # each reader must start only after its upstream Delta commits finish.

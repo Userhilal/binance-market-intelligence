@@ -24,6 +24,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8088)
     parser.add_argument('--env-file', type=Path, default=ROOT / 'monitoring/superset/.env')
+    parser.add_argument('--snapshot',type=Path,default=ROOT/'monitoring/snapshot.json')
     parser.add_argument('--status-only', action='store_true', help='Refresh the explanatory status banner without changing charts')
     parser.add_argument('--report', type=Path, required=True)
     args = parser.parse_args()
@@ -69,7 +70,7 @@ def main():
         def update_status(dashboard):
             from datetime import datetime, timezone
             now=datetime.now(timezone.utc)
-            snapshot_path=ROOT/'monitoring/snapshot.json'
+            snapshot_path=args.snapshot
             health_path=ROOT/'monitoring/producer-health.json'
             snapshot=json.loads(snapshot_path.read_text()) if snapshot_path.exists() else {}
             producer=json.loads(health_path.read_text()) if health_path.exists() else {}
@@ -81,15 +82,15 @@ def main():
                 times=[r['open_time'] for r in snapshot.get('candles',{}).get('rows',[]) if r.get('symbol')==symbol and r.get('data_origin')=='live_stream']
                 last.append(symbol+': '+max(times,default='aucune bougie live publiée'))
             text=("### Lecture des résultats · heures UTC\n"
-                  "**Période des graphiques : dernière heure glissante.** Actualiser les graphiques toutes les 30 s (menu du tableau de bord). "
+                  "**Période par défaut : dernière heure glissante.** Actualiser les graphiques toutes les 30 s (menu du tableau de bord). "
                   "Les trous restent visibles.\n\n"
                   "**Dernière publication enregistrée : "+generated+"**. Dernières bougies WebSocket : "+" ; ".join(last)+".\n\n"
                   "État du producteur constaté à "+now.isoformat()+": **"+collecting+"**. "
-                  "[État actuel, fraîcheur et retards dans Grafana](http://127.0.0.1:"+str(args.port-1)+"/d/binance-health/). "
+                  "[État actuel, fraîcheur et retards dans Grafana](http://127.0.0.1:"+str(int(values.get('BMI_GRAFANA_PORT','3000')))+"/d/binance-health/). "
                   "Ce texte décrit la dernière publication ; Grafana suit le heartbeat en continu.\n\n"
                   "**Vue des bougies : "+view+"**. trade_derived_gold = résultats Gold validés issus des transactions ; la convergence canonique REST/historique reste distincte pour l’évaluation.\n\n"
                   "**Provenance :** live_stream = transactions WebSocket ; exchange_backfill = bougies officielles REST de contexte/réparation ; "
-                  "historical_holdout = résultats de test enregistrés, distincts du live.\n\n"
+                  "historical_holdout = résultats de test enregistrés, distincts du live. live_stream décrit une origine ; ses anciens points restent enregistrés et ne prouvent pas une collecte actuelle.\n\n"
                   "**Panneaux vides :** aucun point dans la période, contexte incomplet ou prévision refusée après son échéance. "
                   "Le risque porte sur un mouvement absolu ≥ 1 % à cinq minutes ; probabilité non calibrée. "
                   "Une anomalie est un signal des détecteurs, pas une vérité étiquetée. Aucun ordre de trading.")

@@ -126,12 +126,15 @@ def paths(checkpoints=False):
 
 def recover(label):host(label,'ingestion/batch/recover_minutes.py','--minutes','1200')
 def publish(label):
-    host(label+'-csv','monitoring/superset/market.py','export','monitoring/snapshot.json','monitoring/superset/output/market.csv','--allow-empty')
+    pinned=EVIDENCE/'publish-current-snapshot.json'
+    shutil.copyfile(ROOT/'monitoring/snapshot.json',pinned)
+    host(label+'-csv','monitoring/superset/market.py','export',str(pinned),'monitoring/superset/output/market.csv','--allow-empty')
     dc(label+'-postgres','exec','-T','market-db','psql','-U','binance_admin','-d','binance','-v','ON_ERROR_STOP=1','-f','/scripts/publish.sql')
-    host(label+'-status','monitoring/superset/bootstrap_market.py','--env-file',str(LOCAL/'.env'),'--port',str(STATE['ports']['SUPERSET']),'--status-only','--report',str(EVIDENCE/(label+'-status.json')))
+    host(label+'-status','monitoring/superset/bootstrap_market.py','--env-file',str(LOCAL/'.env'),'--port',str(STATE['ports']['SUPERSET']),'--snapshot',str(pinned),'--status-only','--report',str(EVIDENCE/(label+'-status.json')))
+    return pinned
 
-def refresh(label):
-    spark(label,'scripts/run_live_cycle.py','--recovery-file',WORK+'/data/raw/recovery.jsonl','--artifact-tag','return-1pct-v1')
+def refresh(label,skip_forecast=False):
+    spark(label,'scripts/run_live_cycle.py','--recovery-file',WORK+'/data/raw/recovery.jsonl','--artifact-tag','return-1pct-v1',*(['--skip-forecast','--live-gold-view'] if skip_forecast else []))
     publish(label)
 
 def stop_driver():dc('stop-driver','exec','-T','spark','python','streaming/scripts/request_phase6_stop.py','--wait-seconds','180')
@@ -173,7 +176,7 @@ def demo(args):
     recover('recovery-start')
     health=ROOT/'monitoring/stream-health.json'; launched=time.time()
     driver_log=(events/'stream.log').open('wb'); producer_log=(events/'producer.log').open('wb')
-    driver=subprocess.Popen(compose('exec','-T','spark','bash','scripts/spark_batch.sh','streaming/spark/03_run_phase6_pipeline.py',*paths(True),*(['--forecast-inline'] if continuous else []),'--run-seconds',str(0 if continuous else args.seconds+1800)),cwd=ROOT,stdout=driver_log,stderr=subprocess.STDOUT)
+    driver=subprocess.Popen(compose('exec','-T','spark','bash','scripts/spark_batch.sh','streaming/spark/03_run_phase6_pipeline.py',*paths(True),'--forecast-inline','--inline-snapshot','--run-seconds',str(0 if continuous else args.seconds+1800)),cwd=ROOT,stdout=driver_log,stderr=subprocess.STDOUT)
     producer=None; auxiliary=None; auxiliary_log=None
     try:
         deadline=time.monotonic()+600
@@ -189,7 +192,8 @@ def demo(args):
         producer=subprocess.Popen([sys.executable,'streaming/producer/binance_trade_producer.py','--env-file',str(LOCAL/'producer.env'),'--duration-seconds',str(0 if continuous else args.seconds),'--log-every','2000','--stop-file',str(stop_file),'--health-file',str(ROOT/'monitoring/producer-health.json')],cwd=ROOT,stdout=producer_log,stderr=subprocess.STDOUT)
         save(events/'processes.json',dict(recorded_at=utc(),driver=dict(launcher_pid=driver.pid,argv=driver.args),producer=dict(launcher_pid=producer.pid,argv=producer.args)))
         if continuous:save(LOCAL/'live-session.json',dict(state='running',timestamp=utc(),controller_pid=os.getpid(),evidence=str(events.relative_to(ROOT))))
-        last_gate=None
+        last_gate=None;last_published_mtime=None;publication=0
+        snapshot_path=ROOT/'monitoring/snapshot.json'
         end=float('inf') if continuous else time.monotonic()+args.seconds;next_recovery=0;next_stats=0;next_cycle=time.monotonic()+180;cycle=0
         while producer.poll() is None:
             now=time.monotonic()
@@ -201,16 +205,25 @@ def demo(args):
                 timing=ROOT/'monitoring/live-cycle-timing.json'
                 if timing.exists():shutil.copyfile(timing,events/f'cycle-{cycle}-timing.json')
                 auxiliary_log.close();auxiliary=None
-                publish('live-cycle-periodic')
-                if producer.poll() is None:
-                    last_gate=host('live-acceptance-periodic','tests/verify_live_acceptance.py','--report',str(events/f'gate-{cycle}.json'),allow=True)
-                    shutil.copyfile(EVIDENCE/'live-acceptance-periodic.log',events/f'gate-{cycle}.log')
-                    save(events/f'health-{cycle}.json',json.loads(health.read_text()))
-                    save(events/f'producer-health-{cycle}.json',json.loads((ROOT/'monitoring/producer-health.json').read_text(encoding='utf-8')))
-                next_cycle=time.monotonic()+30
+                next_cycle=time.monotonic()+(300 if continuous else 30)
+            if snapshot_path.exists():
+                observed_mtime=snapshot_path.stat().st_mtime_ns
+                if snapshot_path.stat().st_mtime>=launched and observed_mtime!=last_published_mtime:
+                    pinned=publish('live-gold-publication')
+                    last_published_mtime=observed_mtime;publication+=1
+                    if producer.poll() is None and not stop_file.exists() and time.monotonic()<end:
+                        last_gate=host('live-acceptance-periodic','tests/verify_live_acceptance.py','--snapshot',str(pinned),'--report',str(events/f'gate-{publication}.json'),allow=True)
+                        save(events/f'health-{publication}.json',json.loads(health.read_text()))
+                        save(events/f'producer-health-{publication}.json',json.loads((ROOT/'monitoring/producer-health.json').read_text(encoding='utf-8')))
+                        view=json.loads(pinned.read_text(encoding='utf-8'))
+                        save(events/f'publication-{publication}.json',dict(published_at_utc=utc(),generated_at_utc=view['generated_at'],
+                            candle_view=view.get('candle_view'),gate_exit_code=last_gate,
+                            rows={k:len((view.get(k) or {}).get('rows',[])) for k in ('candles','scores','alerts','forecasts','outcomes')},
+                            latest_live={k:{symbol:max([r.get('decision_time',r['open_time']) for r in (view.get(k) or {}).get('rows',[]) if r['symbol']==symbol and r['data_origin']=='live_stream'],default=None) for symbol in ('BTCUSDT','ETHUSDT')} for k in ('candles','scores','forecasts','outcomes')}))
+                        if last_gate==0 and not (events/'first-passed-snapshot.json').exists():shutil.copyfile(pinned,events/'first-passed-snapshot.json')
             if auxiliary is None and cycle_due(now,next_cycle,end,continuous,continuous and stop_file.exists()):
                 cycle+=1;auxiliary_log=(events/f'cycle-{cycle}.log').open('wb')
-                auxiliary=subprocess.Popen(compose('exec','-T','spark','bash','scripts/spark_batch.sh','scripts/run_live_cycle.py','--recovery-file',WORK+'/data/raw/recovery.jsonl','--artifact-tag','return-1pct-v1',*(['--skip-forecast','--live-gold-view'] if continuous else [])),cwd=ROOT,stdout=auxiliary_log,stderr=subprocess.STDOUT)
+                auxiliary=subprocess.Popen(compose('exec','-T','spark','bash','scripts/spark_batch.sh','scripts/run_live_cycle.py','--recovery-file',WORK+'/data/raw/recovery.jsonl','--artifact-tag','return-1pct-v1','--skip-forecast','--skip-export'),cwd=ROOT,stdout=auxiliary_log,stderr=subprocess.STDOUT)
                 save(events/f'cycle-{cycle}-process.json',dict(started_at_utc=utc(),launcher_pid=auxiliary.pid,argv=auxiliary.args,exit_code=None))
             if now>=next_stats:
                 result=capture(['docker','stats','--no-stream','--format','{{json .}}'])
@@ -226,15 +239,16 @@ def demo(args):
             auxiliary_log.close();auxiliary=None
         if continuous:
             publish('continuous-last-publish')
-            stop_gate=host('live-acceptance-continuous-final','tests/verify_live_acceptance.py','--report',str(events/'post-collection-gate.json'),allow=True)
+            stop_gate=host('live-acceptance-continuous-final','tests/verify_live_acceptance.py','--snapshot',str(EVIDENCE/'publish-current-snapshot.json'),'--report',str(events/'post-collection-gate.json'),allow=True)
             stop_driver();driver.wait(timeout=60)
             save(EVIDENCE/'live-latest.json',dict(timestamp=utc(),operating_gate_exit_code=last_gate,post_collection_gate_exit_code=stop_gate,fully_compliant=False,evidence=str(events.relative_to(ROOT))))
             save(LOCAL/'live-session.json',dict(state='stopped',timestamp=utc(),controller_pid=os.getpid(),operating_gate_exit_code=last_gate,evidence=str(events.relative_to(ROOT))))
             return 0
         # Build a real snapshot while the three queries are still active.
-        if completed_cycle:publish('live-cycle-active')
-        else:refresh('live-cycle-active')
-        gate=host('live-acceptance-active','tests/verify_live_acceptance.py','--report',str(events/'active-gate.json'),allow=True)
+        if snapshot_path.exists() and snapshot_path.stat().st_mtime>=launched:publish('live-cycle-active')
+        else:refresh('live-cycle-active',skip_forecast=True)
+        post_collection_gate=host('live-acceptance-active','tests/verify_live_acceptance.py','--snapshot',str(EVIDENCE/'publish-current-snapshot.json'),'--report',str(events/'active-gate.json'),allow=True)
+        gate=last_gate if last_gate is not None else 1
         shutil.copyfile(EVIDENCE/'live-acceptance-active.log',events/'live-gate.log')
         save(events/'active-health.json',json.loads(health.read_text()))
         stop_driver();driver.wait(timeout=60)
@@ -242,7 +256,7 @@ def demo(args):
         spark('drain','streaming/spark/03_run_phase6_pipeline.py',*paths(True),'--available-now')
         spark('persisted-verifier','streaming/spark/04_verify_phase6_pipeline.py',*paths(),'--kafka-bootstrap-servers','kafka:19092','--recovery-file',WORK+'/data/raw/recovery.jsonl')
         recover('recovery-final');refresh('live-cycle-final')
-        summary=dict(timestamp=utc(),seconds=args.seconds,project=STATE['project'],source='Binance Spot WebSocket; REST context separately labelled',gate_exit_code=gate,live_snapshot_gate_passed=gate==0,fully_compliant=False,independent_validation="Hind pending",checkpoints_retained=True,evidence=str(events.relative_to(ROOT)))
+        summary=dict(timestamp=utc(),seconds=args.seconds,project=STATE['project'],source='Binance Spot WebSocket; REST context separately labelled',gate_exit_code=gate,post_collection_gate_exit_code=post_collection_gate,operating_gate_verified=last_gate is not None,live_snapshot_gate_passed=last_gate==0,fully_compliant=False,independent_validation="Hind pending",checkpoints_retained=True,evidence=str(events.relative_to(ROOT)))
         save(events/'summary.json',summary)
         save(EVIDENCE/'demo-latest.json',summary)
         print(json.dumps(summary,indent=2),flush=True)
@@ -287,8 +301,14 @@ def main():
     # Cross-process lock, automatically released on exit; stale lock files are harmless.
     import msvcrt
     lock=(LOCAL/'controller.lock').open('a+b');lock.seek(0);lock.write(b'0');lock.flush();lock.seek(0)
-    try:msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
-    except OSError:raise RuntimeError('Another release action is running; wait for it to finish')
+    lock_deadline=time.monotonic()+(15 if args.action=='Stop' else 0)
+    while True:
+        try:
+            msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+            break
+        except OSError:
+            if time.monotonic()>=lock_deadline:raise RuntimeError('Another release action is running; wait for it to finish')
+            time.sleep(0.2)
     try:
         if args.action=='Install':install(args)
         elif args.action=='Start':start()

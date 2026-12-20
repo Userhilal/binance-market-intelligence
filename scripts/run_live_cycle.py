@@ -21,6 +21,7 @@ def main():
     p.add_argument('--recovery-file',type=Path)
     p.add_argument('--artifact-tag', choices=('v1', 'return-1pct-v1'), default='return-1pct-v1')
     p.add_argument('--metrics', type=Path)
+    p.add_argument('--skip-export', action='store_true', help='The streaming driver is the sole current snapshot writer')
     p.add_argument('--live-gold-view', action='store_true', help='Refresh the dashboard from current validated trade-derived Gold; retain canonical convergence for outcome evaluation')
     p.add_argument('--skip-forecast', action='store_true', help='The streaming driver is the sole prospective ledger writer')
     args=p.parse_args()
@@ -57,11 +58,12 @@ def main():
         # Evaluate only already-durable forecasts, then export the same cycle's outcomes.
         step('machine_learning.forecast.evaluate_live',['--candles-path',recent,'--ledger-path',ledger,
             '--output-path',outcomes,'--report',report])
-        step('monitoring.export_snapshot',['--candles',f'{LAKE}/gold/binance_candles_1m_v3' if args.live_gold_view else recent,
-            '--candle-view','trade_derived_gold' if args.live_gold_view else 'canonical_unified','--scores',f'{LAKE}/gold/binance_anomaly_scores_v3',
-            '--alerts',f'{LAKE}/gold/binance_anomaly_alerts_v3','--holdout-predictions',f'{LAKE}/gold/binance_volatility_holdout_{tag}',
-            '--forward-predictions',forecast,'--outcomes',outcomes,'--metrics',metrics,'--convergence-audit',audit,
-            '--live-outcome-report',report,'--output',str(MON/'snapshot.json')])
+        if not args.skip_export:
+            step('monitoring.export_snapshot',['--candles',f'{LAKE}/gold/binance_candles_1m_v3' if args.live_gold_view else recent,
+                '--candle-view','trade_derived_gold' if args.live_gold_view else 'canonical_unified','--scores',f'{LAKE}/gold/binance_anomaly_scores_v3',
+                '--alerts',f'{LAKE}/gold/binance_anomaly_alerts_v3','--holdout-predictions',f'{LAKE}/gold/binance_volatility_holdout_{tag}',
+                '--forward-predictions',forecast,'--outcomes',outcomes,'--metrics',metrics,'--convergence-audit',audit,
+                '--live-outcome-report',report,'--output',str(MON/'snapshot.json')])
     finally:
         spark.stop()
 

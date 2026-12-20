@@ -63,6 +63,29 @@ class ForwardLabelTests(unittest.TestCase):
             self.assertEqual(saved.count(),0)
             self.assertIn("recorded_at_utc",saved.columns)
 
+    def test_missing_context_skips_empty_ledger_writes(self):
+        from machine_learning.forecast.score import main as score
+        from pyspark.ml.functions import array_to_vector
+        class EmptyInputModel:
+            uid="synthetic-empty-input"
+            def transform(self,frame):
+                return frame.withColumn("probability",array_to_vector(F.array(F.lit(0.9),F.lit(0.1))))
+        latest=datetime.now(timezone.utc).replace(second=0,microsecond=0)-timedelta(minutes=1)
+        frame=self.spark.createDataFrame([dict(symbol=s,open_time=latest-timedelta(minutes=i),
+            close=100.0,base_volume=10.0,trade_count=10,taker_buy_ratio=0.5,data_origin="live_stream")
+            for s in ("BTCUSDT","ETHUSDT") for i in range(6)])
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);meta=root/"metrics.json";output=root/"forecast";ledger=root/"ledger"
+            meta.write_text(json.dumps(dict(features=FEATURES,target_kind=RETURN_TARGET,model_uid=EmptyInputModel.uid,
+                prediction_threshold_selected_on_validation=0.04,
+                thresholds_training_only={s:dict(fixed_abs_return_5m=0.01) for s in ("BTCUSDT","ETHUSDT")})),encoding="utf-8")
+            result=score(["--candles-path","/unused-synthetic-fixture","--model-path","/unused-synthetic-model",
+                "--metrics",str(meta),"--output-path",str(output),"--ledger-path",str(ledger)],
+                session=self.spark,candles_frame=frame,model_instance=EmptyInputModel())
+            self.assertEqual(result,0)
+            self.assertFalse(ledger.exists())
+            self.assertEqual(self.spark.read.format("delta").load(str(output)).count(),0)
+
     def test_future_price_does_not_change_current_features(self):
         a = add_features(self.frame(101.0)).filter("open_time = timestamp'2025-01-01 00:04:00'").orderBy('symbol').collect()
         b = add_features(self.frame(150.0)).filter("open_time = timestamp'2025-01-01 00:04:00'").orderBy('symbol').collect()
