@@ -1,0 +1,7 @@
+{
+  "observed_at_utc": "2026-12-20T19:10:57.805486+00:00",
+  "passed": true,
+  "failures": [],
+  "snapshot": "C:\\IA-DEV\\validation clean\\bmi-rc1\\.delivery\\evidence\\publish-current-snapshot.json",
+  "health": "C:\\IA-DEV\\validation clean\\bmi-rc1\\monitoring\\stream-health.json"
+}
