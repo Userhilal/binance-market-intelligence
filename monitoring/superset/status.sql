@@ -24,15 +24,17 @@ SELECT symbol AS "Marché", state AS "Collecte",
   to_char(published_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS "Publication_UTC",
   CASE WHEN forecast_due > now() THEN 'Valide jusqu’à ' || to_char(forecast_due AT TIME ZONE 'UTC', 'HH24:MI')
             || ' · préavis à l’enregistrement ' || round(extract(epoch FROM forecast_due - forecast_recorded)) || ' s'
-       WHEN state NOT IN ('ACTUELLE', 'EN RETARD') THEN 'Aucune : collecte non active'
-       WHEN candle_open IS NULL THEN 'Aucune : aucune bougie live'
-       WHEN score_open IS DISTINCT FROM candle_open THEN 'Refusée : contexte de 61 min incomplet'
-       WHEN forecast_due IS NOT NULL THEN 'Expirée à ' || to_char(forecast_due AT TIME ZONE 'UTC', 'HH24:MI') || ', suivante attendue'
-       ELSE 'Refusée : bougies traitées après l’échéance' END AS "Prévision_5_min",
+       ELSE 'Aucune prévision actuellement valide · ' || CASE
+         WHEN state NOT IN ('ACTUELLE', 'EN RETARD') THEN 'collecte non active'
+         WHEN candle_open IS NULL THEN 'aucune bougie live'
+         WHEN score_open IS DISTINCT FROM candle_open THEN 'contexte de 61 min incomplet'
+         WHEN forecast_due IS NOT NULL THEN 'dernière expirée à ' || to_char(forecast_due AT TIME ZONE 'UTC', 'HH24:MI') || ', suivante attendue'
+         ELSE 'bougies traitées après l’échéance' END END AS "Prévision_5_min",
   CASE context WHEN 'current' THEN 'À jour' WHEN 'degraded' THEN 'Dégradé (REST indisponible)'
        WHEN 'unavailable' THEN 'Indisponible' ELSE 'Inconnu' END AS "Contexte_REST",
   CASE websocket WHEN 'connected' THEN 'Connecté' WHEN 'reconnecting' THEN 'Reconnexion en cours'
-       WHEN 'connecting' THEN 'Connexion en cours' ELSE '—' END AS "WebSocket"
+       WHEN 'connecting' THEN 'Connexion en cours' ELSE '—' END AS "WebSocket",
+  to_char(now() AT TIME ZONE 'UTC', 'HH24:MI:SS') AS "Vérifié_à_UTC"
 FROM facts ORDER BY symbol;
 GRANT SELECT ON market.live_status TO market_reader;
 DELETE FROM market.live_facts;

@@ -20,6 +20,11 @@ SUFFIX = ' · Windows Asmaa'
 HISTORY = 'Binance · Historique enregistré · PAS DU LIVE · Windows Asmaa'
 HISTORY_SUFFIX = ' · historique enregistré'
 STATUS_CHART = 'État de la collecte et des prévisions' + SUFFIX
+# event_utc is the decision time and outcome_due_at is exactly five minutes later.
+# PostgreSQL evaluates now() on every refresh, so an expired point cannot stay "valid".
+VALID_NOW = "(measure <> 'probability_5m' OR event_utc + INTERVAL '5 minutes' > now())"
+SERIES = ("CASE WHEN measure = 'probability_5m' THEN 'probability_5m · valide à l’actualisation' "
+          "ELSE 'probability_5m_issued · historique enregistré' END")
 LIVE_TIME_RANGE = "DATEADD(DATETIME('now'), -1, HOUR) : DATETIME('now')"
 
 
@@ -78,8 +83,10 @@ def main():
                   "SANS SIGNAL, ARRÊTÉE, INTERROMPUE ou EN ÉCHEC : aucune donnée nouvelle.\n\n"
                   "**Graphiques : dernière heure glissante**, actualisés toutes les 30 s. Un graphique vide signifie qu'aucun point n'existe sur cette heure ; le panneau d'état en donne la raison. "
                   "Les anciennes données sont dans le tableau de bord « Historique enregistré », distinct du live.\n\n"
-                  "**Risque à +5 min :** probabilité du Random Forest, **non calibrée**, d'un mouvement absolu ≥ 1 %. « probability_5m » = prévision encore valide ; « probability_5m_issued » = toutes les prévisions enregistrées avant leur échéance. "
-                  "Les points sont placés à l'heure de décision ; le préavis réel figure dans le panneau d'état.\n\n"
+                  "**Risque à +5 min :** probabilité du Random Forest, **non calibrée**, d'un mouvement absolu ≥ 1 %. « probability_5m » = prévisions dont l'échéance n'était pas passée **à la dernière actualisation** (heure « Vérifié_à_UTC » du panneau d'état) ; "
+                  "« probability_5m_issued » = **historique** des prévisions enregistrées avant leur échéance, valides ou expirées. "
+                  "Si aucune n'est valide, la série « probability_5m » disparaît et le panneau d'état indique « Aucune prévision actuellement valide » : une absence n'est pas une probabilité de 0. "
+                  "Les points sont placés à l'heure de décision ; l'échéance est cinq minutes plus tard.\n\n"
                   "**Anomalie (0/1) :** signal des détecteurs sur une bougie déjà observée ; ce n'est ni une probabilité ni une prévision. Aucun ordre de trading.\n\n"
                   "[État technique détaillé dans Grafana](http://127.0.0.1:"+str(int(values.get('BMI_GRAFANA_PORT','3000')))+"/d/binance-health/)")
             detail=request('GET',f'dashboard/{dashboard}')['result']
@@ -87,7 +94,7 @@ def main():
             if 'GRID_ID' not in layout:raise RuntimeError('Existing dashboard layout missing; preserved')
             key='MARKDOWN-LIVE-STATUS'
             layout[key]=dict(id=key,type='MARKDOWN',children=[],parents=['ROOT_ID','GRID_ID'],
-                meta=dict(code=text,width=12,height=34))
+                meta=dict(code=text,width=12,height=38))
             children=layout['GRID_ID']['children']
             if key not in children:children.insert(0,key)
             if status_chart is not None:
@@ -160,7 +167,7 @@ def main():
             status_dataset = request('POST', 'dataset/', database=database, schema='market', table_name='live_status')['id']
         else:
             request('PUT', f'dataset/{status_dataset}/refresh')
-        status_columns = ['Marché', 'Collecte', 'Bougie_clôturée_UTC', 'Âge_bougie_min',
+        status_columns = ['Vérifié_à_UTC', 'Marché', 'Collecte', 'Bougie_clôturée_UTC', 'Âge_bougie_min',
                           'Publication_UTC', 'Prévision_5_min', 'Contexte_REST', 'WebSocket']
         status_body = dict(slice_name=STATUS_CHART, viz_type='table', datasource_id=status_dataset, datasource_type='table',
             dashboards=[dashboard], params=json.dumps(dict(datasource=f'{status_dataset}__table', viz_type='table', query_mode='raw',
@@ -169,17 +176,19 @@ def main():
         if status_chart is None:
             status_chart = request('POST', 'chart/', **status_body)['id']
         else:
-            request('PUT', f'chart/{status_chart}', params=status_body['params'])
+            request('PUT', f'chart/{status_chart}', params=status_body['params'], cache_timeout=-1)
         charts = [i for name, i in owned_now.items() if name != STATUS_CHART]
         for name, chart_id in owned_now.items():
             if 'Risque à +5 min' not in name:
                 continue
             params = json.loads(request('GET', f'chart/{chart_id}')['result']['params'])
             measures = next(x for x in params['adhoc_filters'] if x.get('subject') == 'measure')
-            if measures['operator'] != 'IN':
+            if not any(x.get('sqlExpression') == VALID_NOW for x in params['adhoc_filters']):
                 measures.update(operator='IN', comparator=['probability_5m', 'probability_5m_issued'])
-                params.update(groupby=['measure'], markerEnabled=True, markerSize=6)
-                request('PUT', f'chart/{chart_id}', params=json.dumps(params))
+                params['adhoc_filters'].append(dict(clause='WHERE', expressionType='SQL', sqlExpression=VALID_NOW))
+                params.update(groupby=[dict(expressionType='SQL', label='Série', sqlExpression=SERIES)],
+                              markerEnabled=True, markerSize=6)
+                request('PUT', f'chart/{chart_id}', params=json.dumps(params), cache_timeout=-1)
         # Repair only the invalid range created by this bootstrap. Preserve other edits.
         for chart_id in charts:
             chart_detail = request('GET', f'chart/{chart_id}')['result']
@@ -196,6 +205,15 @@ def main():
                     body['slice_name'] += HISTORY_SUFFIX
                 return request(method, path, **body)
             create_dashboard(history_request, dataset)
+        # History shows the durable ledger, never the "valid now" measure.
+        for item in listing('chart/'):
+            if 'Risque à +5 min' in item['slice_name'] and item['slice_name'].endswith(HISTORY_SUFFIX):
+                params = json.loads(request('GET', f"chart/{item['id']}")['result']['params'])
+                measure = next(x for x in params['adhoc_filters'] if x.get('subject') == 'measure')
+                if measure['comparator'] == 'probability_5m':
+                    measure['comparator'] = 'probability_5m_issued'
+                    params.update(markerEnabled=True, markerSize=6)
+                    request('PUT', f"chart/{item['id']}", params=json.dumps(params))
         result = dict(database_id=database, dataset_id=dataset, dashboard_id=dashboard,
                       chart_ids=charts, chart_count=len(charts), temporal_column='event_utc',
                       configured_live_time_range=LIVE_TIME_RANGE,
