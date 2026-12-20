@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-20T04:23:11.670020+00:00",
+  "seconds": 180,
+  "project": "bmi-rc1-validation-20261220",
+  "source": "Binance Spot WebSocket; REST context separately labelled",
+  "gate_exit_code": 1,
+  "live_snapshot_gate_passed": false,
+  "fully_compliant": false,
+  "independent_validation": "Hind pending",
+  "checkpoints_retained": true,
+  "evidence": ".delivery\\evidence\\20261220T035558Z"
+}

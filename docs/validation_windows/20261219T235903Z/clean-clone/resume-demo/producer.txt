@@ -1,0 +1,12 @@
+2026-12-20 04:00:15 | INFO | binance_trade_producer | Kafka ready | brokers=1 | topic=binance.trades.realtime.v1 | partitions=2
+2026-12-20 04:00:15 | INFO | binance_trade_producer | Bounded observation: 180 seconds before clean flush
+2026-12-20 04:00:15 | INFO | binance_trade_producer | Starting Binance stream | symbols=BTCUSDT,ETHUSDT | topic=binance.trades.realtime.v1 | broker=127.0.0.1:20092
+2026-12-20 04:00:15 | INFO | binance_trade_producer | WebSocket URL: wss://stream.binance.com:443/stream?streams=btcusdt@trade/ethusdt@trade
+%4|1797739216.645|GETPID|binance-spot-trade-producer#producer-2| [thrd:main]: Failed to acquire idempotence PID from broker 127.0.0.1:20092/1: Broker: Coordinator load in progress: retrying
+2026-12-20 04:00:16 | INFO | binance_trade_producer | Connected to Binance Spot WebSocket
+2026-12-20 04:00:58 | INFO | binance_trade_producer | Delivered=2000 | topic=binance.trades.realtime.v1 | partition=0 | offset=14953
+2026-12-20 04:01:47 | INFO | binance_trade_producer | Delivered=4000 | topic=binance.trades.realtime.v1 | partition=0 | offset=15901
+2026-12-20 04:02:07 | INFO | binance_trade_producer | Delivered=6000 | topic=binance.trades.realtime.v1 | partition=1 | offset=35281
+2026-12-20 04:03:05 | INFO | binance_trade_producer | Delivered=8000 | topic=binance.trades.realtime.v1 | partition=1 | offset=36601
+2026-12-20 04:03:22 | INFO | binance_trade_producer | Flushing Kafka producer...
+2026-12-20 04:03:22 | INFO | binance_trade_producer | Producer stopped | enqueued=8762 | delivered=8762 | failed=0 | remaining=0

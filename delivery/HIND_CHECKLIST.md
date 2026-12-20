@@ -6,7 +6,7 @@ Branche : **codex/release-rc1**. Relever le commit exact annoncé dans la PR ava
 - [ ] Vérifier le ZIP fourni et son SHA-256 selon [GUIDE.md](GUIDE.md) ; aucune donnée ou modèle à récupérer sur le PC d’Asmaa.
 - [ ] Vérifier Python 3.12, Docker Linux 3 CPU / 7,76 Gio, disque et Internet ; lancer `delivery.ps1 -Action Install`, puis `Start`.
 - [ ] Ouvrir Grafana et Superset aux ports indiqués. Utiliser les secrets générés localement, jamais ceux d’Asmaa.
-- [ ] Exécuter `Demo -Seconds 600`, relever le code de sortie et le gate live, les effectifs BTC/ETH, la fraîcheur et les provenances. Pas d’alerte exigée artificiellement.
+- [ ] Exécuter `Demo -Seconds 600`, relever le code de sortie et le gate live, les effectifs BTC/ETH, la fraîcheur, les provenances, les prévisions enregistrées avant échéance et leurs résultats après horizon. Pas d’alerte exigée artificiellement.
 - [ ] Exécuter `Verify`, `Stop`, puis `Resume -Seconds 600` ; vérifier conservation des données/checkpoints, absence de doublons et nouvelles observations. Terminer par `Stop`.
 - [ ] Reporter date UTC, machine, commit, commandes/codes, erreurs exactes et captures réelles ; relire les journaux pour retirer les secrets.
 

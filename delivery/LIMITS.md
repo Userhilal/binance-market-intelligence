@@ -11,3 +11,5 @@ La candidate n’est pas déclarée entièrement conforme.
 - Hind doit exécuter la checklist sur une autre machine avant fusion. Le succès d’un test local ne vaut pas acceptation par le binôme.
 
 Ces points doivent figurer dans le rapport/PPT ; ne pas substituer les snapshots archivés aux résultats actuels. Contributions Asmaa : corrections et validation documentées dans les commits, avec assistance Codex à déclarer selon les consignes académiques. Les contributions existantes du binôme restent attribuées à leurs auteurs.
+
+Validation du clone propre : la collecte de dix minutes a livré 45 955 événements sans échec ; le gate exécuté le 20 décembre 2026 à 03:31 UTC échoue sur les bougies/scores trop anciens, les prévisions absentes et les outcomes absents pour les deux paires. Le modèle refuse les inférences tardives au lieu de les antidater. La configuration testée (3 CPU, 7,76 Gio Docker, autres projets actifs) ne constitue pas un minimum validé pour satisfaire ce gate.

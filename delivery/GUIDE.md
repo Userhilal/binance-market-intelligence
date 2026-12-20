@@ -41,9 +41,9 @@ Install crée `.venv` en Python 3.12, installe les versions verrouillées, gén�
 
 Start initialise PostgreSQL/Superset persistants et démarre les sept services isolés. Grafana : **http://127.0.0.1:19095/** ; Superset : **http://127.0.0.1:19096/**. Superset : utilisateur `admin`, mot de passe local `SUPERSET_ADMIN_PASSWORD` dans `.delivery/.env`, à lire localement sans le transmettre. La connexion métier utilise `market_reader` en lecture seule ; Superset lit PostgreSQL alimenté par publication, pas directement Delta.
 
-Ports liés à 127.0.0.1 : Kafka 19092, notebook 19093, Spark UI 19094 (pendant un job), Grafana 19095, Superset 19096. Si conflit, choisir **à la première installation seulement** `-ProjectName bmi-rc1-hind -PortBase 21090`, donnant les ports 21092…21096. Les actions suivantes réutilisent automatiquement ce choix.
+Ports liés à 127.0.0.1 : Kafka 19092, notebook 19093, Spark UI 19094 (port configuré, accès Windows non validé dans cette session), Grafana 19095, Superset 19096. Si conflit, choisir **à la première installation seulement** `-ProjectName bmi-rc1-hind -PortBase 21090`, donnant les ports 21092…21096. Les actions suivantes réutilisent automatiquement ce choix.
 
-Demo observe les vrais trades des deux paires pendant la durée bornée, conserve Kafka et les checkpoints, arrête normalement le driver puis draine les événements reçus et vérifie les tables. REST sert de contexte/réparation avec provenance distincte. Aucun seuil n’est modifié pour provoquer une alerte. Dix minutes ne garantissent ni alerte ni acceptation complète des prévisions. Les dashboards sont vides avant la première publication réelle.
+Demo observe les vrais trades des deux paires pendant la durée bornée, conserve Kafka et les checkpoints, arrête normalement le driver puis draine les événements reçus et vérifie les tables. REST sert de contexte/réparation avec provenance distincte. Aucun seuil n’est modifié pour provoquer une alerte. La durée concerne la collecte WebSocket ; démarrage, drain, comparaison officielle et restitution prennent du temps supplémentaire. Dix minutes ne garantissent ni alerte ni acceptation complète des prévisions. Les dashboards sont vides avant la première publication réelle.
 
 Codes : **0** action réussie ; **1** blocage d’exécution à diagnostiquer ; **2** démonstration traitée mais **gate live non satisfait**. Lire `.delivery/evidence/live-acceptance-active.log` et `demo-latest.json`. Ne pas présenter le code 2 comme une conformité complète. Le gate est évalué avec les trois requêtes actives ; une vérification après arrêt ne prouve pas la fraîcheur live.
 
@@ -54,3 +54,9 @@ Stop n’arrête que le projet RC1. Aucun volume n’est supprimé. Resume redé
 Le contrôleur n’utilise que le clone, son package et ses volumes nommés `<projet>_*`. Le rapport d’environnement et la configuration expurgée sont dans `.delivery/evidence/`. Pour une validation séparée, utiliser un autre clone et un nouveau nom `bmi-rc1-validation-...`, avec une autre base de ports. Ne pas réutiliser un namespace existant sans son état local. Les anciens projets et leurs volumes restent intacts.
 
 Conserver pour Hind : commit `git rev-parse HEAD`, résultats Install/Start/Demo/Verify/Stop/Resume, fichier `demo-latest.json`, erreurs, nombres par paire et provenance, durée observée, état du gate et captures prises réellement. Relire les journaux avant partage : ne pas transmettre `.env`, mots de passe, cookies ou journaux d’authentification.
+
+## Résultats de la candidate
+
+Voir le [bilan du clone propre](../docs/validation_windows/20261219T235903Z/VALIDATION_REPORT.md). Le gate live de cette session échoue : les prévisions sont refusées lorsqu’elles arriveraient après leur échéance. Le profil 3 CPU / 7,76 Gio a permis installation, historique, RF et ingestion ; les ressources minimales suffisantes pour la conformité live complète restent à établir.
+
+La reprise locale de cette session a été testée pendant 180 s, avec conservation des trois identités de requêtes, nouveaux run_id et audit sans doublon. Le scénario Hind garde 600 s. La rétention Kafka configurée est de 24 h, avec 1 Gio par partition ; une reprise après expiration de cette rétention n’est pas validée ici. Aucun checkpoint ne doit être effacé pour masquer une perte d’offset.

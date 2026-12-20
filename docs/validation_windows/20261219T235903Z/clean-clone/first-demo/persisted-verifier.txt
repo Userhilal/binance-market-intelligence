@@ -1,0 +1,57 @@
+Bronze rows:       45,955 (valid=45,955)
+Bronze rejected:   0
+Quarantined candle counts:
++-------+--------------------+-----+
+| symbol|   quarantine_reason|count|
++-------+--------------------+-----+
+|BTCUSDT|UNCONFIRMED_TRADE...|    1|
+|ETHUSDT|UNCONFIRMED_TRADE...|    1|
++-------+--------------------+-----+
+
+Silver rows:       45,955
+Gold 1m candles:   14
+Gold scored rows:  14
+Gold alert rows:   0
+Rows by symbol:
+  Bronze
++-------+-----+
+|symbol |count|
++-------+-----+
+|BTCUSDT|31639|
+|ETHUSDT|14316|
++-------+-----+
+
+  Silver
++-------+-----+
+|symbol |count|
++-------+-----+
+|BTCUSDT|31639|
+|ETHUSDT|14316|
++-------+-----+
+
+  Gold candles
++-------+-----+
+|symbol |count|
++-------+-----+
+|BTCUSDT|7    |
+|ETHUSDT|7    |
++-------+-----+
+
+  Gold scores
++-------+-----+
+|symbol |count|
++-------+-----+
+|BTCUSDT|7    |
+|ETHUSDT|7    |
++-------+-----+
+
+Duplicate-key audit:
+  Bronze: raw append-only audit (duplicates retained by design)
+  Silver (symbol, trade_id):       0
+  Gold candles (symbol, open_time): 0
+  Gold scores (symbol, open_time):  0
+Official Binance REST candle matches: {'ETHUSDT': 7, 'BTCUSDT': 7}
+Official Binance REST candle parity: PASS (OHLCV, trade count, taker-buy volume/ratio).
+Kafka topic readable; no Delta alerts crossed the thresholds, so alert delivery was not exercised.
+PHASE6_BRONZE_SILVER_GOLD_ML_VERIFICATION_PASSED
+Note: alert_total may be zero when no market minute crosses an alert threshold.
