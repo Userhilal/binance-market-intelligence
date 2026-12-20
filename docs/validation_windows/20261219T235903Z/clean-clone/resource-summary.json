@@ -1,0 +1,16 @@
+[
+  {
+    "run": "20261220T030841Z",
+    "samples": 18,
+    "scope": "Docker working-set samples during producer collection only; limits are not consumption",
+    "spark_peak_sampled_gib": 3.271,
+    "own_services_peak_sampled_gib": 4.0588125
+  },
+  {
+    "run": "20261220T035558Z",
+    "samples": 6,
+    "scope": "Docker working-set samples during producer collection only; limits are not consumption",
+    "spark_peak_sampled_gib": 1.802,
+    "own_services_peak_sampled_gib": 2.685212890625
+  }
+]

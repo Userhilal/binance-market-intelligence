@@ -1,0 +1,23 @@
+{
+  "scope": "Synthetic cache semantics only; not market observations or a controlled performance benchmark",
+  "cases": [
+    {
+      "mode": "persist",
+      "first_sum": 28,
+      "sum_after_append": 36,
+      "sum_after_clear": 36,
+      "evaluations_before": 8,
+      "evaluations_after_append": 17,
+      "evaluations_after_clear": 26
+    },
+    {
+      "mode": "local_checkpoint",
+      "first_sum": 28,
+      "sum_after_append": 28,
+      "sum_after_clear": 28,
+      "evaluations_before": 8,
+      "evaluations_after_append": 8,
+      "evaluations_after_clear": 8
+    }
+  ]
+}

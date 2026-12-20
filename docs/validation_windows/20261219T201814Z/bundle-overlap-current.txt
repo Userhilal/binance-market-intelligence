@@ -1,0 +1,3 @@
+Reviewed excerpts; full original preserved locally in bundle-overlap-current.raw.log (ignored by Git).
+Inference-only diagnostic completed, exit 0. Structured results: bundle-overlap-current.json.
+The 7/8 archived-reference mismatches remain; this is not acceptance of those references.

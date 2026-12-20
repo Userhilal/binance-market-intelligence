@@ -1,0 +1,41 @@
+{
+  "scope": "Direct WebSocket access probe only; not Kafka or Spark acceptance",
+  "date_utc": "2026-12-19T20:24:20.8516027Z",
+  "events": 12,
+  "by_symbol": [
+    {
+      "Name": "BTCUSDT",
+      "Count": 2
+    },
+    {
+      "Name": "ETHUSDT",
+      "Count": 10
+    }
+  ],
+  "samples": [
+    {
+      "symbol": "ETHUSDT",
+      "trade_id": 4604956279,
+      "event_ms": 1797711851625,
+      "received_utc": "2026-12-19T20:24:10.2287938Z"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "trade_id": 4604956280,
+      "event_ms": 1797711853397,
+      "received_utc": "2026-12-19T20:24:11.8860022Z"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "trade_id": 4604956281,
+      "event_ms": 1797711853397,
+      "received_utc": "2026-12-19T20:24:11.9023195Z"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "trade_id": 4604956282,
+      "event_ms": 1797711853397,
+      "received_utc": "2026-12-19T20:24:11.9036110Z"
+    }
+  ]
+}

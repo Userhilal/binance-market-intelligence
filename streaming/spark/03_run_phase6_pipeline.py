@@ -11,9 +11,11 @@ import argparse
 import json
 import logging
 import math
+import signal
 import sys
+import time
 from contextlib import ExitStack
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -122,8 +124,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--bootstrap-max-age-hours", type=int, default=1)
     parser.add_argument("--watermark-delay", default="2 minutes")
     parser.add_argument("--trigger-seconds", type=int, default=5)
+    parser.add_argument("--disable-sql-codegen", action="store_true", help="Optional local low-CPU mode; preserve SQL semantics while avoiding per-batch compilation")
+    parser.add_argument("--run-seconds", type=int, default=0, help="Bounded live observation, then stop with checkpoints retained (0 = unlimited)")
     parser.add_argument("--recovery-file", type=Path, help="Optional official closed REST candles, context only")
+    parser.add_argument("--inline-snapshot", action="store_true", help="Export current Gold in this driver; PostgreSQL publication remains in the controller")
+    parser.add_argument("--forecast-inline", action="store_true", help="Record the existing return-1pct RF immediately after a closed live candle, in this driver")
     parser.add_argument("--health-file", type=Path, help="Optional atomic live status for Prometheus")
+    parser.add_argument("--outcome-interval-seconds", type=int, default=300, help="Minimum delay between two evaluations of due forecasts, after publication (0 = deferred evaluation only)")
     parser.add_argument("--max-offsets-per-trigger", type=int, default=0)
     parser.add_argument("--starting-offsets", choices=("earliest", "latest"), default="earliest")
     parser.add_argument("--data-origin", choices=("live_stream", "historical_replay"), default="live_stream",
@@ -170,6 +177,38 @@ def _upsert_delta(spark: SparkSession, df: DataFrame, path: str, keys: tuple[str
         .whenMatchedUpdateAll()
         .whenNotMatchedInsertAll()
         .execute())
+
+
+def _small_session(spark: SparkSession) -> SparkSession:
+    """Session for frames of a few hundred rows: one partition and no adaptive replanning.
+
+    It shares the SparkContext and tables. The streaming queries, their state
+    partitioning and their checkpoints keep the original session settings.
+    """
+    session = spark.newSession()
+    for key, value in (("spark.sql.session.timeZone", "UTC"),
+                       ("spark.sql.shuffle.partitions", "1"),
+                       ("spark.sql.adaptive.enabled", "false"),
+                       ("spark.databricks.delta.snapshotPartitions", "1"),
+                       ("spark.databricks.delta.schema.autoMerge.enabled", "false")):
+        session.conf.set(key, value)
+    for key in ("spark.sql.codegen.wholeStage", "spark.sql.codegen.factoryMode"):
+        session.conf.set(key, spark.conf.get(key))
+    return session
+
+
+def _local_frame(spark: SparkSession, rows: list[dict[str, Any]], schema: StructType) -> DataFrame:
+    """Build a one-partition driver-local frame from already collected rows."""
+    return spark.createDataFrame(
+        [tuple(row[name] for name in schema.names) for row in rows], schema).coalesce(1)
+
+
+def _insert_or_merge(spark, frame, path, keys, may_exist):
+    """Append new keys; a replayed batch, whose keys exist, goes through the keyed MERGE."""
+    if may_exist:
+        _upsert_delta(spark, frame, path, keys)
+    else:
+        frame.write.format("delta").mode("append").option("mergeSchema", "true").save(path)
 
 
 def _load_models(model_dir: str, symbols: Iterable[str]) -> dict[str, dict[str, Any]]:
@@ -373,21 +412,27 @@ def _validate_trades(raw: DataFrame, data_origin: str) -> DataFrame:
 
 
 def _process_silver_batch(spark: SparkSession, batch: DataFrame, batch_id: int, silver_path: str) -> None:
-    totals = batch.agg(F.count("*").alias("total"), F.count_if("is_valid_trade").alias("valid")).first()
-    invalid = batch.filter(~F.coalesce(F.col("is_valid_trade"), F.lit(False)))
-    if not invalid.isEmpty():
-        _upsert_delta(spark, invalid, silver_path.rstrip("/") + "_quarantine",
+    # One pass gives the totals and the trade range of every market.
+    is_valid = F.coalesce(F.col("is_valid_trade"), F.lit(False))
+    summary = (batch.groupBy("symbol").agg(
+        F.count("*").alias("total"), F.count_if(is_valid).alias("valid"),
+        F.min(F.when(is_valid, F.col("trade_id"))).alias("first"),
+        F.max(F.when(is_valid, F.col("trade_id"))).alias("last")).collect())
+    total, valid = sum(r.total for r in summary), sum(r.valid for r in summary)
+    if total > valid:
+        _upsert_delta(spark, batch.filter(~is_valid), silver_path.rstrip("/") + "_quarantine",
                       ("kafka_topic", "kafka_partition", "kafka_offset"))
-    if not totals.valid:
-        if totals.total:
-            LOG.warning("Silver micro-batch=%d | invalid Bronze rows=%d", batch_id, totals.total)
+    if not valid:
+        if total:
+            LOG.warning("Silver micro-batch=%d | invalid Bronze rows=%d", batch_id, total)
         return
     ordering = Window.partitionBy("symbol", "trade_id").orderBy("kafka_timestamp", "kafka_partition", "kafka_offset")
     clean = (batch
         .filter(F.col("is_valid_trade") == F.lit(True))
-        .withColumn("price_decimal", F.expr("try_cast(price AS DECIMAL(38, 18))"))
-        .withColumn("quantity_decimal", F.expr("try_cast(quantity AS DECIMAL(38, 18))"))
-        .withColumn("quote_quantity_decimal", F.expr("try_cast(quote_quantity AS DECIMAL(38, 18))"))
+        .withColumns({
+            "price_decimal": F.expr("try_cast(price AS DECIMAL(38, 18))"),
+            "quantity_decimal": F.expr("try_cast(quantity AS DECIMAL(38, 18))"),
+            "quote_quantity_decimal": F.expr("try_cast(quote_quantity AS DECIMAL(38, 18))")})
         .filter(
             F.col("symbol").isin(*SUPPORTED_SYMBOLS)
             & F.col("trade_id").isNotNull()
@@ -396,69 +441,80 @@ def _process_silver_batch(spark: SparkSession, batch: DataFrame, batch_id: int, 
             & (F.col("quote_quantity_decimal") > 0)
             & F.col("trade_timestamp_utc").isNotNull()
         )
-        .withColumn("taker_side", F.when(~F.col("buyer_maker"), F.lit("BUY")).otherwise(F.lit("SELL")))
-        .withColumn("silver_processed_at_utc", F.current_timestamp())
-        .withColumn("_rank", F.row_number().over(ordering)).filter(F.col("_rank") == 1).drop("_rank"))
+        .withColumns({
+            "taker_side": F.when(~F.col("buyer_maker"), F.lit("BUY")).otherwise(F.lit("SELL")),
+            "silver_processed_at_utc": F.current_timestamp(),
+            "_rank": F.row_number().over(ordering)})
+        .filter(F.col("_rank") == 1).drop("_rank"))
     # Silver is append-only because Gold consumes it as a Delta streaming source.
     # A MERGE would create remove/update actions that a downstream Delta stream
     # rejects by default. The anti-join makes foreachBatch retries idempotent.
     # Bound the key lookup by symbol and trade range so Delta can skip old
     # files. A retry must check the same range, including already inserted IDs.
-    ranges = (clean.groupBy("symbol")
-              .agg(F.min("trade_id").alias("first"), F.max("trade_id").alias("last")).collect())
     relevant = F.lit(False)
-    for row in ranges:
-        relevant = relevant | ((F.col("symbol") == row.symbol) & F.col("trade_id").between(row.first, row.last))
+    for row in summary:
+        if row.valid:
+            relevant = relevant | ((F.col("symbol") == row.symbol) & F.col("trade_id").between(row.first, row.last))
     existing_keys = spark.read.format("delta").load(silver_path).where(relevant).select("symbol", "trade_id")
-    new_rows = clean.join(existing_keys, on=["symbol", "trade_id"], how="left_anti").persist()
-    try:
-        inserted_count = new_rows.count()
-        if inserted_count:
-            new_rows.write.format("delta").mode("append").save(silver_path)
-    finally:
-        new_rows.unpersist()
+    new_rows = clean.join(existing_keys, on=["symbol", "trade_id"], how="left_anti")
+    before = _committed(silver_path)
+    # A single file per batch: fewer files to open in later lookups and Gold audits.
+    new_rows.select(*SILVER_SCHEMA.names).coalesce(1).write.format("delta").mode("append").save(silver_path)
     LOG.info(
-        "Silver micro-batch=%d | valid candidates=%d | inserted=%d | invalid Bronze rows=%d",
-        batch_id, totals.valid, inserted_count, totals.total - totals.valid,
+        "Silver micro-batch=%d | valid candidates=%d | inserted=%s | invalid Bronze rows=%d",
+        batch_id, valid, _last_commit_rows(silver_path, before), total - valid,
     )
+
+
+def _committed(path: str) -> int:
+    from monitoring.export_snapshot import committed_version
+    return committed_version(path)
+
+
+def _last_commit_rows(path: str, before: int) -> int | str:
+    """Rows recorded by Delta for the commit just made (0 if a replay added nothing)."""
+    try:
+        version = _committed(path)
+        if version == before:
+            return 0
+        with (Path(path) / "_delta_log" / f"{version:020d}.json").open(encoding="utf-8") as source:
+            for line in source:
+                if line.startswith('{"commitInfo"'):
+                    return int(json.loads(line)["commitInfo"]["operationMetrics"]["numOutputRows"])
+    except (OSError, ValueError, KeyError):
+        pass
+    return "unknown"
 
 
 def _compute_features(history: DataFrame, new_keys: DataFrame, config: dict[str, Any]) -> DataFrame:
     order = Window.partitionBy("symbol").orderBy("open_time")
-    enriched = (history
-        .withColumn("_previous_open_time", F.lag("open_time").over(order))
-        .withColumn("_previous_close", F.lag("close").over(order))
-        .withColumn("_previous_volume", F.lag("base_volume").over(order))
-        .withColumn("_previous_trade_count", F.lag("trade_count").over(order)))
+    enriched = history.withColumns({
+        "_previous_open_time": F.lag("open_time").over(order),
+        "_previous_close": F.lag("close").over(order),
+        "_previous_volume": F.lag("base_volume").over(order),
+        "_previous_trade_count": F.lag("trade_count").over(order)})
     consecutive = (
         (F.col("open_time").cast("long") - F.col("_previous_open_time").cast("long") == 60)
         & F.col("_previous_close").isNotNull()
     )
+    # One projection per dependency level: the expressions are unchanged, but
+    # Spark analyses the plan a handful of times instead of once per column.
     enriched = (enriched
-        .withColumn("_consecutive_minute", consecutive)
-        .withColumn(
-            "simple_return_1m",
-            F.when(consecutive & (F.col("_previous_close") > 0), F.col("close") / F.col("_previous_close") - 1.0),
-        )
-        .withColumn(
-            "log_return_1m",
-            F.when(consecutive & (F.col("_previous_close") > 0), F.log(F.col("close") / F.col("_previous_close"))),
-        )
-        .withColumn("abs_log_return", F.abs("log_return_1m"))
-        .withColumn(
-            "volume_change_1m",
-            F.when(consecutive & (F.col("_previous_volume") > 0), (F.col("base_volume") / F.col("_previous_volume")) - 1.0),
-        )
-        .withColumn(
-            "trades_change_1m",
-            F.when(consecutive & (F.col("_previous_trade_count") > 0), (F.col("trade_count") / F.col("_previous_trade_count")) - 1.0),
-        )
-        .withColumn("hour_utc", F.hour("open_time"))
-        .withColumn("hour_sin", F.sin(F.lit(2.0 * math.pi) * F.col("hour_utc") / F.lit(24.0)))
-        .withColumn("hour_cos", F.cos(F.lit(2.0 * math.pi) * F.col("hour_utc") / F.lit(24.0)))
-        .withColumn("_volume_for_stats", F.when(consecutive, F.col("base_volume")))
-        .withColumn("_trades_for_stats", F.when(consecutive, F.col("trade_count"))))
+        .withColumns({
+            "_consecutive_minute": consecutive,
+            "simple_return_1m": F.when(consecutive & (F.col("_previous_close") > 0), F.col("close") / F.col("_previous_close") - 1.0),
+            "log_return_1m": F.when(consecutive & (F.col("_previous_close") > 0), F.log(F.col("close") / F.col("_previous_close"))),
+            "volume_change_1m": F.when(consecutive & (F.col("_previous_volume") > 0), (F.col("base_volume") / F.col("_previous_volume")) - 1.0),
+            "trades_change_1m": F.when(consecutive & (F.col("_previous_trade_count") > 0), (F.col("trade_count") / F.col("_previous_trade_count")) - 1.0),
+            "hour_utc": F.hour("open_time"),
+            "_volume_for_stats": F.when(consecutive, F.col("base_volume")),
+            "_trades_for_stats": F.when(consecutive, F.col("trade_count"))})
+        .withColumns({
+            "abs_log_return": F.abs("log_return_1m"),
+            "hour_sin": F.sin(F.lit(2.0 * math.pi) * F.col("hour_utc") / F.lit(24.0)),
+            "hour_cos": F.cos(F.lit(2.0 * math.pi) * F.col("hour_utc") / F.lit(24.0))}))
 
+    rolling_columns = {}
     for minutes in WINDOWS:
         rolling = Window.partitionBy("symbol").orderBy("open_time").rowsBetween(-minutes, -1)
         return_count = F.count("log_return_1m").over(rolling)
@@ -470,47 +526,32 @@ def _compute_features(history: DataFrame, new_keys: DataFrame, config: dict[str,
         trades_count = F.count("_trades_for_stats").over(rolling)
         trades_mean = F.avg("_trades_for_stats").over(rolling)
         trades_std = F.stddev_samp("_trades_for_stats").over(rolling)
-        enriched = (enriched
-            .withColumn(
-                f"volatility_{minutes}m",
-                F.when(F.col("_consecutive_minute") & (return_count == minutes), return_std),
-            )
-            .withColumn(
-                f"volume_zscore_{minutes}m",
-                F.when(
-                    F.col("_consecutive_minute") & (volume_count == minutes) & (volume_std > 0),
-                    (F.col("base_volume") - volume_mean) / volume_std,
-                ),
-            )
-            .withColumn(
-                f"trades_zscore_{minutes}m",
-                F.when(
-                    F.col("_consecutive_minute") & (trades_count == minutes) & (trades_std > 0),
-                    (F.col("trade_count") - trades_mean) / trades_std,
-                ),
-            ))
-        # The short return Z-scores are diagnostic columns only. The trained
-        # 17-element vector deliberately excludes these unstable inputs.
-        enriched = enriched.withColumn(
-            f"return_zscore_{minutes}m",
-            F.when(
+        rolling_columns |= {
+            f"volatility_{minutes}m": F.when(F.col("_consecutive_minute") & (return_count == minutes), return_std),
+            f"volume_zscore_{minutes}m": F.when(
+                F.col("_consecutive_minute") & (volume_count == minutes) & (volume_std > 0),
+                (F.col("base_volume") - volume_mean) / volume_std),
+            f"trades_zscore_{minutes}m": F.when(
+                F.col("_consecutive_minute") & (trades_count == minutes) & (trades_std > 0),
+                (F.col("trade_count") - trades_mean) / trades_std),
+            # The short return Z-scores are diagnostic columns only. The trained
+            # 17-element vector deliberately excludes these unstable inputs.
+            f"return_zscore_{minutes}m": F.when(
                 F.col("_consecutive_minute") & (return_count == minutes) & (return_std > 0),
-                (F.col("log_return_1m") - return_mean) / return_std,
-            ),
-        )
+                (F.col("log_return_1m") - return_mean) / return_std)}
 
-    enriched = enriched.withColumn(
-        "taker_buy_ratio",
-        F.when(F.col("base_volume") > 0, F.col("taker_buy_base_asset_volume") / F.col("base_volume")),
-    )
+    enriched = enriched.withColumns(rolling_columns | {
+        "taker_buy_ratio": F.when(F.col("base_volume") > 0, F.col("taker_buy_base_asset_volume") / F.col("base_volume"))})
 
+    model_columns = {}
     for name in BASE_FEATURES:
         source = F.col(name).cast("double")
         if name in SIGNED_LOG_FEATURES:
             transformed = F.signum(source) * F.log1p(F.abs(source))
         else:
             transformed = source
-        enriched = enriched.withColumn(f"ml__{name}", transformed)
+        model_columns[f"ml__{name}"] = transformed
+    enriched = enriched.withColumns(model_columns)
 
     z_threshold = float(config["rule_zscore_threshold"])
     extreme_threshold = float(config["extreme_price_zscore_threshold"])
@@ -521,10 +562,11 @@ def _compute_features(history: DataFrame, new_keys: DataFrame, config: dict[str,
     volume_strength = F.greatest(F.col("volume_zscore_15m"), F.col("volume_zscore_60m"))
     activity_strength = F.greatest(F.col("trades_zscore_15m"), F.col("trades_zscore_60m"))
     enriched = (enriched
-        .withColumn("price_zscore_usable", price_usable.cast("int"))
-        .withColumn("rule_price_signal", (price_strength >= z_threshold).cast("int"))
-        .withColumn("rule_volume_signal", (volume_strength >= z_threshold).cast("int"))
-        .withColumn("rule_activity_signal", (activity_strength >= z_threshold).cast("int"))
+        .withColumns({
+            "price_zscore_usable": price_usable.cast("int"),
+            "rule_price_signal": (price_strength >= z_threshold).cast("int"),
+            "rule_volume_signal": (volume_strength >= z_threshold).cast("int"),
+            "rule_activity_signal": (activity_strength >= z_threshold).cast("int")})
         .withColumn(
             "rule_score",
             F.col("rule_price_signal") + F.col("rule_volume_signal") + F.col("rule_activity_signal"),
@@ -566,20 +608,6 @@ def _score_batch(rows: list[Any], bundle: dict[str, Any], source_columns: list[s
         )
 
 
-def _partition_scorer(bundle_broadcast: Any, source_columns: list[str], batch_size: int = 512):
-    def score_partition(iterator: Iterable[Any]) -> Iterable[tuple[Any, ...]]:
-        bundle = bundle_broadcast.value
-        chunk: list[Any] = []
-        for row in iterator:
-            chunk.append(row)
-            if len(chunk) >= batch_size:
-                yield from _score_batch(chunk, bundle, source_columns)
-                chunk = []
-        if chunk:
-            yield from _score_batch(chunk, bundle, source_columns)
-    return score_partition
-
-
 def _publish_alerts(alerts: DataFrame, kafka_bootstrap_servers: str, topic: str) -> None:
     payload_columns = [
         "alert_id", "symbol", "open_time", "data_origin", "close", "base_volume", "trade_count",
@@ -598,6 +626,13 @@ def _publish_alerts(alerts: DataFrame, kafka_bootstrap_servers: str, topic: str)
         .save())
 
 
+def _pin_batch_frame(frame, cleanup):
+    """Freeze this batch's values independently of concurrent Delta cache refreshes."""
+    pinned = frame.localCheckpoint(eager=True)
+    cleanup.callback(pinned.unpersist)
+    return pinned
+
+
 def _process_gold_batch(
     spark: SparkSession,
     batch: DataFrame,
@@ -607,11 +642,12 @@ def _process_gold_batch(
     model_broadcasts: dict[str, Any],
 ) -> None:
     with ExitStack() as cleanup:
-        # Stateful streaming batches must be fully consumed exactly once.
-        # Cache before the first action, including the empty-watermark case.
-        cleanup.callback(batch.persist().unpersist)
-        if batch.count():
-            _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup)
+        # Delta writes invalidate SQL caches. Detach the fully consumed batch
+        # first so later actions cannot re-evaluate its stateful input plan.
+        materialized = batch.localCheckpoint(eager=True)
+        cleanup.callback(materialized.unpersist)
+        if not materialized.isEmpty():
+            _write_gold(spark, materialized, batch_id, args, config, model_broadcasts, cleanup)
 
 
 def _check_candle_coverage(candles: DataFrame, silver: DataFrame, replay: bool) -> DataFrame:
@@ -655,9 +691,57 @@ def _check_candle_coverage(candles: DataFrame, silver: DataFrame, replay: bool) 
     )
 
 
-def _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup):
+def _recovery_rows(path: Path, wanted: set[tuple[str, datetime]]) -> list[dict[str, Any]]:
+    """Read only the missing context minutes from the official REST snapshot.
 
-    candles = (batch.select(
+    Same rules as ensure_valid in 04_publish_unified_candles. Any invalid
+    needed minute makes the whole context unavailable: the missing minutes then
+    leave the features null and the batch is not scored.
+    """
+    if not wanted or not path.is_file():
+        return []
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    found: dict[tuple[str, datetime], dict[str, Any]] = {}
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            raw = json.loads(line)
+            opened = datetime.fromisoformat(raw["open_time"]).astimezone(timezone.utc).replace(tzinfo=None)
+            key = (raw["symbol"], opened)
+            if key not in wanted:
+                continue
+            row = {name: float(raw[name]) for name in (
+                "open", "high", "low", "close", "base_volume", "quote_volume", "taker_buy_base_asset_volume")}
+            ratio = raw["taker_buy_ratio"]
+            count = raw["trade_count"]
+            closed = opened + timedelta(minutes=1)
+            if (key in found or type(count) is not int or count < 0 or opened.second or opened.microsecond or closed > now
+                    or not all(math.isfinite(v) for v in row.values())
+                    or not 0 < row["low"] <= min(row["open"], row["close"]) <= max(row["open"], row["close"]) <= row["high"]
+                    or row["quote_volume"] < 0 or not 0 <= row["taker_buy_base_asset_volume"] <= row["base_volume"]
+                    or (row["base_volume"] > 0 if ratio is None else not 0 <= ratio <= 1)):
+                raise ValueError(f"Invalid official context candle at {key}")
+            found[key] = row | dict(
+                symbol=key[0], open_time=opened, close_time=closed, trade_count=count,
+                taker_buy_ratio=None if ratio is None else float(ratio),
+                vwap=row["quote_volume"] / row["base_volume"] if row["base_volume"] else None,
+                data_origin="exchange_backfill", updated_at_utc=None)
+    except (OSError, ValueError, KeyError, TypeError):
+        LOG.exception("Official context unavailable; minutes needing it will not be scored")
+        return []
+    return list(found.values())
+
+
+def _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup):
+    stage_clock = time.monotonic()
+    def measured(stage):
+        nonlocal stage_clock
+        now = time.monotonic()
+        LOG.info("GOLD_STAGE_TIMING batch=%d stage=%s seconds=%.3f", batch_id, stage, now-stage_clock)
+        stage_clock = now
+
+    closed = (batch.select(
         F.col("symbol"),
         F.col("window.start").alias("open_time"),
         F.col("window.end").alias("close_time"),
@@ -673,72 +757,184 @@ def _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup)
         F.col("vwap").cast("double").alias("vwap"),
         F.lit(args.data_origin).alias("data_origin"),
         F.current_timestamp().alias("updated_at_utc"),
-    ).dropDuplicates(["symbol", "open_time"]))
-
+    ).dropDuplicates(["symbol", "open_time"]).collect())
+    # Closed candles are a few rows per minute. Every later step works on these
+    # collected values in one small partition instead of re-reading Delta.
+    spark = getattr(args, "_small_session", None) or spark
+    candles = _local_frame(spark, [r.asDict() for r in closed], CANDLE_SCHEMA)
     silver = spark.read.format("delta").load(args.silver_path)
-    checked = _check_candle_coverage(candles, silver, args.data_origin == "historical_replay").persist()
-    cleanup.callback(checked.unpersist)
-    rejected = checked.filter(F.col("quarantine_reason").isNotNull())
-    if rejected.count():
+    checked = _pin_batch_frame(
+        _check_candle_coverage(candles, silver, args.data_origin == "historical_replay"), cleanup)
+    audited = checked.collect()
+    accepted = [{name: r[name] for name in CANDLE_SCHEMA.names} for r in audited if r.quarantine_reason is None]
+    if len(accepted) < len(audited):
         path = args.gold_candles_path.rstrip("/") + "_quarantine"
-        _upsert_delta(spark, rejected, path, ("symbol", "open_time"))
+        _upsert_delta(spark, checked.filter(F.col("quarantine_reason").isNotNull()), path, ("symbol", "open_time"))
         LOG.warning("Gold micro-batch=%d | isolated questionable candles at %s", batch_id, path)
-    candles = checked.filter(F.col("quarantine_reason").isNull()).select(*CANDLE_SCHEMA.names)
-    if candles.isEmpty():
+    LOG.info("Gold micro-batch=%d | closed candles=%d | rejected=%d", batch_id, len(audited), len(audited) - len(accepted))
+    if not accepted:
         return
-    new_keys = candles.select("symbol", "open_time")
-    _upsert_delta(spark, candles, args.gold_candles_path, ("symbol", "open_time"))
+    measured("coverage_and_quarantine")
 
-    bounds = new_keys.groupBy("symbol").agg(
-        F.min("open_time").alias("_min_open_time"),
-        F.max("open_time").alias("_max_open_time"),
-    )
-    history = (spark.read.format("delta").load(args.gold_candles_path)
-        .join(bounds, on="symbol", how="inner")
-        .filter(
-            (F.col("open_time") >= F.col("_min_open_time") - F.expr("INTERVAL 61 MINUTES"))
-            & (F.col("open_time") <= F.col("_max_open_time"))
-        )
-        .drop("_min_open_time", "_max_open_time"))
+    bounds = {s: (min(m), max(m)) for s in SUPPORTED_SYMBOLS
+              if (m := [r["open_time"] for r in accepted if r["symbol"] == s])}
+    context = timedelta(minutes=61)
+    nearby = F.lit(False)
+    for symbol, (first, last) in bounds.items():
+        nearby = nearby | ((F.col("symbol") == symbol) & F.col("open_time").between(F.lit(first - context), F.lit(last)))
+    stored = {(r["symbol"], r["open_time"]): r.asDict() for r in
+              spark.read.format("delta").load(args.gold_candles_path).where(nearby).select(*CANDLE_SCHEMA.names).collect()}
+    new_keys = {(r["symbol"], r["open_time"]) for r in accepted}
+    replayed = bool(new_keys & stored.keys())
+    _insert_or_merge(spark, _local_frame(spark, accepted, CANDLE_SCHEMA), args.gold_candles_path,
+                     ("symbol", "open_time"), replayed)
+    measured("candle_delta_commit")
 
+    known = stored | {(r["symbol"], r["open_time"]): r for r in accepted}
     # Fill only missing context from the official REST snapshot. No REST row is
     # persisted as a live trade-derived candle or emitted as a live alert.
-    if args.data_origin == "live_stream" and args.recovery_file and args.recovery_file.is_file():
-        from importlib import import_module
-        recovery = import_module("analytics.lakehouse.04_publish_unified_candles")
-        recovered = recovery.read_recovery(spark, args.recovery_file).join(bounds, "symbol")
-        recovered = (recovered.where((F.col("open_time") >= F.col("_min_open_time") - F.expr("INTERVAL 61 MINUTES"))
-                       & (F.col("open_time") <= F.col("_max_open_time")))
-                     .drop("_min_open_time", "_max_open_time")
-                     .join(history.select("symbol", "open_time"), ["symbol", "open_time"], "left_anti"))
-        recovered = recovered.withColumn("close_time", F.col("close_time_exclusive")).withColumn("updated_at_utc", F.lit(None).cast("timestamp"))
-        history = history.unionByName(recovered.select(*history.columns))
-    features = _compute_features(history, new_keys, config).persist()
-    cleanup.callback(features.unpersist)
+    if args.data_origin == "live_stream" and args.recovery_file:
+        wanted = {(symbol, first - context + timedelta(minutes=i)) for symbol, (first, last) in bounds.items()
+                  for i in range(int((last - first + context).total_seconds() // 60) + 1)} - known.keys()
+        recovered = _recovery_rows(args.recovery_file, wanted)
+        known |= {(r["symbol"], r["open_time"]): r for r in recovered}
+        LOG.info("Gold micro-batch=%d | context minutes missing=%d | filled from REST=%d",
+                 batch_id, len(wanted), len(recovered))
+    history = _pin_batch_frame(_local_frame(spark, [known[k] for k in sorted(known)], CANDLE_SCHEMA), cleanup)
+    measured("context")
+
+    forecasts = None
+    if getattr(args, "forecast_inline", False) and args.data_origin == "live_stream":
+        forecasts = _issue_forecasts(spark, history, known, args)
+        measured("prospective_rf")
+
+    keys = _local_frame(spark, [dict(symbol=s, open_time=t) for s, t in sorted(new_keys)],
+                        StructType([CANDLE_SCHEMA["symbol"], CANDLE_SCHEMA["open_time"]]))
+    features = _compute_features(history, keys, config)
     scored = score_features(spark, features, model_broadcasts)
+    scored_rows, alert_rows = [], []
     if scored is None:
         LOG.info("Gold micro-batch=%d: waiting for 62 consecutive valid candles.", batch_id)
-        return
-    cleanup.callback(scored.unpersist)
-    scored_count = scored.count()
-    _upsert_delta(spark, scored, args.gold_scores_path, ("symbol", "open_time"))
-    alerts = scored.filter(F.col("anomaly_alert"))
-    _upsert_delta(spark, alerts, args.gold_alerts_path, ("symbol", "open_time"))
-    alert_count = alerts.count()
-    if alert_count:
-        _publish_alerts(alerts, args.kafka_bootstrap_servers, args.alert_topic)
+        measured("anomaly_features_and_inference")
+    else:
+        scored = _pin_batch_frame(scored, cleanup)
+        scored_rows = [r.asDict() for r in scored.collect()]
+        alert_rows = [r for r in scored_rows if r["anomaly_alert"]]
+        measured("anomaly_features_and_inference")
+        # Scores and alerts are only ever written after their candle, so their
+        # keys can already exist only when the candle itself was replayed.
+        _insert_or_merge(spark, scored, args.gold_scores_path, ("symbol", "open_time"), replayed)
+        if alert_rows:
+            alerts = scored.filter(F.col("anomaly_alert"))
+            _insert_or_merge(spark, alerts, args.gold_alerts_path, ("symbol", "open_time"), replayed)
+            # At least once: alert_id is stable, consumers must deduplicate on it.
+            _publish_alerts(alerts, args.kafka_bootstrap_servers, args.alert_topic)
+        measured("scores_alerts_delta_and_kafka")
     LOG.info(
         "Gold micro-batch=%d | feature rows scored=%d | anomaly alerts=%d",
-        batch_id, scored_count, alert_count,
+        batch_id, len(scored_rows), len(alert_rows),
     )
+    view = getattr(args, "_live_view", None)
+    if view is not None:
+        from monitoring import export_snapshot as dashboard
+        try:
+            view.merge("candles", args.gold_candles_path, accepted, dashboard.CANDLE_FIELDS)
+            if scored_rows:
+                view.merge("scores", args.gold_scores_path, scored_rows, dashboard.SCORE_FIELDS)
+            if alert_rows:
+                view.merge("alerts", args.gold_alerts_path, alert_rows, dashboard.ALERT_FIELDS)
+            if forecasts is not None:
+                view.replace("forecasts", FORECAST_LIVE_PATH, forecasts, dashboard.FORECAST_FIELDS)
+                if forecasts:
+                    view.merge("issued", FORECAST_LEDGER_PATH, forecasts, dashboard.FORECAST_FIELDS)
+            view.publish(args._view_args)
+        except OSError:
+            LOG.exception("Snapshot publication unavailable; committed Gold retained, retry on the next closed batch")
+        measured("inline_snapshot")
+        # After publication, so that it never delays fresh candles or forecasts.
+        if args.forecast_inline and _evaluate_due_forecasts(spark, history, known, args):
+            measured("due_outcomes")
+
+
+LAKE = "/home/jovyan/lakehouse"
+RF_MODEL_PATH = LAKE + "/models/volatility-rf-return-1pct-v1"
+FORECAST_LIVE_PATH = LAKE + "/gold/binance_volatility_forecast_live_return-1pct-v1"
+FORECAST_LEDGER_PATH = LAKE + "/gold/binance_volatility_forecast_ledger_return-1pct-v1"
+OUTCOMES_PATH = LAKE + "/gold/binance_volatility_outcomes_return-1pct-v1"
+
+
+def _issue_forecasts(spark, history, known, args) -> list[dict[str, Any]]:
+    """Record the return-1pct RF forecasts whose five-minute deadline is still ahead."""
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    eligible = any(r["data_origin"] == "live_stream" and r["open_time"] + timedelta(minutes=6) > now
+                   for r in known.values())
+    if not eligible and getattr(args, "_forecast_view_empty", False):
+        LOG.info("FORECAST_NOT_AVAILABLE: every new candle is past its five-minute deadline")
+        return []
+    from machine_learning.forecast import score as forecast_score
+    published: list[dict[str, Any]] = []
+    forecast_score.main([
+        "--candles-path", args.gold_candles_path, "--model-path", RF_MODEL_PATH,
+        "--metrics", str(ROOT / "monitoring/forecast-metrics-return-1pct-v1.json"),
+        "--output-path", FORECAST_LIVE_PATH, "--ledger-path", FORECAST_LEDGER_PATH,
+    ], session=spark, candles_frame=history, model_cache=args._forecast_models, published=published)
+    args._forecast_view_empty = not published
+    for row in published:
+        args._pending_outcomes.add((row["symbol"], row["open_time"]))
+        LOG.info("FORECAST_LEAD symbol=%s candle=%s recorded_lead_seconds=%.1f", row["symbol"], row["open_time"],
+                 (row["outcome_due_at"] - row["recorded_at_utc"]).total_seconds())
+    return published
+
+
+def _evaluate_due_forecasts(spark, history, known, args) -> bool:
+    """Match due forecasts with real closed candles, at most every few minutes."""
+    if not args.outcome_interval_seconds or time.monotonic() < args._next_outcomes:
+        return False
+    ready = {(s, t) for s, t in args._pending_outcomes
+             if all((s, t + timedelta(minutes=i)) in known for i in range(6))}
+    if not ready:
+        return False
+    from machine_learning.forecast import evaluate_live
+    from monitoring import export_snapshot as dashboard
+    evaluate_live.main(["--candles-path", args.gold_candles_path, "--ledger-path", FORECAST_LEDGER_PATH,
+        "--output-path", OUTCOMES_PATH, "--report", str(ROOT / "monitoring/live-outcomes-return-1pct-v1.json")],
+        session=spark, candles_frame=history)
+    args._pending_outcomes -= ready
+    args._live_view.base["outcomes"] = dashboard.load_tables(args._view_args, spark, only=("outcomes",))["outcomes"]
+    args._next_outcomes = time.monotonic() + args.outcome_interval_seconds
+    LOG.info("DUE_FORECASTS_EVALUATED count=%d still_pending=%d", len(ready), len(args._pending_outcomes))
+    return True
+
+
+def _prepare_live_view(spark, args) -> None:
+    """Load the dashboard rows and unevaluated forecasts once, before the queries start."""
+    from monitoring import export_snapshot as dashboard
+    args._view_args = dashboard.parse([
+        "--candles", args.gold_candles_path, "--scores", args.gold_scores_path, "--alerts", args.gold_alerts_path,
+        "--candle-view", "trade_derived_gold", "--forward-predictions", FORECAST_LIVE_PATH, "--issued", FORECAST_LEDGER_PATH, "--outcomes", OUTCOMES_PATH,
+        "--metrics", str(ROOT / "monitoring/forecast-metrics-return-1pct-v1.json"),
+        "--convergence-audit", str(ROOT / "monitoring/convergence-recent.json"),
+        "--live-outcome-report", str(ROOT / "monitoring/live-outcomes-return-1pct-v1.json"),
+        "--output", str(ROOT / "monitoring/snapshot.json")])
+    args._live_view = dashboard.LiveView(dashboard.load_tables(args._view_args, spark))
+    args._pending_outcomes = set()
+    args._next_outcomes = 0.0
+    if DeltaTable.isDeltaTable(spark, FORECAST_LEDGER_PATH):
+        ledger = spark.read.format("delta").load(FORECAST_LEDGER_PATH).where(
+            (F.col("recorded_at_utc") < F.col("outcome_due_at"))
+            & (F.col("open_time") > F.current_timestamp() - F.expr("INTERVAL 1 HOUR")))
+        if DeltaTable.isDeltaTable(spark, OUTCOMES_PATH):
+            ledger = ledger.join(spark.read.format("delta").load(OUTCOMES_PATH),
+                                 ["symbol", "open_time", "model_uid", "target_kind"], "left_anti")
+        args._pending_outcomes = {(r.symbol, r.open_time) for r in ledger.select("symbol", "open_time").collect()}
 
 
 def score_features(spark, features, model_broadcasts):
     """Apply identical models and severity rules to streaming and recovered candles."""
     source_columns = features.columns
-    symbols = {row.symbol for row in features.select("symbol").distinct().collect()}
-
-    scored_parts: list[DataFrame] = []
+    rows = features.collect()
+    if not rows:
+        return None
     score_schema = StructType(
         features.schema.fields + [
             StructField("iforest_score", DoubleType(), False),
@@ -747,22 +943,12 @@ def score_features(spark, features, model_broadcasts):
             StructField("kmeans_alert", IntegerType(), False),
         ]
     )
+    values: list[tuple[Any, ...]] = []
     for symbol in SUPPORTED_SYMBOLS:
-        if symbol not in symbols:
-            continue
-        symbol_features = features.filter(F.col("symbol") == symbol)
-        broadcast = model_broadcasts[symbol]
-        scored_rdd = symbol_features.rdd.mapPartitions(
-            _partition_scorer(broadcast, source_columns)
-        )
-        scored_parts.append(spark.createDataFrame(scored_rdd, schema=score_schema))
-
-    if not scored_parts:
-        return None
-
-    scored = scored_parts[0]
-    for part in scored_parts[1:]:
-        scored = scored.unionByName(part)
+        selected = [row for row in rows if row.symbol == symbol]
+        if selected:
+            values.extend(_score_batch(selected, model_broadcasts[symbol].value, source_columns))
+    scored = spark.createDataFrame(values, schema=score_schema).coalesce(1)
 
     sources = F.concat_ws(
         " | ",
@@ -783,7 +969,7 @@ def score_features(spark, features, model_broadcasts):
             "alert_id",
             F.concat_ws("_", F.col("symbol"), F.date_format("open_time", "yyyyMMddHHmm")),
         )
-        .withColumn("scored_at_utc", F.current_timestamp()).persist())
+        .withColumn("scored_at_utc", F.current_timestamp()))
 
     return scored
 
@@ -792,13 +978,23 @@ def report_status(path, queries, state):
     if not path:
         return
     try:
-        status = {"state": state, "timestamp": datetime.now(timezone.utc).isoformat(), "queries": {}}
+        status = {"state": state, "stop_protocol": "signal-flag-v1", "timestamp": datetime.now(timezone.utc).isoformat(), "queries": {}}
         for query in queries:
             progress = query.lastProgress or {}
             status["queries"][query.name] = {
                 "active": query.isActive,
+                "query_id": str(query.id),
+                "run_id": str(query.runId),
+                "batch_id": progress.get("batchId"),
+                "input_rows": progress.get("numInputRows"),
+                "processed_rows_per_second": progress.get("processedRowsPerSecond"),
+                "watermark": progress.get("eventTime", {}).get("watermark"),
+                "max_event_time": progress.get("eventTime", {}).get("max"),
                 "rows_per_second": progress.get("inputRowsPerSecond"),
                 "batch_ms": progress.get("batchDuration"),
+                "durations_ms": progress.get("durationMs", {}),
+                "sources": [{key: source.get(key) for key in ("description", "startOffset", "endOffset", "latestOffset", "numInputRows", "metrics")}
+                            for source in progress.get("sources", [])],
                 "late_rows": sum(op["numRowsDroppedByWatermark"] for op in progress.get("stateOperators", []))
                              if progress else None,
             }
@@ -817,8 +1013,8 @@ def main() -> None:
             raise ValueError("Replay requires isolated input and alert topics")
     if args.input_topic == args.alert_topic:
         raise ValueError("Input and alert topics must be distinct")
-    if args.trigger_seconds < 1 or args.max_offsets_per_trigger < 0:
-        raise ValueError("trigger-seconds must be >= 1 and max-offsets-per-trigger >= 0")
+    if args.trigger_seconds < 1 or args.max_offsets_per_trigger < 0 or args.run_seconds < 0:
+        raise ValueError("trigger-seconds must be >= 1; max-offsets-per-trigger and run-seconds must be >= 0")
     if args.bootstrap_minutes < 61 or args.bootstrap_max_age_hours < 1:
         raise ValueError("bootstrap-minutes must be >= 61 and bootstrap-max-age-hours >= 1")
 
@@ -835,9 +1031,23 @@ def main() -> None:
         .config("spark.sql.adaptive.enabled", "true")
         .getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
+    if args.disable_sql_codegen:
+        spark.conf.set("spark.sql.codegen.wholeStage", "false")
+        spark.conf.set("spark.sql.codegen.factoryMode", "NO_CODEGEN")
+        LOG.info("Local low-CPU mode: SQL code generation disabled; business rules unchanged")
 
     queries = []
     broadcasts: dict[str, Any] = {}
+    exit_state = "stopped"
+    stop_signal = None
+
+    def request_stop(signum, _frame):
+        # No gateway calls from a signal handler: request normal loop shutdown.
+        nonlocal stop_signal
+        stop_signal = signum
+
+    for signum in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(signum, request_stop)
     try:
         # Preserve any files and offsets created by the previous Parquet sink.
         # Its checkpoint cannot safely be reused for Delta replay.
@@ -862,6 +1072,25 @@ def main() -> None:
 
         for symbol, bundle in bundles.items():
             broadcasts[symbol] = spark.sparkContext.broadcast(bundle)
+
+        if args.forecast_inline:
+            from pyspark.ml import PipelineModel
+            from machine_learning.forecast.volatility import FEATURES as RF_FEATURES
+            from machine_learning.forecast.contract import RETURN_TARGET
+            path = "/home/jovyan/lakehouse/models/volatility-rf-return-1pct-v1"
+            meta = json.loads((ROOT/"monitoring/forecast-metrics-return-1pct-v1.json").read_text(encoding="utf-8"))
+            clock = time.monotonic()
+            model = PipelineModel.load(path)
+            if model.uid != meta.get("model_uid") or meta.get("features") != RF_FEATURES or meta.get("target_kind") != RETURN_TARGET:
+                raise ValueError("Startup RF/report UID, ten-feature contract or return-1pct target differs")
+            args._forecast_models = {path:model}
+            LOG.info("RF_STARTUP_READY uid=%s seconds=%.3f; producer may start only after query readiness",model.uid,time.monotonic()-clock)
+
+
+        args._small_session = _small_session(spark)
+        if args.inline_snapshot:
+            _prepare_live_view(args._small_session, args)
+            LOG.info("LIVE_VIEW_READY pending_outcomes=%d", len(args._pending_outcomes))
 
         # Build the writers before scheduling any work. For bounded replay
         # each reader must start only after its upstream Delta commits finish.
@@ -907,9 +1136,15 @@ def main() -> None:
         stages = [(bronze_query, args.bronze_path), (silver_query, None), (gold_query, None)]
         if args.available_now:
             for writer, path in stages:
+                if stop_signal is not None:
+                    return
                 query = writer.trigger(availableNow=True).start(path)
                 queries.append(query)
-                query.awaitTermination()
+                while not query.awaitTermination(5):
+                    report_status(args.health_file, queries, "draining")
+                    if stop_signal is not None:
+                        LOG.info("Stop requested during bounded drain; preserving checkpoints")
+                        return
                 LOG.info("Drained %s: %s", query.name, query.lastProgress)
             print("PHASE6_AVAILABLE_NOW_COMPLETED")
             return
@@ -925,7 +1160,16 @@ def main() -> None:
         print(f"Alert Kafka topic: {args.alert_topic}")
         print("Press Ctrl+C to stop all three streaming queries gracefully.")
 
+        deadline = time.monotonic() + args.run_seconds if args.run_seconds else None
         while True:
+            if stop_signal is not None:
+                LOG.info("Stop requested (signal %s); preserving checkpoints", stop_signal)
+                report_status(args.health_file, queries, "stopped")
+                break
+            if deadline is not None and time.monotonic() >= deadline:
+                LOG.info("Bounded observation completed; stopping with checkpoints preserved")
+                report_status(args.health_file, queries, "stopped")
+                break
             report_status(args.health_file, queries, "running")
             # PySpark accepts seconds, unlike the JVM API.
             if spark.streams.awaitAnyTermination(15):
@@ -935,6 +1179,7 @@ def main() -> None:
         report_status(args.health_file, queries, "stopped")
         LOG.info("Stop requested; stopping streaming queries...")
     except Exception:
+        exit_state = "failed"
         report_status(args.health_file, queries, "failed")
         raise
     finally:
@@ -946,6 +1191,7 @@ def main() -> None:
                 broadcast.destroy()
             except Exception:
                 LOG.exception("Could not destroy model broadcast")
+        report_status(args.health_file, queries, exit_state)
         spark.stop()
 
 

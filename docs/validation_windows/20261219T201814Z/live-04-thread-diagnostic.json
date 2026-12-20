@@ -1,0 +1,28 @@
+{
+  "scope": "Single JVM thread dump; not a statistical profiler or an A/B latency guarantee",
+  "compiler_threads": [
+    {
+      "thread": "C2 CompilerThread0",
+      "cpu_ms": 188477.35,
+      "elapsed_seconds": 656.15
+    },
+    {
+      "thread": "C1 CompilerThread0",
+      "cpu_ms": 58859.56,
+      "elapsed_seconds": 656.14
+    }
+  ],
+  "observed_executor_activity": "Janino UnitCompiler / ClassLoaderIClassLoader while compiling generated SQL",
+  "heap_excerpt": [
+    " garbage-first heap   total 888832K, used 646541K [0x00000000a0000000, 0x0000000100000000)",
+    " Metaspace       used 230138K, committed 235008K, reserved 1310720K"
+  ],
+  "cgroup_observation": {
+    "oom": 0,
+    "oom_kill": 0,
+    "nr_periods": 33598,
+    "nr_throttled": 7392,
+    "throttled_usec": 403898431
+  },
+  "next_experiment": "Optional --disable-sql-codegen; identical business rules, same persistent checkpoints"
+}

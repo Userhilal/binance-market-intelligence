@@ -1,0 +1,19 @@
+{
+  "model_uid": "PipelineModel_07478c8b4a6e",
+  "tree_data_present": true,
+  "features": [
+    "log_return",
+    "abs_return",
+    "past_rv_5m",
+    "past_rv_15m",
+    "past_rv_60m",
+    "volume_change",
+    "trade_count_change",
+    "taker_buy_ratio",
+    "hour_sin",
+    "hour_cos"
+  ],
+  "holdout_rows": 157670,
+  "target_kind": "return-1pct",
+  "note": "Import verified through PipelineModel.load; full prediction replay is a separate check"
+}

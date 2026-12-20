@@ -60,6 +60,10 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Comma-separated symbols. Defaults to BINANCE_SYMBOLS or BTCUSDT,ETHUSDT.",
     )
+    parser.add_argument("--env-file", type=Path, help="Explicit isolated environment; overrides ambient variables when supplied")
+    parser.add_argument("--duration-seconds", type=int, default=0, help="Bounded observation before clean flush (0 = unlimited)")
+    parser.add_argument("--stop-file", type=Path, help="Cooperative local stop request; flush Kafka before exit")
+    parser.add_argument("--health-file", type=Path, help="Atomic public-trade heartbeat, without credentials")
     return parser.parse_args()
 
 
@@ -94,10 +98,24 @@ def validate_topic(bootstrap_servers: str, topic: str) -> None:
     )
 
 
+async def watch_control(stop_event, stop_file, publish_health, interval=1.0):
+    """A transient Windows file lock must not disable cooperative shutdown."""
+    while not stop_event.is_set():
+        if stop_file and stop_file.exists():
+            LOG.info("Cooperative stop requested; flushing Kafka")
+            stop_event.set()
+        try:
+            publish_health("running")
+        except OSError:
+            LOG.warning("Health publication failed; stop control remains active", exc_info=True)
+        if not stop_event.is_set():
+            await asyncio.sleep(interval)
+
+
 async def run() -> int:
     args = parse_args()
     configure_logging()
-    load_dotenv(ROOT_DIR / ".env", override=False)
+    load_dotenv(args.env_file or ROOT_DIR / ".env", override=args.env_file is not None)
 
     bootstrap_servers = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "127.0.0.1:9092")
     topic = os.getenv("KAFKA_TOPIC_REALTIME", "binance.trades.realtime.v1")
@@ -107,8 +125,8 @@ async def run() -> int:
 
     if not symbols or any(symbol not in {"BTCUSDT", "ETHUSDT"} for symbol in symbols):
         raise ValueError("BINANCE_SYMBOLS must contain BTCUSDT and/or ETHUSDT only")
-    if args.max_messages < 0 or args.log_every < 1:
-        raise ValueError("--max-messages must be >= 0 and --log-every must be >= 1")
+    if args.max_messages < 0 or args.log_every < 1 or args.duration_seconds < 0:
+        raise ValueError("--max-messages/--duration-seconds must be >= 0 and --log-every must be >= 1")
 
     validate_topic(bootstrap_servers, topic)
 
@@ -130,6 +148,9 @@ async def run() -> int:
     state: dict[str, int] = {"enqueued": 0, "delivered": 0, "failed": 0}
     stop_event = asyncio.Event()
     loop = asyncio.get_running_loop()
+    if args.duration_seconds:
+        loop.call_later(args.duration_seconds, stop_event.set)
+        LOG.info("Bounded observation: %d seconds before clean flush", args.duration_seconds)
 
     def request_stop(signum: int, _frame: Any) -> None:
         LOG.info("Stop requested (signal %s)", signum)
@@ -156,6 +177,29 @@ async def run() -> int:
                 message.offset(),
             )
 
+    last_events = {}
+    link = dict(websocket="connecting", reconnections=0, last_trade_utc=None)
+    def write_health(status):
+        if args.health_file:
+            record = dict(state=status, timestamp=datetime.now(timezone.utc).isoformat(),
+                          counters=dict(state), last_events=dict(last_events), **link)
+            args.health_file.parent.mkdir(parents=True, exist_ok=True)
+            pending = args.health_file.with_suffix('.pending')
+            pending.write_text(json.dumps(record)+'\n', encoding='utf-8')
+            pending.replace(args.health_file)
+
+    control_errors = []
+    control_task = asyncio.create_task(watch_control(stop_event, args.stop_file, write_health))
+    def control_finished(task):
+        if task.cancelled():
+            return
+        error = task.exception()
+        if error is not None:
+            control_errors.append(error)
+            LOG.error("Control task failed; stopping collection cleanly",
+                      exc_info=(type(error), error, error.__traceback__))
+            stop_event.set()
+    control_task.add_done_callback(control_finished)
     reconnect_delay = 1.0
     LOG.info(
         "Starting Binance stream | symbols=%s | topic=%s | broker=%s",
@@ -167,6 +211,9 @@ async def run() -> int:
 
     try:
         while not stop_event.is_set():
+            if args.stop_file and args.stop_file.exists():
+                stop_event.set()
+                break
             try:
                 async with websockets.connect(
                     websocket_url,
@@ -178,9 +225,13 @@ async def run() -> int:
                     max_size=2**20,
                 ) as websocket:
                     LOG.info("Connected to Binance Spot WebSocket")
+                    link["websocket"] = "connected"
                     reconnect_delay = 1.0
 
                     while not stop_event.is_set():
+                        if args.stop_file and args.stop_file.exists():
+                            stop_event.set()
+                            break
                         try:
                             raw_message = await asyncio.wait_for(
                                 websocket.recv(), timeout=1.0
@@ -200,6 +251,8 @@ async def run() -> int:
                         if event is None:
                             continue
 
+                        last_events[event["symbol"]] = event
+                        link["last_trade_utc"] = event["received_at_utc"]
                         payload = json.dumps(
                             event,
                             ensure_ascii=False,
@@ -219,7 +272,14 @@ async def run() -> int:
                                 producer.poll(0)
                                 break
                             except BufferError:
-                                producer.poll(0.5)
+                                # Kafka is slow or down: wait without freezing the heartbeat
+                                # or ignoring a stop request.
+                                producer.poll(0)
+                                if stop_event.is_set():
+                                    state["failed"] += 1
+                                    LOG.error("Stop requested while the Kafka queue was full; last trade not delivered")
+                                    break
+                                await asyncio.sleep(0.2)
 
                         if args.max_messages and state["enqueued"] >= args.max_messages:
                             LOG.info("Reached --max-messages=%d", args.max_messages)
@@ -229,6 +289,8 @@ async def run() -> int:
             except (WebSocketException, OSError, asyncio.TimeoutError) as exc:
                 if stop_event.is_set():
                     break
+                link["websocket"] = "reconnecting"
+                link["reconnections"] += 1
                 LOG.warning(
                     "WebSocket disconnected: %s. Reconnecting in %.1fs",
                     exc,
@@ -241,6 +303,8 @@ async def run() -> int:
                 reconnect_delay = min(reconnect_delay * 2, 60.0)
 
     finally:
+        control_task.cancel()
+        await asyncio.gather(control_task, return_exceptions=True)
         LOG.info("Flushing Kafka producer...")
         remaining = producer.flush(30)
         if remaining:
@@ -253,7 +317,14 @@ async def run() -> int:
             remaining,
         )
 
-    return 1 if state["failed"] or remaining else 0
+    for attempt in range(3):
+        try:
+            write_health("stopped")
+            break
+        except OSError:
+            LOG.warning("Stopped heartbeat could not be written (attempt %d/3)", attempt+1, exc_info=True)
+            await asyncio.sleep(0.1)
+    return 1 if state["failed"] or remaining or control_errors else 0
 
 
 def main() -> int:

@@ -2,6 +2,7 @@ param(
     [ValidateSet("Converge","Train","VerifyHoldout","RestoreModel","Recover","Refresh","Watch")] [string]$Step = "Refresh",
     [ValidateRange(15,3600)] [int]$PauseSeconds = 30,
     [ValidateRange(62,10080)] [int]$RecoveryMinutes = 1200,
+    [ValidateSet("return-1pct","realized-p90")] [string]$Target = "return-1pct",
     [switch]$PublishSuperset
 )
 $ErrorActionPreference = "Stop"
@@ -16,12 +17,13 @@ try {
     $Stream = "$Lake/gold/binance_candles_1m_v3"
     $Unified = "$Lake/gold/binance_unified_candles"
     $Recent = "$Lake/gold/binance_unified_recent_v1"
-    $Metrics = "$Root/monitoring/forecast-metrics.json"
-    $Model = "$Lake/models/volatility-rf-v1"
-    $Holdout = "$Lake/gold/binance_volatility_holdout_v1"
-    $Forecast = "$Lake/gold/binance_volatility_forecast_live_v1"
-    $Ledger = "$Lake/gold/binance_volatility_forecast_ledger_v1"
-    $Outcomes = "$Lake/gold/binance_volatility_outcomes_v1"
+    $Tag = if ($Target -eq "return-1pct") { "return-1pct-v1" } else { "v1" }
+    $Metrics = if ($Target -eq "return-1pct") { "$Root/monitoring/forecast-metrics-return-1pct-v1.json" } else { "$Root/monitoring/forecast-metrics.json" }
+    $Model = "$Lake/models/volatility-rf-$Tag"
+    $Holdout = "$Lake/gold/binance_volatility_holdout_$Tag"
+    $Forecast = "$Lake/gold/binance_volatility_forecast_live_$Tag"
+    $Ledger = "$Lake/gold/binance_volatility_forecast_ledger_$Tag"
+    $Outcomes = "$Lake/gold/binance_volatility_outcomes_$Tag"
     $Audit = "$Root/monitoring/convergence-recent.json"
     $Python = Join-Path $PSScriptRoot '.venv/Scripts/python.exe'
     function SparkJob {
@@ -42,10 +44,10 @@ try {
     }
     function Refresh {
         try { Recover } catch { Write-Warning $_ }
-        if (-not (Test-Path 'monitoring/forecast-metrics.json')) { throw 'No active RF metadata. Train (preferred) or RestoreModel before Refresh.' }
+        if (-not (Test-Path ($Metrics.Replace($Root, $PSScriptRoot)))) { throw 'No active RF metadata. Train (preferred) or RestoreModel before Refresh.' }
         $extra = @()
         if (Test-Path 'data/raw/recovery.jsonl') { $extra += @('--recovery-file', "$Root/data/raw/recovery.jsonl") }
-        SparkJob scripts/run_live_cycle.py --recent-minutes $RecoveryMinutes @extra
+        SparkJob scripts/run_live_cycle.py --artifact-tag $Tag --metrics $Metrics --recent-minutes $RecoveryMinutes @extra
         & $Python monitoring/superset/market.py export monitoring/snapshot.json monitoring/superset/output/market.csv --allow-empty
         if ($LASTEXITCODE -ne 0) { throw 'Superset CSV export failed' }
         if ($PublishSuperset) {
@@ -56,10 +58,11 @@ try {
     switch ($Step) {
         'Recover' { Recover }
         'Converge' { Converge }
-        'Train' { SparkJob machine_learning/forecast/train.py --historical-only --candles-path $Historical --model-path $Model --predictions-path $Holdout --report $Metrics }
-        'VerifyHoldout' { SparkJob machine_learning/forecast/verify_holdout.py --historical-path $Historical --model-path $Model --predictions-path $Holdout --metrics $Metrics --report "$Root/monitoring/holdout-verification.json" }
+        'Train' { SparkJob machine_learning/forecast/train.py --target $Target --historical-only --candles-path $Historical --model-path $Model --predictions-path $Holdout --report $Metrics }
+        'VerifyHoldout' { SparkJob machine_learning/forecast/verify_holdout.py --historical-path $Historical --model-path $Model --predictions-path $Holdout --metrics $Metrics --report "$Root/monitoring/holdout-verification-$Tag.json" }
         'RestoreModel' {
-            docker compose exec -T spark python scripts/restore_archived_rf.py --model-path $Model --report $Metrics
+            if ($Target -ne 'realized-p90') { throw 'Archived RF belongs to realized-p90; select -Target realized-p90 explicitly. It cannot restore return-1pct.' }
+            SparkJob scripts/restore_archived_rf.py --model-path $Model --report $Metrics
             if ($LASTEXITCODE -ne 0) { throw 'Archive restoration failed' }
         }
         'Refresh' { Refresh }

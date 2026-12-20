@@ -1,0 +1,21 @@
+Reviewed excerpts; complete local log preserved in live-03-pipeline.raw.log (ignored by Git).
+Starting complete Phase 6: Kafka -> Bronze -> Silver -> Gold -> ML alerts...
+PHASE6_PIPELINE_STARTED
+2026-12-19 21:49:32,497 | INFO | Silver micro-batch=14 | valid candidates=1087 | inserted=1087 | invalid Bronze rows=0
+2026-12-19 21:50:10,607 | INFO | Silver micro-batch=15 | valid candidates=9406 | inserted=9406 | invalid Bronze rows=0
+2026-12-19 21:50:38,598 | INFO | Silver micro-batch=16 | valid candidates=1119 | inserted=1119 | invalid Bronze rows=0
+2026-12-19 21:51:44,240 | INFO | Silver micro-batch=17 | valid candidates=1540 | inserted=1540 | invalid Bronze rows=0
+2026-12-19 21:53:19,349 | INFO | Silver micro-batch=18 | valid candidates=1515 | inserted=1515 | invalid Bronze rows=0
+2026-12-19 21:53:32,539 | INFO | Gold micro-batch=22 | feature rows scored=2 | anomaly alerts=0
+2026-12-19 21:54:04,863 | INFO | Silver micro-batch=19 | valid candidates=1719 | inserted=1719 | invalid Bronze rows=0
+2026-12-19 21:55:12,851 | INFO | Silver micro-batch=20 | valid candidates=1526 | inserted=1526 | invalid Bronze rows=0
+2026-12-19 21:55:45,619 | INFO | Silver micro-batch=21 | valid candidates=1811 | inserted=1811 | invalid Bronze rows=0
+2026-12-19 21:57:23,026 | INFO | Silver micro-batch=22 | valid candidates=1346 | inserted=1346 | invalid Bronze rows=0
+2026-12-19 21:58:38,713 | INFO | Silver micro-batch=23 | valid candidates=1678 | inserted=1678 | invalid Bronze rows=0
+2026-12-19 21:59:26,881 | INFO | Silver micro-batch=24 | valid candidates=4481 | inserted=4481 | invalid Bronze rows=0
+2026-12-19 21:59:27,623 | INFO | Gold micro-batch=24 | feature rows scored=16 | anomaly alerts=0
+2026-12-19 21:59:52,898 | INFO | Silver micro-batch=25 | valid candidates=1166 | inserted=1166 | invalid Bronze rows=0
+2026-12-19 22:00:18,127 | INFO | Silver micro-batch=26 | valid candidates=1519 | inserted=1519 | invalid Bronze rows=0
+2026-12-19 22:00:38,811 | INFO | Silver micro-batch=27 | valid candidates=196 | inserted=196 | invalid Bronze rows=0
+2026-12-19 22:01:17,887 | INFO | Silver micro-batch=28 | valid candidates=2250 | inserted=2250 | invalid Bronze rows=0
+2026-12-19 22:02:13,611 | INFO | Silver micro-batch=29 | valid candidates=2751 | inserted=2751 | invalid Bronze rows=0

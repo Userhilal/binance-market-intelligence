@@ -1,0 +1,2 @@
+{"target_container": "binance-consolide-spark-1", "matching_streaming_python_pids": [12549]}
+SIGINT_SENT_TO_PROJECT_STREAM_ONLY; existing checkpoints untouched

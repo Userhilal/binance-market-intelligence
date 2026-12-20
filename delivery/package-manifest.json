@@ -1,0 +1,432 @@
+{
+  "format": 1,
+  "package_file": "bmi-rc1-data-models.zip",
+  "period": "2025-12-01/2026-11-30",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT"
+  ],
+  "rows_per_symbol": 525600,
+  "target": "return-1pct",
+  "rf_uid": "PipelineModel_07478c8b4a6e",
+  "spark": "4.0.0",
+  "delta": "4.0.0",
+  "files": [
+    {
+      "path": "historical/2025-12/BTCUSDT/BTCUSDT-1m-2025-12.zip",
+      "size": 2154846,
+      "sha256": "7b47647352b01356dcd678a1438efb8baac03ed798785ed2179d428aab0cca9b"
+    },
+    {
+      "path": "historical/2025-12/BTCUSDT/BTCUSDT-1m-2025-12.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "ae2cd3e7eef11d29f204728071f6b8e67c15f83cb1cdf5cc87cd78573a63f0ed"
+    },
+    {
+      "path": "historical/2025-12/ETHUSDT/ETHUSDT-1m-2025-12.zip",
+      "size": 2079108,
+      "sha256": "57b653e4ff3558fae8d2e6da616c40e6cfad4002f131584f82ae7a80bd228293"
+    },
+    {
+      "path": "historical/2025-12/ETHUSDT/ETHUSDT-1m-2025-12.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "2aaa879181b7b2eb5f1e3bcd324bf890966e5e28fb00e207802345ef33387d40"
+    },
+    {
+      "path": "historical/2026-01/BTCUSDT/BTCUSDT-1m-2026-01.zip",
+      "size": 2127988,
+      "sha256": "d28b369da32a6ea84ba0af517b1847ab67b2fcc1e0e111c1b24d56ae07240cb9"
+    },
+    {
+      "path": "historical/2026-01/BTCUSDT/BTCUSDT-1m-2026-01.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "a0e0076d05b7a7de767c16fcdfb9172addfb7e03885e43e7bf7d79056db1c9e7"
+    },
+    {
+      "path": "historical/2026-01/ETHUSDT/ETHUSDT-1m-2026-01.zip",
+      "size": 2068379,
+      "sha256": "cadd060ab73bd03fee94708b78738144da76d007fc2170d8ad2cec678de7a654"
+    },
+    {
+      "path": "historical/2026-01/ETHUSDT/ETHUSDT-1m-2026-01.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "97549274ed2c36d4185e8131dc9530792177bf74f0af3484e8960a29b3b01f2a"
+    },
+    {
+      "path": "historical/2026-02/BTCUSDT/BTCUSDT-1m-2026-02.zip",
+      "size": 2021779,
+      "sha256": "cee2e913ed07e02834e2387c65ca430fe3576f620588bad8a02229238f385407"
+    },
+    {
+      "path": "historical/2026-02/BTCUSDT/BTCUSDT-1m-2026-02.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "ff5189e9d0a8f3da58c8fb2a4606935b234e05ed0ccdbb98e1692dea75276cbc"
+    },
+    {
+      "path": "historical/2026-02/ETHUSDT/ETHUSDT-1m-2026-02.zip",
+      "size": 1918913,
+      "sha256": "1ddb64d08739a40b7f66a37bccf5ca5fec58339c7f01e83311086116f41b445f"
+    },
+    {
+      "path": "historical/2026-02/ETHUSDT/ETHUSDT-1m-2026-02.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "78a7fc485a2e17240c0462e7bf9af6320e341aed1c693c432aed3fc7a27d4af7"
+    },
+    {
+      "path": "historical/2026-03/BTCUSDT/BTCUSDT-1m-2026-03.zip",
+      "size": 2213444,
+      "sha256": "a2c1e689d39aa7877e218f436f15162e9a4436778a377d32e9d9b81b081381cd"
+    },
+    {
+      "path": "historical/2026-03/BTCUSDT/BTCUSDT-1m-2026-03.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "62b4344e2e21996877699ef1fdf3514c68e9484f412719b39622126b3f3c4c0f"
+    },
+    {
+      "path": "historical/2026-03/ETHUSDT/ETHUSDT-1m-2026-03.zip",
+      "size": 2086704,
+      "sha256": "5747c9f1f76be7afbf9513d50ea65ff6e979fa9684c75a775b6974e64c751844"
+    },
+    {
+      "path": "historical/2026-03/ETHUSDT/ETHUSDT-1m-2026-03.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "837990685ac78838431e6eb93cb2574b74f86412d23f24e168cfde7cf155fd5a"
+    },
+    {
+      "path": "historical/2026-04/BTCUSDT/BTCUSDT-1m-2026-04.zip",
+      "size": 2088776,
+      "sha256": "318afd4f5acfbcfbb40fbe727a77eee8e9e7b54d8941589c78a32283d90b4a01"
+    },
+    {
+      "path": "historical/2026-04/BTCUSDT/BTCUSDT-1m-2026-04.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "4a15c1eec916a07547d4b0462cae9e0018f8892c62e9bd227c908354ff9db8a3"
+    },
+    {
+      "path": "historical/2026-04/ETHUSDT/ETHUSDT-1m-2026-04.zip",
+      "size": 1980853,
+      "sha256": "8a2f0a2907764827ca3c52416bd9357c5d6213f3816fadbd0515bf504ea75ffd"
+    },
+    {
+      "path": "historical/2026-04/ETHUSDT/ETHUSDT-1m-2026-04.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "b4a1e837e0c09a81c227b7c6105d3807fc13435ce531783f82485b06dd37ddc4"
+    },
+    {
+      "path": "historical/2026-05/BTCUSDT/BTCUSDT-1m-2026-05.zip",
+      "size": 2120776,
+      "sha256": "62983d93c35e26ec6c29116c629e443b7ddfe3d301aca83331ff58112199d8d0"
+    },
+    {
+      "path": "historical/2026-05/BTCUSDT/BTCUSDT-1m-2026-05.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "0fd9cf17e652daca79e44dc6fa7ea21a5de72699011e7704866cd6ad75c9ec98"
+    },
+    {
+      "path": "historical/2026-05/ETHUSDT/ETHUSDT-1m-2026-05.zip",
+      "size": 2023074,
+      "sha256": "bc0e625d18c0fa5378cecd0119aa20721b8830c24c3a55094f4c4c966ff8f710"
+    },
+    {
+      "path": "historical/2026-05/ETHUSDT/ETHUSDT-1m-2026-05.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "a18e879a464de3460ef5ebf2887cec050193d36f659183e0bcf7581d195d5b7b"
+    },
+    {
+      "path": "historical/2026-06/BTCUSDT/BTCUSDT-1m-2026-06.zip",
+      "size": 2092027,
+      "sha256": "c8e1d5e70b766dd2312fc9cd7085785bb25708e27e75c21a5a5aaba61a6d07f5"
+    },
+    {
+      "path": "historical/2026-06/BTCUSDT/BTCUSDT-1m-2026-06.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "1b97197f34f7e2794f3defa8e93ec2c02f1496303aec1aaf200ded1f3daf9741"
+    },
+    {
+      "path": "historical/2026-06/ETHUSDT/ETHUSDT-1m-2026-06.zip",
+      "size": 1996139,
+      "sha256": "770fdf44aac01dbe136e5b37a10501e57069af4048e76fbb3a3a2de2e9662934"
+    },
+    {
+      "path": "historical/2026-06/ETHUSDT/ETHUSDT-1m-2026-06.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "1bbfbfe9c06c57e6b74f4bfe329984ea1b2ce6601b068d4f018b831885c4ed92"
+    },
+    {
+      "path": "historical/2026-07/BTCUSDT/BTCUSDT-1m-2026-07.zip",
+      "size": 2112275,
+      "sha256": "3ef15c84353da48e1c7c5fd99b9751cb036bf8986ed47f7cd1be63359c0d4f6b"
+    },
+    {
+      "path": "historical/2026-07/BTCUSDT/BTCUSDT-1m-2026-07.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "e182119afc15ded08bb0292c56418c34e975bba38e6f7e80bde2597676ba976d"
+    },
+    {
+      "path": "historical/2026-07/ETHUSDT/ETHUSDT-1m-2026-07.zip",
+      "size": 2027161,
+      "sha256": "1ad273218d6c33fd62515198276f00c0656ae002c0d1d9ab10cca0f5d0f7adc2"
+    },
+    {
+      "path": "historical/2026-07/ETHUSDT/ETHUSDT-1m-2026-07.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "8ac6ab8a1ea1382dcf6fb4e2a4cd8e5235291a018e91f7a64ac09fc01d5537e7"
+    },
+    {
+      "path": "historical/2026-08/BTCUSDT/BTCUSDT-1m-2026-08.zip",
+      "size": 2084946,
+      "sha256": "acab442e02745177063031d402929703ae983715010064b40cf811c4beb843d4"
+    },
+    {
+      "path": "historical/2026-08/BTCUSDT/BTCUSDT-1m-2026-08.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "7e5beb54a36e7e7da778f844f93ea28a62daeaad94013c28a33715610fc7c3f6"
+    },
+    {
+      "path": "historical/2026-08/ETHUSDT/ETHUSDT-1m-2026-08.zip",
+      "size": 2005311,
+      "sha256": "f2f2fe8da85467fb8ec8185e07f16f3af9f4ebcb266633ba494e76ac73c40c0c"
+    },
+    {
+      "path": "historical/2026-08/ETHUSDT/ETHUSDT-1m-2026-08.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "96b91c6370bd2cd75e4f4f9587880cf813a73ac9fa70555622f819d443c2768d"
+    },
+    {
+      "path": "historical/2026-09/BTCUSDT/BTCUSDT-1m-2026-09.zip",
+      "size": 2054117,
+      "sha256": "7a021fb5981cfdb1a56457d68fa81360ab27350c981ddfe63112b2322df44b56"
+    },
+    {
+      "path": "historical/2026-09/BTCUSDT/BTCUSDT-1m-2026-09.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "62aba1c1ad38ef6f83cb623e5105326132e043bbc4d26d2987a105b843e13d7b"
+    },
+    {
+      "path": "historical/2026-09/ETHUSDT/ETHUSDT-1m-2026-09.zip",
+      "size": 1988611,
+      "sha256": "827b46043bdc877d542edf8ff178dc0411cfa166a56fa73f2f850ad06c951b50"
+    },
+    {
+      "path": "historical/2026-09/ETHUSDT/ETHUSDT-1m-2026-09.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "1ab39984743d8bf7829794a11da834b2d8f816917a5fecb6d84a1c4375f92767"
+    },
+    {
+      "path": "historical/2026-10/BTCUSDT/BTCUSDT-1m-2026-10.zip",
+      "size": 2111822,
+      "sha256": "17168f260306752e39177a6c038bb8952f52bf08ff20e36d8da6068732621f1c"
+    },
+    {
+      "path": "historical/2026-10/BTCUSDT/BTCUSDT-1m-2026-10.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "bf97a7ab3098fa96af0c738f53a0544ef50ba5786f5ef832b7b20c5f9e64e57d"
+    },
+    {
+      "path": "historical/2026-10/ETHUSDT/ETHUSDT-1m-2026-10.zip",
+      "size": 2032469,
+      "sha256": "bcbfb8f896ba57167f297e6529ce5bb73761500e3affcd47b9045bb0d5d6c833"
+    },
+    {
+      "path": "historical/2026-10/ETHUSDT/ETHUSDT-1m-2026-10.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "3a4d5015a544804cac794d7641d614a2d425328ee4e1a2528c5b0e6aa59adcbd"
+    },
+    {
+      "path": "historical/2026-11/BTCUSDT/BTCUSDT-1m-2026-11.zip",
+      "size": 2108275,
+      "sha256": "3df0dc85c91e2bbfa94ffeeb2ad8892361cd53321858765585f4dac472cf20ab"
+    },
+    {
+      "path": "historical/2026-11/BTCUSDT/BTCUSDT-1m-2026-11.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "70c15e39b523fd253c3f327be1763c3badbb2b0449679fff69719e0da48aa755"
+    },
+    {
+      "path": "historical/2026-11/ETHUSDT/ETHUSDT-1m-2026-11.zip",
+      "size": 1988239,
+      "sha256": "3289e7714d09646ee1e7febc5c2c68fe72e16aa1d2cd9a1e17771978ac31d427"
+    },
+    {
+      "path": "historical/2026-11/ETHUSDT/ETHUSDT-1m-2026-11.zip.CHECKSUM",
+      "size": 88,
+      "sha256": "ad0d49b36577934ccc5ea491684047d5e6dc9ee2ed8abcd4f1b5c448841235c4"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/metadata/._SUCCESS.crc",
+      "size": 8,
+      "sha256": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/metadata/.part-00000-274d93e0-972c-4445-9b99-72ecf5e10bf3-c000.txt.crc",
+      "size": 12,
+      "sha256": "bccfcd650221bb8a08bababf0dd9c6c112facd71d11dadae47cea45c62374539"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/metadata/_SUCCESS",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/metadata/part-00000-274d93e0-972c-4445-9b99-72ecf5e10bf3-c000.txt",
+      "size": 247,
+      "sha256": "8b600f104e56f2618ac7e701dd8e10ab358034f7b687617ba83c3d613b3aa3ad"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/0_VectorAssembler_4b335f42a2ee/metadata/._SUCCESS.crc",
+      "size": 8,
+      "sha256": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/0_VectorAssembler_4b335f42a2ee/metadata/.part-00000-0fbb600a-b021-437d-a2d1-4ba7e9f4b5c0-c000.txt.crc",
+      "size": 12,
+      "sha256": "059640beb937f2bb7f77d3977cd5adaf2d2e83782ff243f5b8864a0b86d0dd70"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/0_VectorAssembler_4b335f42a2ee/metadata/_SUCCESS",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/0_VectorAssembler_4b335f42a2ee/metadata/part-00000-0fbb600a-b021-437d-a2d1-4ba7e9f4b5c0-c000.txt",
+      "size": 431,
+      "sha256": "9a83284c13890edbbab61217ba46592f1a925ca17fb046886cfe2c0596c7b6a4"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/1_RandomForestClassifier_8ae76e0941e6/data/._SUCCESS.crc",
+      "size": 8,
+      "sha256": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/1_RandomForestClassifier_8ae76e0941e6/data/.part-00000-057e6e08-89a5-41c5-9109-f0b8d0b4ca47-c000.snappy.parquet.crc",
+      "size": 508,
+      "sha256": "ab2af75714d88a1fa649d240c630713fd2bcaf6e810d1e9ff86cff1c2b0b6db7"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/1_RandomForestClassifier_8ae76e0941e6/data/_SUCCESS",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/1_RandomForestClassifier_8ae76e0941e6/data/part-00000-057e6e08-89a5-41c5-9109-f0b8d0b4ca47-c000.snappy.parquet",
+      "size": 63596,
+      "sha256": "80cc7e52d1c14197ea0ff28cd5e4604b35eb725e292de5384fb9617d8ed3fb45"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/1_RandomForestClassifier_8ae76e0941e6/metadata/._SUCCESS.crc",
+      "size": 8,
+      "sha256": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/1_RandomForestClassifier_8ae76e0941e6/metadata/.part-00000-598c373a-324a-4a32-a003-7a3c853996ee-c000.txt.crc",
+      "size": 16,
+      "sha256": "8d6501feddd4f59a18df22c36c45d9eb6d856f0d2ba4c85da06ddf1287b81dd7"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/1_RandomForestClassifier_8ae76e0941e6/metadata/_SUCCESS",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/1_RandomForestClassifier_8ae76e0941e6/metadata/part-00000-598c373a-324a-4a32-a003-7a3c853996ee-c000.txt",
+      "size": 747,
+      "sha256": "1f12bbcf65f06697b4d445e60a9a84e08aee304d8e7966c9bd60cebb5c53e182"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/1_RandomForestClassifier_8ae76e0941e6/treesMetadata/._SUCCESS.crc",
+      "size": 8,
+      "sha256": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/1_RandomForestClassifier_8ae76e0941e6/treesMetadata/.part-00000-c684a9d2-cb8b-46e0-85d8-115e6d2c71c4-c000.snappy.parquet.crc",
+      "size": 60,
+      "sha256": "92af376b3ab5ce8650c48e95b7f1d3e9af7cf8dbf800a922bd7d8908ef9698ff"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/1_RandomForestClassifier_8ae76e0941e6/treesMetadata/_SUCCESS",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "lakehouse/models/volatility-rf-return-1pct-v1/stages/1_RandomForestClassifier_8ae76e0941e6/treesMetadata/part-00000-c684a9d2-cb8b-46e0-85d8-115e6d2c71c4-c000.snappy.parquet",
+      "size": 6314,
+      "sha256": "b830d4154c1cb46ee1f42753d18d7a071fe3aa314a6b792321f0041816da6a02"
+    },
+    {
+      "path": "lakehouse/gold/binance_volatility_holdout_return-1pct-v1/.part-00000-99a9ec48-bf6c-4c53-ab11-a4209886a4f8-c000.snappy.parquet.crc",
+      "size": 32,
+      "sha256": "b1fe5ba7c977a81514167aacaad00b060f0ce83fdea0bf5d21262a282b7b2c57"
+    },
+    {
+      "path": "lakehouse/gold/binance_volatility_holdout_return-1pct-v1/.part-00001-b11521f5-5709-40fb-8e41-e72110d85d76-c000.snappy.parquet.crc",
+      "size": 82316,
+      "sha256": "7cd8de1a65ef4e59b668da71988bae13b86bdc056658739b0cbfe2ed794ae309"
+    },
+    {
+      "path": "lakehouse/gold/binance_volatility_holdout_return-1pct-v1/.part-00006-2d4316fc-d973-4a34-93b3-410f79e8327b-c000.snappy.parquet.crc",
+      "size": 82676,
+      "sha256": "6bf3367b61d6d86b89707d95f1e88f06a22ee7db5c15bb516b4cae9b7067f652"
+    },
+    {
+      "path": "lakehouse/gold/binance_volatility_holdout_return-1pct-v1/_delta_log/.00000000000000000000.crc.crc",
+      "size": 72,
+      "sha256": "ef799db438f15797e357e89934e6133fdbc511dbbf481b27fd2bf7266f81f4dd"
+    },
+    {
+      "path": "lakehouse/gold/binance_volatility_holdout_return-1pct-v1/_delta_log/.00000000000000000000.json.crc",
+      "size": 76,
+      "sha256": "2b31696fb90dc8ad75d76ef1d0f6d349135f3bcba0424f8afb449f2d0d81ab86"
+    },
+    {
+      "path": "lakehouse/gold/binance_volatility_holdout_return-1pct-v1/_delta_log/00000000000000000000.crc",
+      "size": 8107,
+      "sha256": "1c9683a57140092a97fd2f9b8ccb92478acdf4e75eae60c0af1fe2b95e038b4c"
+    },
+    {
+      "path": "lakehouse/gold/binance_volatility_holdout_return-1pct-v1/_delta_log/00000000000000000000.json",
+      "size": 8361,
+      "sha256": "33368c51287ea74bbcfda866509f3a15a1a213db2cec5c234e91222702632fe1"
+    },
+    {
+      "path": "lakehouse/gold/binance_volatility_holdout_return-1pct-v1/part-00000-99a9ec48-bf6c-4c53-ab11-a4209886a4f8-c000.snappy.parquet",
+      "size": 2885,
+      "sha256": "c1e7e0e599e7b580c1ee5b98702bd1c019c5a2325295060dc69080e91b81dff7"
+    },
+    {
+      "path": "lakehouse/gold/binance_volatility_holdout_return-1pct-v1/part-00001-b11521f5-5709-40fb-8e41-e72110d85d76-c000.snappy.parquet",
+      "size": 10535267,
+      "sha256": "d386505604f2a556bc349bdd9287b75743c096c960912f39c82f16e0838e168d"
+    },
+    {
+      "path": "lakehouse/gold/binance_volatility_holdout_return-1pct-v1/part-00006-2d4316fc-d973-4a34-93b3-410f79e8327b-c000.snappy.parquet",
+      "size": 10581274,
+      "sha256": "ebe6e977aaa2c1b9eca2fc6df17bb00f27681068013eac4a40aef04b6c1a499b"
+    },
+    {
+      "path": "anomaly/btcusdt_anomaly_models.joblib",
+      "size": 4069143,
+      "sha256": "b6947306956a13c516b2a93bad37bf9301fd85f3272abb632a93d78026572437"
+    },
+    {
+      "path": "anomaly/ethusdt_anomaly_models.joblib",
+      "size": 3934327,
+      "sha256": "3f7afc02028aca021379b2cd369753ea9654f2832ab6f4e5ac26b9626f8f2afc"
+    },
+    {
+      "path": "reports/forecast-metrics-return-1pct-v1.json",
+      "size": 4156,
+      "sha256": "57c9db4c9592931e5602568b8b87236f41adfb57bf467e57725966167602e621"
+    }
+  ],
+  "excluded": [
+    "live trades",
+    "live candles/scores/alerts",
+    "live snapshots",
+    "Kafka data",
+    "streaming checkpoints",
+    "Python environments",
+    "secrets"
+  ],
+  "package_sha256": "e6b2673efdbecfc92174cc70990f0b21ab86b47eecad49cbc2ac79787cd4653f",
+  "package_bytes": 68351541
+}

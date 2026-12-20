@@ -1,0 +1,165 @@
+BTCUSDT 1 PASS  12 ZIP / CSV pairs, 525,600 minutes
+BTCUSDT 3 PASS  21 features recomputed, null counts match, 12 Spark checks recorded
+BTCUSDT 4 PASS  61 warm-up rows excluded, 525,539 prepared, chronological splits and rule alerts match
+ETHUSDT 1 PASS  12 ZIP / CSV pairs, 525,600 minutes
+ETHUSDT 3 PASS  21 features recomputed, null counts match, 12 Spark checks recorded
+ETHUSDT 4 PASS  61 warm-up rows excluded, 525,539 prepared, chronological splits and rule alerts match
+{
+  "scope": "Independent NumPy feature reconstruction and trusted Git bundles; not Spark feature parity or live validation",
+  "mismatching_month_detector_groups": 7,
+  "results": [
+    {
+      "symbol": "BTCUSDT",
+      "month": "2026-10",
+      "detector": "isolation_forest",
+      "rows": 35630,
+      "actual_alerts": 127,
+      "archived_alerts": 127,
+      "count_difference": 0,
+      "threshold": 0.6311584299177397,
+      "closest_threshold_distance": 2.4570810314816782e-05,
+      "scores_within_1e_minus7": 0,
+      "actual_quantiles": {
+        "0.5": 0.42490474845946546,
+        "0.95": 0.5169316092281063,
+        "0.99": 0.5857612902493861,
+        "0.995": 0.6172702488097278,
+        "0.999": 0.6738692500401153
+      }
+    },
+    {
+      "symbol": "BTCUSDT",
+      "month": "2026-10",
+      "detector": "minibatch_kmeans",
+      "rows": 35630,
+      "actual_alerts": 134,
+      "archived_alerts": 124,
+      "count_difference": 10,
+      "threshold": 2.930198807594928,
+      "closest_threshold_distance": 0.0022579038455892153,
+      "scores_within_1e_minus7": 0,
+      "actual_quantiles": {
+        "0.5": 1.0909593287561723,
+        "0.95": 1.763511112791155,
+        "0.99": 2.3711328737487496,
+        "0.995": 2.729162900938711,
+        "0.999": 4.409997266597208
+      }
+    },
+    {
+      "symbol": "BTCUSDT",
+      "month": "2026-11",
+      "detector": "isolation_forest",
+      "rows": 43200,
+      "actual_alerts": 268,
+      "archived_alerts": 300,
+      "count_difference": -32,
+      "threshold": 0.6311584299177397,
+      "closest_threshold_distance": 1.4699824400721262e-05,
+      "scores_within_1e_minus7": 0,
+      "actual_quantiles": {
+        "0.5": 0.4314496885401967,
+        "0.95": 0.5396013753689977,
+        "0.99": 0.6120036951929346,
+        "0.995": 0.6395388203466001,
+        "0.999": 0.6957436129633668
+      }
+    },
+    {
+      "symbol": "BTCUSDT",
+      "month": "2026-11",
+      "detector": "minibatch_kmeans",
+      "rows": 43200,
+      "actual_alerts": 642,
+      "archived_alerts": 615,
+      "count_difference": 27,
+      "threshold": 2.930198807594928,
+      "closest_threshold_distance": 0.0016279710801154756,
+      "scores_within_1e_minus7": 0,
+      "actual_quantiles": {
+        "0.5": 1.1682413039693564,
+        "0.95": 2.027702782370177,
+        "0.99": 3.3559955419878182,
+        "0.995": 4.330753279397622,
+        "0.999": 7.579106004445981
+      }
+    },
+    {
+      "symbol": "ETHUSDT",
+      "month": "2026-10",
+      "detector": "isolation_forest",
+      "rows": 35630,
+      "actual_alerts": 152,
+      "archived_alerts": 156,
+      "count_difference": -4,
+      "threshold": 0.6261027128349488,
+      "closest_threshold_distance": 1.9259153394957096e-05,
+      "scores_within_1e_minus7": 0,
+      "actual_quantiles": {
+        "0.5": 0.4243724831310478,
+        "0.95": 0.5126502810779703,
+        "0.99": 0.5852729815607672,
+        "0.995": 0.6191444657051037,
+        "0.999": 0.6852169869019956
+      }
+    },
+    {
+      "symbol": "ETHUSDT",
+      "month": "2026-10",
+      "detector": "minibatch_kmeans",
+      "rows": 35630,
+      "actual_alerts": 213,
+      "archived_alerts": 219,
+      "count_difference": -6,
+      "threshold": 2.903352913059946,
+      "closest_threshold_distance": 0.0016619712160421685,
+      "scores_within_1e_minus7": 0,
+      "actual_quantiles": {
+        "0.5": 1.1419383233838452,
+        "0.95": 1.8530016354654575,
+        "0.99": 2.5286408478617908,
+        "0.995": 3.081207287821162,
+        "0.999": 5.52171233199272
+      }
+    },
+    {
+      "symbol": "ETHUSDT",
+      "month": "2026-11",
+      "detector": "isolation_forest",
+      "rows": 43200,
+      "actual_alerts": 318,
+      "archived_alerts": 290,
+      "count_difference": 28,
+      "threshold": 0.6261027128349488,
+      "closest_threshold_distance": 5.307630578144096e-05,
+      "scores_within_1e_minus7": 0,
+      "actual_quantiles": {
+        "0.5": 0.4273467803340404,
+        "0.95": 0.5318930218603808,
+        "0.99": 0.6095567358011011,
+        "0.995": 0.6432141222445354,
+        "0.999": 0.6920172308001358
+      }
+    },
+    {
+      "symbol": "ETHUSDT",
+      "month": "2026-11",
+      "detector": "minibatch_kmeans",
+      "rows": 43200,
+      "actual_alerts": 602,
+      "archived_alerts": 568,
+      "count_difference": 34,
+      "threshold": 2.903352913059946,
+      "closest_threshold_distance": 0.0015470355734690244,
+      "scores_within_1e_minus7": 0,
+      "actual_quantiles": {
+        "0.5": 1.179649021802217,
+        "0.95": 2.0379749456767953,
+        "0.99": 3.2852812714282376,
+        "0.995": 4.270399593692153,
+        "0.999": 7.363062918970159
+      }
+    }
+  ]
+}
+EXIT_CODE=0

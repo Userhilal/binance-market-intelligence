@@ -1,0 +1,11 @@
+    data_origin     | count
+--------------------+-------
+ exchange_backfill  |  2000
+ historical_holdout |  2000
+ live_stream        |   324
+(3 rows)
+
+ can_select | can_insert | can_update | can_delete
+------------+------------+------------+------------
+ t          | f          | f          | f
+(1 row)

@@ -1,0 +1,109 @@
+START_UTC=2026-12-19T21:20:14.1246041Z
+Checking/creating Phase 6 Kafka topics...
+Creating/checking Phase 6 Kafka topics...
+WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+__consumer_offsets
+binance.anomalies.realtime.v1
+binance.trades.realtime.v1
+Starting complete Phase 6: Kafka -> Bronze -> Silver -> Gold -> ML alerts...
+Keep this process running. The Binance producer is started separately if needed.
+bash: line 1: set: -
+: invalid option
+set: usage: set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]
+WARNING: Using incubator modules: jdk.incubator.vector
+:: loading settings :: url = jar:file:/usr/local/spark-4.0.0-bin-hadoop3/jars/ivy-2.5.3.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /home/jovyan/.ivy2/cache
+The jars for the packages stored in: /home/jovyan/.ivy2/jars
+io.delta#delta-spark_2.13 added as a dependency
+org.apache.spark#spark-sql-kafka-0-10_2.13 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-b2f651a7-7a9b-4cf5-bf79-cd8ec93a3555;1.0
+	confs: [default]
+	found io.delta#delta-spark_2.13;4.0.0 in central
+	found io.delta#delta-storage;4.0.0 in central
+	found org.antlr#antlr4-runtime;4.13.1 in central
+	found org.apache.spark#spark-sql-kafka-0-10_2.13;4.0.0 in central
+	found org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.0.0 in central
+	found org.apache.kafka#kafka-clients;3.9.0 in central
+	found org.lz4#lz4-java;1.8.0 in central
+	found org.xerial.snappy#snappy-java;1.1.10.7 in central
+	found org.slf4j#slf4j-api;2.0.16 in central
+	found org.apache.hadoop#hadoop-client-runtime;3.4.1 in central
+	found org.apache.hadoop#hadoop-client-api;3.4.1 in central
+	found com.google.code.findbugs#jsr305;3.0.0 in central
+	found org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0 in central
+	found org.apache.commons#commons-pool2;2.12.0 in central
+:: resolution report :: resolve 3762ms :: artifacts dl 176ms
+	:: modules in use:
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	io.delta#delta-spark_2.13;4.0.0 from central in [default]
+	io.delta#delta-storage;4.0.0 from central in [default]
+	org.antlr#antlr4-runtime;4.13.1 from central in [default]
+	org.apache.commons#commons-pool2;2.12.0 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.4.1 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.4.1 from central in [default]
+	org.apache.kafka#kafka-clients;3.9.0 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.13;4.0.0 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.0.0 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.16 from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.7 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   14  |   0   |   0   |   0   ||   14  |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-b2f651a7-7a9b-4cf5-bf79-cd8ec93a3555
+	confs: [default]
+	0 artifacts copied, 14 already retrieved (0kB/72ms)
+26/12/19 21:20:55 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+usage: 03_run_phase6_pipeline.py [-h]
+                                 [--kafka-bootstrap-servers KAFKA_BOOTSTRAP_SERVERS]
+                                 [--input-topic INPUT_TOPIC]
+                                 [--alert-topic ALERT_TOPIC]
+                                 --bronze-path BRONZE_PATH
+                                 --bronze-checkpoint BRONZE_CHECKPOINT
+                                 --silver-path SILVER_PATH
+                                 --silver-checkpoint SILVER_CHECKPOINT
+                                 --gold-candles-path GOLD_CANDLES_PATH
+                                 --gold-scores-path GOLD_SCORES_PATH
+                                 --gold-alerts-path GOLD_ALERTS_PATH
+                                 --gold-checkpoint GOLD_CHECKPOINT
+                                 [--config CONFIG] [--model-dir MODEL_DIR]
+                                 [--historical-feature-path HISTORICAL_FEATURE_PATH]
+                                 [--bootstrap-minutes BOOTSTRAP_MINUTES]
+                                 [--bootstrap-max-age-hours BOOTSTRAP_MAX_AGE_HOURS]
+                                 [--watermark-delay WATERMARK_DELAY]
+                                 [--trigger-seconds TRIGGER_SECONDS]
+                                 [--run-seconds RUN_SECONDS]
+                                 [--recovery-file RECOVERY_FILE]
+                                 [--health-file HEALTH_FILE]
+                                 [--max-offsets-per-trigger MAX_OFFSETS_PER_TRIGGER]
+                                 [--starting-offsets {earliest,latest}]
+                                 [--data-origin {live_stream,historical_replay}]
+                                 [--available-now]
+03_run_phase6_pipeline.py: error: the following arguments are required: --bronze-path, --bronze-checkpoint, --silver-path, --silver-checkpoint, --gold-candles-path, --gold-scores-path, --gold-alerts-path, --gold-checkpoint
+26/12/19 21:21:01 INFO ShutdownHookManager: Shutdown hook called
+26/12/19 21:21:01 INFO ShutdownHookManager: Deleting directory /tmp/spark-4bd9bd9f-ccdf-41d7-a03d-3ebe671420f7
+bash: line 4: --input-topic: command not found
+bash: line 5: --alert-topic: command not found
+bash: line 6: --health-file: command not found
+bash: line 7: --bronze-path: command not found
+bash: line 8: --bronze-checkpoint: command not found
+bash: line 9: --silver-path: command not found
+bash: line 10: --silver-checkpoint: command not found
+bash: line 11: --gold-candles-path: command not found
+bash: line 12: --gold-scores-path: command not found
+bash: line 13: --gold-alerts-path: command not found
+bash: line 14: --gold-checkpoint: command not found
+bash: line 15: --config: command not found
+bash: line 16: --model-dir: command not found
+bash: line 17: --historical-feature-path: command not found
+bash: line 18: --starting-offsets: command not found
+bash: line 19: --trigger-seconds: command not found
+bash: line 21: --watermark-delay: command not found
+bash: line 22: --bootstrap-minutes: command not found
+bash: line 23: --bootstrap-max-age-hours: command not found
+OBSERVED_PROCESS_EXIT_CODE=1; embedded Docker Bash exit=127 (CRLF command failure)

@@ -1,0 +1,16 @@
+{
+  "install_exit": 0,
+  "start_exit": 0,
+  "first_demo_outer_shell_exit": 1,
+  "first_demo_gate_exit": 1,
+  "stop_exit": 0,
+  "resume_native_exit": 2,
+  "resume_gate_exit": 1,
+  "resume_driver_exit": 0,
+  "resume_producer_exit": 0,
+  "verify": 2,
+  "code_tested_commit": "589020e3dbe2b914e6f56c8ff5a8b392ef4953f5",
+  "main_merged": false,
+  "persisted_verifier_exit": 0,
+  "finished_utc": "2026-12-20T04:29:33.384413+00:00"
+}

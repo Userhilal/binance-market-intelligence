@@ -1,0 +1,11 @@
+Reviewed excerpts; full original preserved locally in live-06-drain.raw.log (ignored by Git).
+26/12/19 22:43:35 ERROR Inbox: Ignoring error
+Caused by: java.lang.NullPointerException: Cannot invoke "org.apache.spark.storage.BlockManagerId.executorId()" because "idWithoutTopologyInfo" is null
+2026-12-19 22:47:17,388 | INFO | Silver micro-batch=37 | valid candidates=1672 | inserted=0 | invalid Bronze rows=0
+2026-12-19 22:48:08,056 | INFO | Silver micro-batch=38 | valid candidates=7418 | inserted=7418 | invalid Bronze rows=0
+2026-12-19 22:51:23,392 | INFO | Gold micro-batch=26 | feature rows scored=14 | anomaly alerts=0
+2026-12-19 22:52:14,452 | WARNING | Gold micro-batch=28 | isolated questionable candles at /home/jovyan/lakehouse/gold/binance_candles_1m_v3_quarantine
+2026-12-19 22:54:29,543 | INFO | Gold micro-batch=28 | feature rows scored=76 | anomaly alerts=1
+PHASE6_AVAILABLE_NOW_COMPLETED
+END_UTC=2026-12-19T22:54:36.8383324Z
+EXIT_CODE=0

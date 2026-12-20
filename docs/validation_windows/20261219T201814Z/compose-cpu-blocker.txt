@@ -1,0 +1,1 @@
+Initial docker compose up exit=1: Error response from daemon: range of CPUs is from 0.01 to 3.00, as there are only 3 CPUs available. Spark declared cpus=4.0; corrected to 2.0 matching local[2] wrapper.

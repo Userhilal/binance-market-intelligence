@@ -1,0 +1,3 @@
+Reviewed result excerpts; complete local output preserved in spark-runtime-probe.raw.log (ignored by Git).
+DRIVER_WORKER_ARTIFACT_PROBE_PASS; historical parity not exercised
+EXIT_CODE=0

@@ -1,0 +1,46 @@
+{
+  "state": "running",
+  "stop_protocol": "signal-flag-v1",
+  "timestamp": "2026-12-20T03:30:56.049557+00:00",
+  "queries": {
+    "binance_phase6_silver_to_gold_ml": {
+      "active": true,
+      "query_id": "7136a69a-430a-4cda-bb65-6acc7257b8e4",
+      "run_id": "951c3c40-45b8-40f0-aff7-2551f93c41b5",
+      "batch_id": 17,
+      "input_rows": 0,
+      "processed_rows_per_second": 0.0,
+      "watermark": "2026-12-20T03:21:37.962Z",
+      "max_event_time": null,
+      "rows_per_second": 0.0,
+      "batch_ms": 21,
+      "late_rows": 0
+    },
+    "binance_phase6_bronze_to_silver": {
+      "active": true,
+      "query_id": "b91ce671-2413-4c28-8e57-4727a602d087",
+      "run_id": "94dc99ef-e6c9-4e17-ad5e-c363e158679d",
+      "batch_id": 13,
+      "input_rows": 0,
+      "processed_rows_per_second": 0.0,
+      "watermark": null,
+      "max_event_time": null,
+      "rows_per_second": 0.0,
+      "batch_ms": 40,
+      "late_rows": 0
+    },
+    "binance_phase6_kafka_to_bronze": {
+      "active": true,
+      "query_id": "3b74f7e9-5995-4378-bf0a-0fb0a45edff5",
+      "run_id": "f9695041-4e4d-490d-85ed-9d8b3a6ed9a9",
+      "batch_id": 30,
+      "input_rows": 0,
+      "processed_rows_per_second": 0.0,
+      "watermark": null,
+      "max_event_time": null,
+      "rows_per_second": 0.0,
+      "batch_ms": 19,
+      "late_rows": 0
+    }
+  }
+}

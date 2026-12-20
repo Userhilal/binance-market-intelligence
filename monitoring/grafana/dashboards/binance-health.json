@@ -2,13 +2,137 @@
   "title": "Binance · État des données",
   "uid": "binance-health",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 4,
   "refresh": "30s",
   "time": {
     "from": "now-1h",
     "to": "now"
   },
   "panels": [
+    {
+      "id": 100,
+      "type": "stat",
+      "title": "Collecte Binance · état actuel",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "2 * (max(binance_producer_running) * (max(binance_snapshot_age_seconds) <= bool 300) * min(binance_stream_active) * (max(binance_stream_health_age_seconds) <= bool 90) * (max(binance_live_candle_age_seconds) <= bool 300)) + (1 - max(binance_producer_explicitly_stopped)) * (1 - (max(binance_producer_running) * (max(binance_snapshot_age_seconds) <= bool 300) * min(binance_stream_active) * (max(binance_stream_health_age_seconds) <= bool 90) * (max(binance_live_candle_age_seconds) <= bool 300)))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Indisponible",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Collecte arrêtée",
+                  "color": "gray"
+                },
+                "1": {
+                  "text": "En retard / heartbeat absent",
+                  "color": "orange"
+                },
+                "2": {
+                  "text": "Données actuelles",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 102,
+      "type": "stat",
+      "title": "Dernière publication · UTC",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * binance_snapshot_generated_timestamp_seconds"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "noValue": "Indisponible",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 101,
+      "type": "text",
+      "title": "Comment lire cette application · UTC",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 6
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Période : sélecteur en haut à droite, heures UTC. Actualisation : 30 s.**\n\nLive = transactions WebSocket réellement reçues. exchange_backfill = bougies REST de contexte/réparation ; historical_holdout = test enregistré. Une requête active ne garantit pas des résultats frais. Le statut « données actuelles » exige aussi une publication et des bougies récentes.\n\nUn risque vide signifie qu’aucune prévision recevable n’est publiée avant son échéance de cinq minutes ; zéro alerte peut être normal. Aucun ordre de trading."
+      }
+    },
     {
       "type": "timeseries",
       "id": 1,
@@ -17,7 +141,7 @@
         "w": 12,
         "h": 8,
         "x": 0,
-        "y": 0
+        "y": 6
       },
       "datasource": {
         "type": "prometheus",
@@ -44,7 +168,7 @@
         "w": 12,
         "h": 8,
         "x": 12,
-        "y": 0
+        "y": 6
       },
       "datasource": {
         "type": "prometheus",
@@ -71,7 +195,7 @@
         "w": 12,
         "h": 8,
         "x": 0,
-        "y": 8
+        "y": 14
       },
       "datasource": {
         "type": "prometheus",
@@ -98,7 +222,7 @@
         "w": 12,
         "h": 8,
         "x": 12,
-        "y": 8
+        "y": 14
       },
       "datasource": {
         "type": "prometheus",
@@ -125,7 +249,7 @@
         "w": 12,
         "h": 8,
         "x": 0,
-        "y": 16
+        "y": 22
       },
       "datasource": {
         "type": "prometheus",
@@ -153,7 +277,7 @@
         "w": 12,
         "h": 8,
         "x": 12,
-        "y": 16
+        "y": 22
       },
       "datasource": {
         "type": "prometheus",
@@ -181,7 +305,7 @@
         "w": 12,
         "h": 8,
         "x": 0,
-        "y": 24
+        "y": 30
       },
       "datasource": {
         "type": "prometheus",
@@ -209,7 +333,7 @@
         "w": 12,
         "h": 8,
         "x": 12,
-        "y": 24
+        "y": 30
       },
       "datasource": {
         "type": "prometheus",
@@ -237,7 +361,7 @@
         "w": 12,
         "h": 8,
         "x": 0,
-        "y": 32
+        "y": 38
       },
       "datasource": {
         "type": "prometheus",
@@ -256,6 +380,107 @@
         },
         "overrides": []
       }
+    },
+    {
+      "id": 110,
+      "type": "stat",
+      "title": "WebSocket Binance",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 38,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "binance_websocket_connected"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Déconnecté / arrêté",
+                  "color": "orange"
+                },
+                "1": {
+                  "text": "Connecté",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 111,
+      "type": "stat",
+      "title": "Contexte officiel REST",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 38,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "binance_context_degraded"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "À jour",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "Dégradé : scoring refusé si des minutes manquent",
+                  "color": "orange"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "textMode": "value"
+      }
     }
-  ]
+  ],
+  "timezone": "utc"
 }

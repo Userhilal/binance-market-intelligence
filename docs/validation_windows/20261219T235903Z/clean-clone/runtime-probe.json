@@ -1,0 +1,82 @@
+{
+  "driver": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scipy": "1.15.3",
+    "sklearn": "1.7.1",
+    "joblib": "1.5.1",
+    "numba": "0.61.2",
+    "pyspark": "4.0.0",
+    "delta-spark": "4.0.0"
+  },
+  "workers": [
+    {
+      "numpy": "2.2.6",
+      "pandas": "2.2.3",
+      "scipy": "1.15.3",
+      "sklearn": "1.7.1",
+      "joblib": "1.5.1",
+      "numba": "0.61.2",
+      "pyspark": "4.0.0",
+      "delta-spark": "4.0.0"
+    },
+    {
+      "numpy": "2.2.6",
+      "pandas": "2.2.3",
+      "scipy": "1.15.3",
+      "sklearn": "1.7.1",
+      "joblib": "1.5.1",
+      "numba": "0.61.2",
+      "pyspark": "4.0.0",
+      "delta-spark": "4.0.0"
+    }
+  ],
+  "bundles": {
+    "BTCUSDT": {
+      "features": [
+        "ml__log_return_1m",
+        "ml__abs_log_return",
+        "ml__volume_change_1m",
+        "ml__trades_change_1m",
+        "ml__taker_buy_ratio",
+        "ml__hour_sin",
+        "ml__hour_cos",
+        "ml__volatility_5m",
+        "ml__volatility_15m",
+        "ml__volatility_60m",
+        "ml__return_zscore_60m",
+        "ml__volume_zscore_5m",
+        "ml__volume_zscore_15m",
+        "ml__volume_zscore_60m",
+        "ml__trades_zscore_5m",
+        "ml__trades_zscore_15m",
+        "ml__trades_zscore_60m"
+      ],
+      "iforest_threshold": 0.6311584299177397,
+      "kmeans_threshold": 2.930198807594928
+    },
+    "ETHUSDT": {
+      "features": [
+        "ml__log_return_1m",
+        "ml__abs_log_return",
+        "ml__volume_change_1m",
+        "ml__trades_change_1m",
+        "ml__taker_buy_ratio",
+        "ml__hour_sin",
+        "ml__hour_cos",
+        "ml__volatility_5m",
+        "ml__volatility_15m",
+        "ml__volatility_60m",
+        "ml__return_zscore_60m",
+        "ml__volume_zscore_5m",
+        "ml__volume_zscore_15m",
+        "ml__volume_zscore_60m",
+        "ml__trades_zscore_5m",
+        "ml__trades_zscore_15m",
+        "ml__trades_zscore_60m"
+      ],
+      "iforest_threshold": 0.6261027128349488,
+      "kmeans_threshold": 2.903352913059946
+    }
+  }
+}

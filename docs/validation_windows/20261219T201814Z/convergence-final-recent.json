@@ -1,0 +1,43 @@
+{
+  "generated_at_utc": "2026-12-19T23:03:07.520461+00:00",
+  "historical_delta_version": 0,
+  "stream_delta_version": 8,
+  "replay_enabled": false,
+  "recent_minutes": 1200,
+  "sources": [
+    {
+      "symbol": "BTCUSDT",
+      "data_origin": "live_stream",
+      "count": 54
+    },
+    {
+      "symbol": "ETHUSDT",
+      "data_origin": "exchange_backfill",
+      "count": 1143
+    },
+    {
+      "symbol": "BTCUSDT",
+      "data_origin": "exchange_backfill",
+      "count": 1143
+    },
+    {
+      "symbol": "ETHUSDT",
+      "data_origin": "live_stream",
+      "count": 54
+    }
+  ],
+  "overlapping_keys_resolved": 0,
+  "missing_minutes_preserved": {
+    "BTCUSDT": 0,
+    "ETHUSDT": 0
+  },
+  "recovery": {
+    "rows": {
+      "ETHUSDT": 1200,
+      "BTCUSDT": 1200
+    },
+    "overlap": 108,
+    "disagreements": 0,
+    "disagreement_key_sample": []
+  }
+}

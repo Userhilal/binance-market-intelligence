@@ -78,3 +78,26 @@ checkpoints/
 *.zip
 *.bin
 *.log
+
+monitoring/forecast-metrics-return-1pct-v1.json
+
+monitoring/holdout-verification-*.json
+monitoring/live-outcomes-*.json
+
+# Source code, not generated lakehouse data
+!analytics/lakehouse/
+!analytics/lakehouse/*.py
+
+# Unusable full-page browser capture retained locally; viewport proofs are committed.
+docs/validation_windows/20261219T201814Z/captures/superset-market-full.jpg
+
+.delivery/
+!delivery/artifacts/bmi-rc1-data-models.zip
+monitoring/superset/output/bootstrap-local.json
+
+monitoring/producer-health.json
+monitoring/producer-health.pending
+monitoring/live-cycle-timing.json
+monitoring/live-cycle-timing.pending
+monitoring/context-health.json
+monitoring/context-health.tmp

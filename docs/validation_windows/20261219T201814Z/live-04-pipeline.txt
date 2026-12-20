@@ -1,0 +1,11 @@
+Reviewed excerpts; complete local log preserved in live-04-pipeline.raw.log (ignored by Git).
+Starting complete Phase 6: Kafka -> Bronze -> Silver -> Gold -> ML alerts...
+PHASE6_PIPELINE_STARTED
+2026-12-19 22:13:38,505 | INFO | Silver micro-batch=30 | valid candidates=989 | inserted=0 | invalid Bronze rows=0
+2026-12-19 22:15:44,525 | INFO | Silver micro-batch=31 | valid candidates=5740 | inserted=5740 | invalid Bronze rows=0
+2026-12-19 22:19:22,460 | INFO | Silver micro-batch=32 | valid candidates=32761 | inserted=32761 | invalid Bronze rows=0
+2026-12-19 22:21:49,734 | INFO | Silver micro-batch=33 | valid candidates=2952 | inserted=2952 | invalid Bronze rows=0
+2026-12-19 22:22:22,776 | INFO | Stop requested (signal 15); preserving checkpoints
+EXIT_CODE=0
+No completed Gold batch progress observed during this run; clean stop exit 0 in live-04-clean-stop.txt.
+Thread-dump diagnostic: live-04-thread-diagnostic.json.

@@ -1,0 +1,3 @@
+binance-consolide-spark-run-f57d080483d3 1.409GiB / 4GiB 212.71%
+binance-consolide-spark-1 135.1MiB / 4GiB 0.01%
+binance-consolide-kafka-1 381.5MiB / 1GiB 9.50%

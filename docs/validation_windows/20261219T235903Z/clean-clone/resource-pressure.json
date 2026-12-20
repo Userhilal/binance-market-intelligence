@@ -1,0 +1,8 @@
+{
+  "/proc/pressure/cpu": "some avg10=81.84 avg60=73.16 avg300=68.87 total=11182002000\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+  "/proc/pressure/memory": "some avg10=0.00 avg60=0.00 avg300=0.32 total=164677399\nfull avg10=0.00 avg60=0.00 avg300=0.04 total=66274250\n",
+  "/sys/fs/cgroup/cpu.stat": "usage_usec 2375751158\nuser_usec 1986522134\nsystem_usec 389229024\nnice_usec 0\nnr_periods 21562\nnr_throttled 2835\nthrottled_usec 131429394\nnr_bursts 0\nburst_usec 0\n",
+  "/sys/fs/cgroup/memory.events": "low 0\nhigh 0\nmax 1968\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "/sys/fs/cgroup/memory.current": "1849561088\n",
+  "timestamp": "2026-12-20T03:44:40.973722+00:00"
+}

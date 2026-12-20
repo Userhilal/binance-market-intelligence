@@ -1,0 +1,40 @@
+{
+  "streaming": {
+    "tests": 17,
+    "exit_code": 0
+  },
+  "spark_convergence": {
+    "tests": 5,
+    "seconds": 255.078,
+    "exit_code": 0
+  },
+  "regression_before_fix": {
+    "tests": 1,
+    "exit_code": 1,
+    "assertion": "101.0 != 100.0"
+  },
+  "package": {
+    "members": 81,
+    "bytes": 68351541,
+    "all_sha256_verified": true,
+    "sha256": "e6b2673efdbecfc92174cc70990f0b21ab86b47eecad49cbc2ac79787cd4653f"
+  },
+  "initial_main_before_long_path_regression": {
+    "tests": 39,
+    "exit_code": 0
+  },
+  "current_main": {
+    "tests": 40,
+    "exit_code": 0
+  },
+  "current_streaming": {
+    "tests": 17,
+    "exit_code": 0
+  },
+  "code_frozen_github_tests": {
+    "commit": "589020e",
+    "main": 40,
+    "streaming": 17,
+    "exit_code": 0
+  }
+}

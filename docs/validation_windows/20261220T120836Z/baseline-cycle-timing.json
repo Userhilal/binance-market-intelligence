@@ -1,0 +1,29 @@
+{
+  "updated_at_utc": "2026-12-20T12:28:02.730933+00:00",
+  "stages": [
+    {
+      "stage": "analytics.lakehouse.04_publish_unified_candles",
+      "started_at_utc": "2026-12-20T12:19:05.851758+00:00",
+      "ended_at_utc": "2026-12-20T12:24:34.061549+00:00",
+      "seconds": 328.299
+    },
+    {
+      "stage": "machine_learning.forecast.score",
+      "started_at_utc": "2026-12-20T12:24:34.139033+00:00",
+      "ended_at_utc": "2026-12-20T12:26:33.414871+00:00",
+      "seconds": 119.307
+    },
+    {
+      "stage": "machine_learning.forecast.evaluate_live",
+      "started_at_utc": "2026-12-20T12:26:33.435411+00:00",
+      "ended_at_utc": "2026-12-20T12:27:11.164725+00:00",
+      "seconds": 37.738
+    },
+    {
+      "stage": "monitoring.export_snapshot",
+      "started_at_utc": "2026-12-20T12:27:11.214173+00:00",
+      "ended_at_utc": "2026-12-20T12:28:02.730851+00:00",
+      "seconds": 51.536
+    }
+  ]
+}

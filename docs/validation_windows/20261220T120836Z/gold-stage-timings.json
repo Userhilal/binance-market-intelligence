@@ -1,0 +1,77 @@
+[
+  {
+    "batch": 30,
+    "stage": "coverage_and_quarantine",
+    "seconds": 77.389
+  },
+  {
+    "batch": 30,
+    "stage": "candle_delta_merge",
+    "seconds": 26.73
+  },
+  {
+    "batch": 30,
+    "stage": "context_plan_and_recovery_validation",
+    "seconds": 39.493
+  },
+  {
+    "batch": 30,
+    "stage": "prospective_rf",
+    "seconds": 211.494
+  },
+  {
+    "batch": 30,
+    "stage": "anomaly_features_and_inference",
+    "seconds": 157.156
+  },
+  {
+    "batch": 30,
+    "stage": "scores_alerts_delta_and_kafka",
+    "seconds": 160.835
+  },
+  {
+    "batch": 32,
+    "stage": "coverage_and_quarantine",
+    "seconds": 50.562
+  },
+  {
+    "batch": 32,
+    "stage": "candle_delta_merge",
+    "seconds": 53.264
+  },
+  {
+    "batch": 32,
+    "stage": "context_plan_and_recovery_validation",
+    "seconds": 18.613
+  },
+  {
+    "batch": 32,
+    "stage": "prospective_rf",
+    "seconds": 86.569
+  },
+  {
+    "batch": 32,
+    "stage": "anomaly_features_and_inference",
+    "seconds": 47.035
+  },
+  {
+    "batch": 32,
+    "stage": "scores_alerts_delta_and_kafka",
+    "seconds": 23.838
+  },
+  {
+    "batch": 34,
+    "stage": "coverage_and_quarantine",
+    "seconds": 11.872
+  },
+  {
+    "batch": 34,
+    "stage": "candle_delta_merge",
+    "seconds": 32.211
+  },
+  {
+    "batch": 34,
+    "stage": "context_plan_and_recovery_validation",
+    "seconds": 5.749
+  }
+]

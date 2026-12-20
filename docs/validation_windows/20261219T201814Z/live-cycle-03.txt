@@ -1,0 +1,61 @@
+Reviewed excerpts; full original preserved locally in live-cycle-03.raw.log (ignored by Git).
+{
+  "generated_at_utc": "2026-12-19T23:03:07.520461+00:00",
+  "historical_delta_version": 0,
+  "stream_delta_version": 8,
+  "replay_enabled": false,
+  "recent_minutes": 1200,
+  "sources": [
+    {
+      "symbol": "BTCUSDT",
+      "data_origin": "live_stream",
+      "count": 54
+    },
+    {
+      "symbol": "ETHUSDT",
+      "data_origin": "exchange_backfill",
+      "count": 1143
+    },
+    {
+      "symbol": "BTCUSDT",
+      "data_origin": "exchange_backfill",
+      "count": 1143
+    },
+    {
+      "symbol": "ETHUSDT",
+      "data_origin": "live_stream",
+      "count": 54
+    }
+  ],
+  "overlapping_keys_resolved": 0,
+  "missing_minutes_preserved": {
+    "BTCUSDT": 0,
+    "ETHUSDT": 0
+  },
+  "recovery": {
+    "rows": {
+      "ETHUSDT": 1200,
+      "BTCUSDT": 1200
+    },
+    "overlap": 108,
+    "disagreements": 0,
+    "disagreement_key_sample": []
+  }
+}
+FORECAST_NOT_AVAILABLE: no eligible forecast remains; inspect candle continuity, source provenance, inference delay and the five-minute deadline.
+BINANCE_FORECAST_SNAPSHOT 0 live_stream
+BINANCE_DASHBOARD_SNAPSHOT_WRITTEN 1108 real candles
+{"generated_at": "2026-12-19T23:04:53.197009+00:00", "status": "no_matched_outcomes", "ledger_rows": 0, "outcome_rows": 0, "groups": [], "note": "Missing, revised-input or incomplete windows are not labeled. Delayed inference is not full five-minute lead time."}
+SUPERSET_MEASURES_EXPORTED 4324
+BEGIN
+SET
+TRUNCATE TABLE
+COPY 4324
+COMMIT
+ real_snapshot_rows
+--------------------
+               4324
+(1 row)
+
+END_UTC=2026-12-19T23:05:09.4670955Z
+EXIT_CODE=0

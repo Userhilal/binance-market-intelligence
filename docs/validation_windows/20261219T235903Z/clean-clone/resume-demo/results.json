@@ -1,0 +1,26 @@
+{
+  "bronze": 54717,
+  "silver": 54717,
+  "candles": 18,
+  "scores": 18,
+  "alerts": 0,
+  "bronze_by_symbol": {
+    "BTCUSDT": 37162,
+    "ETHUSDT": 17555
+  },
+  "silver_by_symbol": {
+    "BTCUSDT": 37162,
+    "ETHUSDT": 17555
+  },
+  "candles_by_symbol": {
+    "BTCUSDT": 9,
+    "ETHUSDT": 9
+  },
+  "new_producer_delivered": 8762,
+  "new_producer_failed": 0,
+  "new_producer_remaining": 0,
+  "initial_producer_delivered": 45955,
+  "observed_total_delivered": 54717,
+  "official_rest_parity_pass": true,
+  "persisted_verifier_pass": true
+}

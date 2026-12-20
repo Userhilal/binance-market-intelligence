@@ -1,0 +1,86 @@
+{
+  "scope": "Actual pre-fit audit; not model performance",
+  "split_clock_audit_utc": [
+    {
+      "symbol": "BTCUSDT",
+      "split": "test",
+      "min_open_time": "2026-10-07T06:00:00",
+      "max_open_time": "2026-11-30T23:54:00",
+      "max_outcome_due_at": "2026-12-01T00:00:00"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "split": "train",
+      "min_open_time": "2025-12-01T01:00:00",
+      "max_open_time": "2026-08-14T11:54:00",
+      "max_outcome_due_at": "2026-08-14T12:00:00"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "split": "validation",
+      "min_open_time": "2026-08-14T12:00:00",
+      "max_open_time": "2026-10-07T05:54:00",
+      "max_outcome_due_at": "2026-10-07T06:00:00"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "test",
+      "min_open_time": "2026-10-07T06:00:00",
+      "max_open_time": "2026-11-30T23:54:00",
+      "max_outcome_due_at": "2026-12-01T00:00:00"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "train",
+      "min_open_time": "2025-12-01T01:00:00",
+      "max_open_time": "2026-08-14T11:54:00",
+      "max_outcome_due_at": "2026-08-14T12:00:00"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "validation",
+      "min_open_time": "2026-08-14T12:00:00",
+      "max_open_time": "2026-10-07T05:54:00",
+      "max_outcome_due_at": "2026-10-07T06:00:00"
+    }
+  ],
+  "label_counts_by_symbol_split": [
+    {
+      "symbol": "BTCUSDT",
+      "split": "test",
+      "rows": 78835,
+      "positives": 92.0
+    },
+    {
+      "symbol": "BTCUSDT",
+      "split": "train",
+      "rows": 369295,
+      "positives": 354.0
+    },
+    {
+      "symbol": "BTCUSDT",
+      "split": "validation",
+      "rows": 77395,
+      "positives": 54.0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "test",
+      "rows": 78835,
+      "positives": 295.0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "train",
+      "rows": 369295,
+      "positives": 1218.0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "validation",
+      "rows": 77395,
+      "positives": 136.0
+    }
+  ],
+  "fit_rows": 148012
+}

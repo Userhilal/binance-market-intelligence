@@ -1,0 +1,6 @@
+Reviewed excerpts; complete local log preserved in grafana-images.raw.log (ignored by Git).
+ Image grafana/grafana:12.1.1 Pulling
+ Image prom/prometheus:v3.5.0 Pulling
+ Image prom/prometheus:v3.5.0 Pulled
+ Image grafana/grafana:12.1.1 Pulled
+EXIT_CODE=0
