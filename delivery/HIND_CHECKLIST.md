@@ -7,6 +7,9 @@ Branche : **codex/release-rc1**. Relever le commit exact annoncé dans la PR ava
 - [ ] Vérifier Python 3.12, Docker Linux 3 CPU / 7,76 Gio, disque et Internet ; lancer `delivery.ps1 -Action Install`, puis `Start`.
 - [ ] Ouvrir Grafana et Superset aux ports indiqués. Utiliser les secrets générés localement, jamais ceux d’Asmaa.
 - [ ] Exécuter `Demo -Seconds 600`, relever le code de sortie et le gate live, les effectifs BTC/ETH, la fraîcheur, les provenances, les prévisions enregistrées avant échéance et leurs résultats après horizon. Pas d’alerte exigée artificiellement.
+- [ ] Exécuter `Live` pendant au moins 30 minutes. Relever dans `.delivery/evidence/<session>/gate-*.json` les réussites du gate, et dans Superset (après Ctrl+F5) l’état ACTUELLE, l’âge des bougies (≈ 3 min) et une prévision « Valide jusqu’à … ». Le gate ne peut pas réussir dans les ~10 premières minutes.
+- [ ] Depuis une seconde fenêtre, `StopLive` : noter la durée (attendue < 1 min). Relancer `Live`, fermer brutalement sa fenêtre, puis `StopLive` : l’état doit devenir INTERROMPUE sans blocage.
+- [ ] Contrôle hors ligne : `.\.venv\Scripts\python.exe tests/verify_history.py --models` doit passer (référence d’anomalies liée aux modèles livrés).
 - [ ] Exécuter `Verify`, `Stop`, puis `Resume -Seconds 600` ; vérifier conservation des données/checkpoints, absence de doublons et nouvelles observations. Terminer par `Stop`.
 - [ ] Reporter date UTC, machine, commit, commandes/codes, erreurs exactes et captures réelles ; relire les journaux pour retirer les secrets.
 

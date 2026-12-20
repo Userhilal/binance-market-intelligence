@@ -1,10 +1,10 @@
 # Candidate de livraison RC1 — procédure unique Windows
 
-État : candidate à valider par Hind. Aucune fusion ni étiquette finale avant son acceptation. Voir [limites](LIMITS.md), [checklist](HIND_CHECKLIST.md) et [preuves](../docs/validation_windows/20261219T201814Z/VALIDATION_REPORT.md).
+État : candidate à valider par Hind. Aucune fusion ni étiquette finale avant son acceptation. Voir [limites](LIMITS.md), [checklist](HIND_CHECKLIST.md), [preuves du live corrigé](../docs/validation_windows/20261220T190000Z/REPORT.md) et [usage continu](LOCAL_USAGE.md).
 
 ## Prérequis
 
-Windows avec PowerShell 5.1 ou ultérieur, Git, Python **3.12** via `py -3.12`, Docker Desktop Linux x86_64 avec Compose. Profil disponible pour les essais : PC 24 Go, Docker **7,76 Gio et 3 CPU**. Ce profil est une configuration d’essai, pas une garantie de latence. Prévoir 20 Go de disque libres et conserver de la mémoire pour Windows. Aucun entraînement n’est nécessaire. Ne pas lancer d’entraînement pendant le streaming et les dashboards.
+Windows avec PowerShell 5.1 ou ultérieur, Git, Python **3.12** via `py -3.12`, Docker Desktop Linux x86_64 avec Compose. Profil disponible pour les essais : PC 24 Go, Docker **7,76 Gio et 3 CPU** (le conteneur Spark peut utiliser les 3 CPU). Ce profil est une configuration d’essai, pas une garantie de latence. Prévoir 20 Go de disque libres et conserver de la mémoire pour Windows. Aucun entraînement n’est nécessaire. Ne pas lancer d’entraînement pendant le streaming et les dashboards.
 
 Versions : Spark/PySpark **4.0.0**, Delta **4.0.0**, Kafka Spark Scala **2.13 / 4.0.0**, Kafka **4.0.0**. Images figées par digest dans `compose.release.yml`, dépendances Python exactes dans `delivery/locks/`. Python du driver/workers : 3.13.5 fourni par l’image ; Python Windows : 3.12. Aucun recours implicite au Python 3.14.
 
@@ -47,6 +47,18 @@ Demo observe les vrais trades des deux paires pendant la durée bornée, conserv
 
 Codes : **0** action réussie ; **1** blocage d’exécution à diagnostiquer ; **2** démonstration traitée mais **gate live non satisfait**. Lire `.delivery/evidence/live-acceptance-active.log` et `demo-latest.json`. Ne pas présenter le code 2 comme une conformité complète. Le gate est évalué avec les trois requêtes actives ; une vérification après arrêt ne prouve pas la fraîcheur live.
 
+### Collecte continue (usage principal)
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\delivery.ps1 -Action Live
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\delivery.ps1 -Action StopLive
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\delivery.ps1 -Action Consolidate
+```
+
+Live collecte sans limite de durée avec une seule application Spark ; garder la fenêtre ouverte. Les premières bougies et prévisions apparaissent après 5 à 10 minutes. StopLive, depuis une autre fenêtre, s’arrête en moins d’une minute ; il reprend aussi une session dont la fenêtre a été fermée brutalement (état « INTERROMPUE »). Consolidate lance la convergence canonique différée, jamais pendant Live.
+Après un lancement, recharger Superset avec **Ctrl+F5** : un onglet ouvert avant la configuration garde l’ancienne mise en page.
+Superset : le tableau « État de la collecte et des prévisions », en haut, est recalculé à chaque actualisation (colonne `Vérifié_à_UTC`). `probability_5m` ne montre que les prévisions dont l’échéance n’est pas passée à cet instant ; `probability_5m_issued` est l’historique. Toute la configuration des dashboards vient de `monitoring/superset/bootstrap_market.py`, `status.sql` et `monitoring/grafana/dashboards/*.json`.
+
 Stop n’arrête que le projet RC1. Aucun volume n’est supprimé. Resume redémarre le même projet et rejoue une observation en conservant les checkpoints. Ne pas employer les anciens lanceurs en parallèle : ils ciblent d’autres projets Compose. Ne pas supprimer `.delivery/.env` tant que les volumes existent : il contient les accès persistants. En cas d’échec, préserver les preuves et données puis relever le premier message `RELEASE_BLOCKED`. Ne pas relancer une reconstruction sur des tables partielles sans diagnostic.
 
 ## Reproduction sur clone propre
@@ -57,6 +69,6 @@ Conserver pour Hind : commit `git rev-parse HEAD`, résultats Install/Start/Demo
 
 ## Résultats de la candidate
 
-Voir le [bilan du clone propre](../docs/validation_windows/20261219T235903Z/VALIDATION_REPORT.md). Le gate live de cette session échoue : les prévisions sont refusées lorsqu’elles arriveraient après leur échéance. Le profil 3 CPU / 7,76 Gio a permis installation, historique, RF et ingestion ; les ressources minimales suffisantes pour la conformité live complète restent à établir.
+Sur le PC d’Asmaa (20 décembre 2026, Live corrigé) : gate live réussi 50 fois sur 57 entre 19:28 et 20:27 UTC, sans échec après la première réussite ; bougies publiées environ 3 minutes après leur clôture ; toutes les prévisions enregistrées avant leur échéance. Détails : [rapport](../docs/validation_windows/20261220T190000Z/REPORT.md). Ce résultat n’est pas encore reproduit sur une autre machine. Le [bilan du clone propre](../docs/validation_windows/20261219T235903Z/VALIDATION_REPORT.md), antérieur aux corrections, échouait sur le gate.
 
 La reprise locale de cette session a été testée pendant 180 s, avec conservation des trois identités de requêtes, nouveaux run_id et audit sans doublon. Le scénario Hind garde 600 s. La rétention Kafka configurée est de 24 h, avec 1 Gio par partition ; une reprise après expiration de cette rétention n’est pas validée ici. Aucun checkpoint ne doit être effacé pour masquer une perte d’offset.

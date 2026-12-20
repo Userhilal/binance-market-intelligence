@@ -1,0 +1,111 @@
+{
+ "session": "20261220T192126Z",
+ "since_utc": "19:28",
+ "silver_seconds_between_batches": {
+  "n": 315,
+  "median": 10.5,
+  "p90": 15.7,
+  "max": 33.4
+ },
+ "silver_rows": 114156,
+ "gold_seconds_per_batch": {
+  "n": 58,
+  "median": 28.4,
+  "p90": 70.7,
+  "max": 94.9
+ },
+ "gold_stage_seconds": {
+  "prospective_rf": {
+   "n": 57,
+   "median": 12.1,
+   "p90": 30.2,
+   "max": 43.1
+  },
+  "anomaly_features_and_inference": {
+   "n": 57,
+   "median": 6.1,
+   "p90": 13.6,
+   "max": 21.6
+  },
+  "scores_alerts_delta_and_kafka": {
+   "n": 57,
+   "median": 0.7,
+   "p90": 3.8,
+   "max": 5.5
+  },
+  "inline_snapshot": {
+   "n": 57,
+   "median": 0.1,
+   "p90": 0.2,
+   "max": 1.4
+  },
+  "coverage_and_quarantine": {
+   "n": 57,
+   "median": 6.3,
+   "p90": 10.9,
+   "max": 19.8
+  },
+  "candle_delta_commit": {
+   "n": 57,
+   "median": 1.8,
+   "p90": 6.7,
+   "max": 12.1
+  },
+  "context": {
+   "n": 57,
+   "median": 0.2,
+   "p90": 0.3,
+   "max": 1.7
+  },
+  "due_outcomes": {
+   "n": 10,
+   "median": 8.4,
+   "p90": 27.7,
+   "max": 27.7
+  }
+ },
+ "candle_age_at_publication_seconds": {
+  "n": 114,
+  "median": 190.1,
+  "p90": 239.3,
+  "max": 288.5
+ },
+ "seconds_between_publications": {
+  "n": 56,
+  "median": 60.0,
+  "p90": 74.6,
+  "max": 113.4
+ },
+ "forecast_lead_at_recording_seconds": {
+  "n": 118,
+  "median": 122.8,
+  "p90": 138.1,
+  "max": 146.2
+ },
+ "forecast_lead_min": 22.5,
+ "forecast_lead_when_published_seconds": {
+  "n": 118,
+  "median": 108.9,
+  "p90": 124.5,
+  "max": 130.8
+ },
+ "forecast_published_lead_min": -5.7,
+ "gate": {
+  "checks": 57,
+  "passed": 50,
+  "first_pass_utc": "19:38:05",
+  "failed_after_first_pass": 0
+ },
+ "spark_cpu_percent": {
+  "n": 58,
+  "median": 160.6,
+  "p90": 251.5,
+  "max": 297.2
+ },
+ "spark_memory_gib": {
+  "n": 58,
+  "median": 2.55,
+  "p90": 2.72,
+  "max": 2.88
+ }
+}

@@ -169,7 +169,7 @@ def main():
             request('PUT', f'dataset/{status_dataset}/refresh')
         status_columns = ['Vérifié_à_UTC', 'Marché', 'Collecte', 'Bougie_clôturée_UTC', 'Âge_bougie_min',
                           'Publication_UTC', 'Prévision_5_min', 'Contexte_REST', 'WebSocket']
-        status_body = dict(slice_name=STATUS_CHART, viz_type='table', datasource_id=status_dataset, datasource_type='table',
+        status_body = dict(slice_name=STATUS_CHART, viz_type='table', datasource_id=status_dataset, datasource_type='table', cache_timeout=-1,
             dashboards=[dashboard], params=json.dumps(dict(datasource=f'{status_dataset}__table', viz_type='table', query_mode='raw',
                 all_columns=status_columns, order_by_cols=[], adhoc_filters=[], row_limit=10, table_timestamp_format='smart_date')))
         status_chart = owned_now.get(STATUS_CHART)
