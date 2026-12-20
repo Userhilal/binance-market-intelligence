@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from machine_learning.forecast.contract import classification_metrics
 
 
-def main(argv=None, session=None):
+def main(argv=None, session=None, candles_frame=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--candles-path', required=True)
     p.add_argument('--ledger-path', required=True)
@@ -36,7 +36,8 @@ def main(argv=None, session=None):
             print('LIVE_OUTCOMES_NOT_AVAILABLE: no recorded forecasts')
             return
         now = datetime.now(timezone.utc)
-        candles = (spark.read.format('delta').load(args.candles_path)
+        source = candles_frame if candles_frame is not None else spark.read.format('delta').load(args.candles_path)
+        candles = (source
                    .where(F.col('data_origin').isin('live_stream','exchange_backfill','historical_exchange'))
                    .where(F.col('open_time') + F.expr('INTERVAL 1 MINUTE') <= F.lit(now)))
         order = Window.partitionBy('symbol').orderBy('open_time')

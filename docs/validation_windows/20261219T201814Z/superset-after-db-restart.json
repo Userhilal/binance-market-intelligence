@@ -1,0 +1,21 @@
+{
+  "database_id": 1,
+  "dataset_id": 1,
+  "dashboard_id": 1,
+  "chart_ids": [
+    8,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1
+  ],
+  "chart_count": 8,
+  "temporal_column": "event_utc",
+  "value_column_type": "DOUBLE PRECISION",
+  "database_role": "market_reader",
+  "dashboard_url": "http://127.0.0.1:8088/superset/dashboard/1/",
+  "note": "Configuration verified through API; this is not proof of published rows or visual chart rendering"
+}

@@ -1,0 +1,17 @@
+{
+  "binance_phase6_silver_to_gold_ml": {
+    "query_id_preserved": true,
+    "run_id_changed": true,
+    "query_id": "7136a69a-430a-4cda-bb65-6acc7257b8e4"
+  },
+  "binance_phase6_bronze_to_silver": {
+    "query_id_preserved": true,
+    "run_id_changed": true,
+    "query_id": "b91ce671-2413-4c28-8e57-4727a602d087"
+  },
+  "binance_phase6_kafka_to_bronze": {
+    "query_id_preserved": true,
+    "run_id_changed": true,
+    "query_id": "3b74f7e9-5995-4378-bf0a-0fb0a45edff5"
+  }
+}

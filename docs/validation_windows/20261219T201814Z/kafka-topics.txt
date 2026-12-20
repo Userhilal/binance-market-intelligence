@@ -1,0 +1,8 @@
+Creating/checking Phase 6 Kafka topics...
+WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+Created topic binance.trades.realtime.v1.
+WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+Created topic binance.anomalies.realtime.v1.
+binance.anomalies.realtime.v1
+binance.trades.realtime.v1
+EXIT_CODE=0

@@ -1,0 +1,10 @@
+Controlled read-only Windows heartbeat lock, 13:41:39.810–13:41:44.004 UTC. Stop request 13:41:41.997. StopLive exit 0.
+2026-12-20 13:41:40 | WARNING | binance_trade_producer | Health publication failed; stop control remains active
+PermissionError: [WinError 5] Acc�s refus�: 'C:\\IA-DEV\\validation clean\\bmi-rc1\\monitoring\\producer-health.pending' -> 'C:\\IA-DEV\\validation clean\\bmi-rc1\\monitoring\\producer-health.json'
+2026-12-20 13:41:41 | WARNING | binance_trade_producer | Health publication failed; stop control remains active
+PermissionError: [WinError 5] Acc�s refus�: 'C:\\IA-DEV\\validation clean\\bmi-rc1\\monitoring\\producer-health.pending' -> 'C:\\IA-DEV\\validation clean\\bmi-rc1\\monitoring\\producer-health.json'
+2026-12-20 13:41:42 | INFO | binance_trade_producer | Cooperative stop requested; flushing Kafka
+2026-12-20 13:41:42 | WARNING | binance_trade_producer | Health publication failed; stop control remains active
+PermissionError: [WinError 5] Acc�s refus�: 'C:\\IA-DEV\\validation clean\\bmi-rc1\\monitoring\\producer-health.pending' -> 'C:\\IA-DEV\\validation clean\\bmi-rc1\\monitoring\\producer-health.json'
+2026-12-20 13:41:51 | INFO | binance_trade_producer | Flushing Kafka producer...
+2026-12-20 13:41:51 | INFO | binance_trade_producer | Producer stopped | enqueued=111496 | delivered=111496 | failed=0 | remaining=0

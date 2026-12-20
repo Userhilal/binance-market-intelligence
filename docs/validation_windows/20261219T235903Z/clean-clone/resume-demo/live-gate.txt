@@ -1,0 +1,18 @@
+LIVE_ACCEPTANCE_NOT_PASSED
+- BTCUSDT: no fresh trade-derived candle
+- BTCUSDT: no fresh anomaly score
+- BTCUSDT: no genuine forecast
+- BTCUSDT: no matched actual outcome yet
+- ETHUSDT: no fresh trade-derived candle
+- ETHUSDT: no fresh anomaly score
+- ETHUSDT: no genuine forecast
+- ETHUSDT: no matched actual outcome yet
+LIVE_ACCEPTANCE_NOT_PASSED
+- BTCUSDT: no fresh trade-derived candle
+- BTCUSDT: no fresh anomaly score
+- BTCUSDT: no genuine forecast
+- BTCUSDT: no matched actual outcome yet
+- ETHUSDT: no fresh trade-derived candle
+- ETHUSDT: no fresh anomaly score
+- ETHUSDT: no genuine forecast
+- ETHUSDT: no matched actual outcome yet

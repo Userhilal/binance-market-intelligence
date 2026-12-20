@@ -1,0 +1,18 @@
+2026-12-19 20:48:46 | ERROR | binance_trade_producer | Producer failed
+Traceback (most recent call last):
+  File "C:\IA-DEV\binance-market-intelligence\streaming\producer\binance_trade_producer.py", line 265, in main
+    return asyncio.run(run())
+           ^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\asyncio\base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "C:\IA-DEV\binance-market-intelligence\streaming\producer\binance_trade_producer.py", line 112, in run
+    raise ValueError("--max-messages/--duration-seconds must be >= 0 and --log-every must be >= 1")
+ValueError: --max-messages/--duration-seconds must be >= 0 and --log-every must be >= 1
+EXIT_CODE=1

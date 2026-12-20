@@ -48,12 +48,17 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--snapshot',type=Path,default=ROOT/'monitoring/snapshot.json')
     p.add_argument('--health',type=Path,default=ROOT/'monitoring/stream-health.json')
+    p.add_argument('--report',type=Path,help='Write the current gate result, without reusing previous logs')
     args=p.parse_args()
     try:
         snapshot=json.loads(args.snapshot.read_text(encoding='utf-8')); health=json.loads(args.health.read_text(encoding='utf-8'))
         errors=verify(snapshot,health,datetime.now(timezone.utc).timestamp())
     except (OSError, ValueError, KeyError, TypeError) as e:
         errors=[str(e)]
+    if args.report:
+        args.report.parent.mkdir(parents=True,exist_ok=True)
+        args.report.write_text(json.dumps(dict(observed_at_utc=datetime.now(timezone.utc).isoformat(),
+            passed=not errors,failures=errors,snapshot=str(args.snapshot),health=str(args.health)),indent=2)+'\n',encoding='utf-8')
     if errors:
         print('LIVE_ACCEPTANCE_NOT_PASSED')
         for e in errors: print('-',e)

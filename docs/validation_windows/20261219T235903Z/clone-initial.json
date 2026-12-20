@@ -1,0 +1,16 @@
+{
+  "commit": "14ab8208923c2333e3ddbc2c5c10c48cd6e3e7ff",
+  "clone_command": "git clone --no-local --branch codex/release-rc1 C:\\IA-DEV\\binance-market-intelligence \"C:\\IA-DEV\\validation clean\\bmi-rc1\"",
+  "clone_exit": 0,
+  "git_status_before_install": "",
+  "absent_before_install": [
+    ".env",
+    ".venv",
+    ".delivery",
+    "data/raw",
+    "monitoring/snapshot.json"
+  ],
+  "project": "bmi-rc1-validation-20261220",
+  "port_base": 20090,
+  "transport": "Local Git clone --no-local; only committed objects, no source working-directory files"
+}

@@ -1,0 +1,2 @@
+/scania-deployment-hind-mosquitto-1 bind::/mosquitto/config/mosquitto.conf volume:scania-deployment-hind_mosquitto-data:/mosquitto/data volume:b128bc97e7dfbc6eadda13a1bf6cde4327b14010e02809dc365a94143c8da9fb:/mosquitto/log
+/asmaa-win-5a0084d-mosquitto-1 bind::/mosquitto/config/mosquitto.conf volume:asmaa-win-5a0084d_mosquitto-data:/mosquitto/data volume:f3429e9b8dac305212840655699dc62db48f8eb525f9f5a7d6005c63df0f5612:/mosquitto/log

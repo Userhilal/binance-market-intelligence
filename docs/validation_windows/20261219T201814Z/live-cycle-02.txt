@@ -1,0 +1,16 @@
+Reviewed result excerpts; complete local output preserved in live-cycle-02.raw.log (ignored by Git).
+EXCHANGE_BACKFILL_VERIFIED 2400 2026-12-19T02:17:00+00:00 2026-12-19T22:16:00+00:00
+    "rows": {
+BINANCE_FORECAST_SNAPSHOT 0 live_stream
+BINANCE_DASHBOARD_SNAPSHOT_WRITTEN 1032 real candles
+{"generated_at": "2026-12-19T22:30:09.983406+00:00", "status": "no_matched_outcomes", "ledger_rows": 0, "outcome_rows": 0, "groups": [], "note": "Missing, revised-input or incomplete windows are not labeled. Delayed inference is not full five-minute lead time."}
+SUPERSET_MEASURES_EXPORTED 4096
+BEGIN
+SET
+TRUNCATE TABLE
+COPY 4096
+COMMIT
+ real_snapshot_rows
+               4096
+END_UTC=2026-12-19T22:30:57.9097304Z
+EXIT_CODE=0

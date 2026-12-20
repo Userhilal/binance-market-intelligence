@@ -1,0 +1,4 @@
+ persisted_observations
+------------------------
+                   4006
+(1 row)

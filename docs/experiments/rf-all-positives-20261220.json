@@ -1,0 +1,184 @@
+{
+  "generated_at": "2026-12-20T18:54:03.367957+00:00",
+  "protocol": "One bounded RF experiment, fixed before its independent period was read.\n\nSingle change from the delivered model: the fit keeps every >=1% move of the\ntraining period instead of one row in five. Negatives stay sampled at one in\nfive and carry weight five, so the class prior is preserved. Features, trees,\ndepth, seed, target, cut dates and threshold rule are unchanged.\n\nThe delivered test period was already consulted: it is reported for comparison\nonly. The decision uses December 2026, never used for any fit or setting.\nDecision rule: recommend the candidate only if its December PR-AUC beats both\nthe delivered model and the volatility baseline, with the lower bound of the\npaired day-bootstrap 95% interval above zero in both cases.\n\nNever run beside the streaming driver. Existing artefacts are never replaced.\n",
+  "target": "abs(close[t+5] / close[t] - 1) >= 0.01",
+  "delivered_uid": "PipelineModel_07478c8b4a6e",
+  "candidate_uid": "PipelineModel_20a3c9afe96d",
+  "features": [
+    "log_return",
+    "abs_return",
+    "past_rv_5m",
+    "past_rv_15m",
+    "past_rv_60m",
+    "volume_change",
+    "trade_count_change",
+    "taker_buy_ratio",
+    "hour_sin",
+    "hour_cos"
+  ],
+  "fit_rows": 149292,
+  "fit_positives": 1572,
+  "delivered_fit_positives": 292,
+  "candidate_validation_f1": 0.08992805755395683,
+  "independent_bounds_utc": [
+    "2026-12-01 00:00:00",
+    "2026-12-19 23:54:00"
+  ],
+  "independent_period": {
+    "delivered": {
+      "rows": 54710,
+      "positives": 601,
+      "tp": 288,
+      "fp": 2925,
+      "fn": 313,
+      "tn": 51184,
+      "accuracy": 0.9408152074575032,
+      "prevalence": 0.010985194662767319,
+      "precision": 0.0896358543417367,
+      "recall": 0.47920133111480867,
+      "f1": 0.15102254850550603,
+      "threshold": 0.04,
+      "pr_auc": 0.07134915392237953,
+      "roc_auc": 0.8556661172221265,
+      "brier": 0.010554451015482578
+    },
+    "candidate": {
+      "rows": 54710,
+      "positives": 601,
+      "tp": 218,
+      "fp": 2250,
+      "fn": 383,
+      "tn": 51859,
+      "accuracy": 0.9518735148967282,
+      "prevalence": 0.010985194662767319,
+      "precision": 0.08833063209076175,
+      "recall": 0.3627287853577371,
+      "f1": 0.14206581948517433,
+      "threshold": 0.05,
+      "pr_auc": 0.06447273494209504,
+      "roc_auc": 0.8552999831578023,
+      "brier": 0.01056297809002254
+    },
+    "baseline": {
+      "rows": 54710,
+      "positives": 601,
+      "tp": 490,
+      "fp": 15551,
+      "fn": 111,
+      "tn": 38558,
+      "accuracy": 0.7137269237799305,
+      "prevalence": 0.010985194662767319,
+      "precision": 0.03054672401969952,
+      "recall": 0.8153078202995009,
+      "f1": 0.0588871529864199,
+      "threshold": 1.0,
+      "pr_auc": 0.10433826114959575,
+      "roc_auc": 0.8487348010082195
+    },
+    "by_symbol_pr_auc": {
+      "BTCUSDT": {
+        "delivered": 0.08719342991233145,
+        "candidate": 0.076176813997809,
+        "baseline": 0.12553201408705378
+      },
+      "ETHUSDT": {
+        "delivered": 0.05882701722747037,
+        "candidate": 0.055435434043799726,
+        "baseline": 0.09050096843559688
+      }
+    },
+    "candidate_pr_auc_gain_ci95": {
+      "delivered": [
+        -0.010400120391715657,
+        0.0007996972589702096
+      ],
+      "baseline": [
+        -0.06093695340789514,
+        -0.00902310424510585
+      ]
+    },
+    "days": 19
+  },
+  "already_consulted_test": {
+    "delivered": {
+      "rows": 157670,
+      "positives": 387,
+      "tp": 80,
+      "fp": 1480,
+      "fn": 307,
+      "tn": 155803,
+      "accuracy": 0.9886662015602207,
+      "prevalence": 0.002454493562503964,
+      "precision": 0.05128205128205128,
+      "recall": 0.20671834625322996,
+      "f1": 0.08217770929635336,
+      "threshold": 0.04,
+      "pr_auc": 0.027269524857722046,
+      "roc_auc": 0.8719406127840695,
+      "brier": 0.002420715709245405
+    },
+    "candidate": {
+      "rows": 157670,
+      "positives": 387,
+      "tp": 70,
+      "fp": 1113,
+      "fn": 317,
+      "tn": 156170,
+      "accuracy": 0.990930424303926,
+      "prevalence": 0.002454493562503964,
+      "precision": 0.05917159763313609,
+      "recall": 0.18087855297157623,
+      "f1": 0.08917197452229299,
+      "threshold": 0.05,
+      "pr_auc": 0.029844964429519165,
+      "roc_auc": 0.8724254775304957,
+      "brier": 0.002416180762329812
+    },
+    "baseline": {
+      "rows": 157670,
+      "positives": 387,
+      "tp": 227,
+      "fp": 15104,
+      "fn": 160,
+      "tn": 142179,
+      "accuracy": 0.9031902073951925,
+      "prevalence": 0.002454493562503964,
+      "precision": 0.014806601004500685,
+      "recall": 0.58656330749354,
+      "f1": 0.02888408194426772,
+      "threshold": 1.0,
+      "pr_auc": 0.034386986730833666,
+      "roc_auc": 0.8463872976312337
+    },
+    "by_symbol_pr_auc": {
+      "BTCUSDT": {
+        "delivered": 0.014325004574765186,
+        "candidate": 0.014887382871451308,
+        "baseline": 0.023864899560993143
+      },
+      "ETHUSDT": {
+        "delivered": 0.0336001580888296,
+        "candidate": 0.03698435458625757,
+        "baseline": 0.04917680335775062
+      }
+    },
+    "candidate_pr_auc_gain_ci95": {
+      "delivered": [
+        -0.0022260191961315933,
+        0.006517528032892432
+      ],
+      "baseline": [
+        -0.023165441272388506,
+        0.005262724087738665
+      ]
+    },
+    "days": 55
+  },
+  "seconds": {
+    "fit": 25.8,
+    "score_independent": 42.6,
+    "total": 228.6
+  },
+  "probabilities_calibrated": false,
+  "candidate_recommended": false
+}

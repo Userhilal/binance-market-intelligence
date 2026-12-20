@@ -1,0 +1,4 @@
+Reviewed result excerpts; complete local output preserved in spark-forecast-tests.raw.log (ignored by Git).
+Ran 3 tests in 63.775s
+OK
+EXIT_CODE=0

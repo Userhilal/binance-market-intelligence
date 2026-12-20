@@ -1,0 +1,9 @@
+{
+  "artifact": "evidence/models/volatility-rf-return-1pct-v1.zip",
+  "bytes": 67530,
+  "sha256": "f837affa8102954b661892a7e2597a644bd84db190a3cf9cf678514864e77d4f",
+  "model_uid": "PipelineModel_07478c8b4a6e",
+  "target_kind": "return-1pct",
+  "files": 22,
+  "note": "Local complete model bundle, Git-ignored; source PipelineModel reloaded and verified, ZIP content integrity verified. No ZIP restoration run is claimed."
+}

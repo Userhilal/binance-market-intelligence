@@ -1,0 +1,10 @@
+{
+  "superset_status": 200,
+  "date_utc": "2026-12-19T23:19:16.1061918Z",
+  "host_free_gib": 5.243,
+  "grafana": {
+    "database": "ok",
+    "version": "12.1.1",
+    "commit": "df5de8219b41d1e639e003bf5f3a85913761d167"
+  }
+}

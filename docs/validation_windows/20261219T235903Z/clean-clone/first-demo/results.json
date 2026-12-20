@@ -1,0 +1,32 @@
+{
+  "bronze": 45955,
+  "silver": 45955,
+  "candles": 14,
+  "scores": 14,
+  "alerts": 0,
+  "bronze_rejected": 0,
+  "bronze_by_symbol": {
+    "BTCUSDT": 31639,
+    "ETHUSDT": 14316
+  },
+  "candles_by_symbol": {
+    "BTCUSDT": 7,
+    "ETHUSDT": 7
+  },
+  "scores_by_symbol": {
+    "BTCUSDT": 7,
+    "ETHUSDT": 7
+  },
+  "duplicates_silver": 0,
+  "duplicates_candles": 0,
+  "duplicates_scores": 0,
+  "official_rest_matches": {
+    "BTCUSDT": 7,
+    "ETHUSDT": 7
+  },
+  "official_rest_parity_pass": true,
+  "alerts_transport_exercised": false,
+  "gate_exit": 1,
+  "entry_shell_exit_observed": 1,
+  "checkpoint_restart_verified": true
+}

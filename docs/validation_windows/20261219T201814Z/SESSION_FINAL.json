@@ -1,0 +1,26 @@
+{
+  "finalized_at_utc": "2026-12-19T23:26:50.705699+00:00",
+  "project": "C:\\IA-DEV\\binance-market-intelligence",
+  "branch": "validation/asmaa-windows",
+  "validation_code_commit": "d7ff77f99531e0121ffb35040a7192b340463157",
+  "base_commit": "209dc91a6afe655ef4a505e2a0518e3089e077c2",
+  "git_author_name": "ASMAA EL RHERARI",
+  "python_main_tests": 34,
+  "python_streaming_tests": 17,
+  "spark_fixture_tests": 9,
+  "phase6_persisted_verification_exit": 0,
+  "historical_bundle_reference_verification_exit": 1,
+  "live_freshness_gate_exit": 1,
+  "target": "return-1pct",
+  "rf_uid": "PipelineModel_07478c8b4a6e",
+  "final_operational_state": "Producers and observation queries stopped normally after bounded acquisition/drain; base services remain running",
+  "no_push_or_merge": true,
+  "no_persistent_checkpoint_or_volume_deleted": true,
+  "documentation_commit": "See git log; this manifest pins the code used for final execution, before the documentation commit.",
+  "main_ref_after_validation": "209dc91a6afe655ef4a505e2a0518e3089e077c2",
+  "main_unchanged": true,
+  "diagnostic_source_sha256": {
+    "diagnostics\\audit_bundle_drift.py": "60fc70214ba1b0551a5b2daf95211110dc09ffddfa94899dfe226c8ac7660af9",
+    "diagnostics\\summarize_validation_metrics.py": "754704e37c35d0066f44be9d518d0e65b85b871b3cfd7acb974790479e1cf04f"
+  }
+}

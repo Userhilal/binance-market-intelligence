@@ -1,0 +1,5 @@
+Reviewed result excerpts; complete local output preserved in batch-materialization-after.raw.log (ignored by Git).
+OBSERVED_SOURCE_EVALUATIONS 8
+Ran 1 test in 27.244s
+OK
+EXIT_CODE=0

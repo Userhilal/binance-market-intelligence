@@ -1,0 +1,8 @@
+ Container binance-consolide-kafka-1 Running
+ Container binance-consolide-spark-1 Recreate
+ Container binance-consolide-spark-1 Recreated
+ Container binance-consolide-kafka-1 Waiting
+ Container binance-consolide-kafka-1 Healthy
+ Container binance-consolide-spark-1 Starting
+ Container binance-consolide-spark-1 Started
+EXIT_CODE=0

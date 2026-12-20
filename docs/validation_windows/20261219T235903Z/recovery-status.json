@@ -1,0 +1,36 @@
+{
+  "timestamp": "2026-12-20T03:16:09.060261+00:00",
+  "install": {
+    "state": "completed",
+    "exit_code": 0,
+    "end": "2026-12-20T00:19:10.420055+00:00",
+    "services": "spark and kafka stopped by installer; volumes retained"
+  },
+  "automatic_review": {
+    "action": "targeted mounts inventory",
+    "executed": false,
+    "reason": "Usage limit prevented automatic review; no unsafe-action determination",
+    "resumed": "2026-12-20T03:01:35+00:00",
+    "subsequent_targeted_read_approved": true
+  },
+  "start": {
+    "exit_code": 0,
+    "superset_charts": 8,
+    "local_api_status": 200
+  },
+  "demo": {
+    "state": "running",
+    "duration_seconds": 600,
+    "producer_started": "2026-12-20T03:13:37+00:00",
+    "origin": "live Binance Spot WebSocket"
+  },
+  "github": {
+    "branch": "codex/release-rc1",
+    "pushed_commit": "00cd3b77997047b736dd6315bb9af1ebd2774ea8",
+    "pr": "https://github.com/Userhilal/binance-market-intelligence/pull/1",
+    "merged": false,
+    "connector_pr_update_status": 403,
+    "git_authenticated_login": "Asmaa-web99",
+    "git_push_permission": true
+  }
+}

@@ -16,20 +16,66 @@ def timestamp(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
 
 
-def text_metrics(path=PATH, now=None):
+def stream_metrics(path, now):
     if not path.is_file():
-        return "binance_snapshot_available 0\n"
-    data = json.loads(path.read_text(encoding="utf-8"))
+        return []
+    health = json.loads(path.read_text(encoding="utf-8"))
+    queries = health.get("queries", {})
+    if not isinstance(queries, dict):
+        raise ValueError("Invalid stream health query map")
+    lines = [f"binance_stream_health_age_seconds {max(0.0, now-timestamp(health['timestamp']))}"]
+    for name, status in queries.items():
+        if not isinstance(status, dict):
+            raise ValueError("Invalid stream query health")
+        label = json.dumps(str(name))
+        active = health.get("state") == "running" and status.get("active") is True
+        lines.append(f'binance_stream_active{{query={label}}} {float(active)}')
+        for field, metric in (("rows_per_second", "input_rows_per_second"),
+                              ("batch_ms", "batch_duration_ms"), ("late_rows", "late_rows")):
+            value = status.get(field)
+            if value is not None and math.isfinite(float(value)):
+                lines.append(f'binance_stream_{metric}{{query={label}}} {float(value)}')
+    return lines
+
+
+def text_metrics(path=PATH, now=None):
     now = (now or datetime.now(timezone.utc)).timestamp()
+    health_lines = stream_metrics(path.with_name("stream-health.json"), now)
+    producer_file = path.with_name("producer-health.json")
+    if producer_file.is_file():
+        producer = json.loads(producer_file.read_text(encoding="utf-8"))
+        producer_age = max(0.0, now-timestamp(producer["timestamp"]))
+        health_lines.extend([
+            f"binance_producer_heartbeat_age_seconds {producer_age}",
+            f"binance_producer_running {int(producer.get('state') == 'running' and producer_age <= 15)}",
+            f"binance_producer_explicitly_stopped {int(producer.get('state') == 'stopped')}",
+        ])
+        for key in ("enqueued", "delivered", "failed"):
+            value = producer.get("counters", {}).get(key)
+            if value is not None:
+                health_lines.append(f'binance_producer_messages{{status="{key}"}} {int(value)}')
+        if producer.get("websocket"):
+            health_lines.append(f"binance_websocket_connected {int(producer['websocket'] == 'connected' and producer_age <= 15)}")
+    context_file = path.with_name("context-health.json")
+    if context_file.is_file():
+        context = json.loads(context_file.read_text(encoding="utf-8"))
+        health_lines.extend([f"binance_context_degraded {int(context.get('state') != 'current')}",
+                             f"binance_context_consecutive_failures {int(context['consecutive_failures'])}"])
+        if context.get("last_success_utc"):
+            health_lines.append(f"binance_context_age_seconds {max(0.0, now-timestamp(context['last_success_utc']))}")
+    if not path.is_file():
+        return "\n".join(["binance_snapshot_available 0", *health_lines]) + "\n"
+    data = json.loads(path.read_text(encoding="utf-8"))
     age = max(0.0, now - timestamp(data["generated_at"]))
-    lines = ["binance_snapshot_available 1", f"binance_snapshot_age_seconds {age}"]
+    lines = ["binance_snapshot_available 1", f"binance_snapshot_age_seconds {age}",
+             f"binance_snapshot_generated_timestamp_seconds {timestamp(data['generated_at'])}", *health_lines]
 
     def gauge(name, symbol, value):
         number = float(value)
         if math.isfinite(number):
             lines.append(f'binance_{name}{{symbol="{symbol}"}} {number}')
 
-    for key in ("candles", "scores", "alerts", "holdout", "forecasts"):
+    for key in ("candles", "scores", "alerts", "holdout", "forecasts", "outcomes"):
         if (table := data.get(key)) is not None:
             lines.append(f'binance_snapshot_delta_version{{table="{key}"}} {table["delta_version"]}')
             lines.append(f'binance_snapshot_rows{{table="{key}"}} {len(table["rows"])}')
@@ -70,6 +116,23 @@ def text_metrics(path=PATH, now=None):
             gauge("live_forecast_age_seconds", symbol, max(0, now - decision))
             gauge("live_forecast_decision_timestamp_seconds", symbol, decision)
             gauge("live_forecast_target_timestamp_seconds", symbol, target)
+            gauge("live_forecast_remaining_seconds", symbol, max(0, target-now))
+            if forecast.get("issued_at_utc") is not None:
+                issued = timestamp(forecast["issued_at_utc"])
+                if not decision <= issued <= now:
+                    raise ValueError("Invalid inference completion clock")
+                gauge("live_forecast_inference_delay_seconds", symbol, issued-decision)
+
+        outcome = latest_live("outcomes", symbol, "outcome_observed_at")
+        if outcome is not None:
+            observed = timestamp(outcome["outcome_observed_at"])
+            due = timestamp(outcome["outcome_due_at"])
+            if not due <= observed <= now or outcome.get("label") not in (0, 1):
+                raise ValueError("Invalid or future observed outcome")
+            if outcome.get("future_rv_5m") is not None:
+                gauge("live_outcome_rv_5m", symbol, outcome["future_rv_5m"])
+            gauge("live_outcome_label", symbol, outcome["label"])
+
     return "\n".join(lines) + "\n"
 
 

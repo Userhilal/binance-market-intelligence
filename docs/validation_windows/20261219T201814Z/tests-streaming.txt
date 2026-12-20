@@ -1,0 +1,23 @@
+test_alert_union_and_severity (test_phase6_contract.Phase6FeatureContractTests.test_alert_union_and_severity) ... ok
+test_feature_order_matches_phase5_contract (test_phase6_contract.Phase6FeatureContractTests.test_feature_order_matches_phase5_contract) ... ok
+test_model_row_rejects_non_finite_values (test_phase6_contract.Phase6FeatureContractTests.test_model_row_rejects_non_finite_values) ... ok
+test_model_row_uses_exact_feature_order_and_transforms (test_phase6_contract.Phase6FeatureContractTests.test_model_row_uses_exact_feature_order_and_transforms) ... ok
+test_signed_log1p_preserves_sign (test_phase6_contract.Phase6FeatureContractTests.test_signed_log1p_preserves_sign) ... ok
+test_all_in_one_runner_covers_preflight_stream_and_final_gate (test_phase6_orchestrator_contract.Phase6OrchestratorContractTests.test_all_in_one_runner_covers_preflight_stream_and_final_gate) ... ok
+test_final_verifier_checks_rest_parity_and_uses_locked_spark_wrapper (test_phase6_orchestrator_contract.Phase6OrchestratorContractTests.test_final_verifier_checks_rest_parity_and_uses_locked_spark_wrapper) ... ok
+test_integrated_runner_uses_locked_spark_wrapper_and_v3_paths (test_phase6_orchestrator_contract.Phase6OrchestratorContractTests.test_integrated_runner_uses_locked_spark_wrapper_and_v3_paths) ... ok
+test_phase6_runner_does_not_delete_user_data_or_checkpoints (test_phase6_orchestrator_contract.Phase6OrchestratorContractTests.test_phase6_runner_does_not_delete_user_data_or_checkpoints) ... ok
+test_bronze_writer_explicitly_commits_to_delta (test_phase6_sink_contract.Phase6SinkContractTests.test_bronze_writer_explicitly_commits_to_delta) ... ok
+test_ignores_non_trade_event (test_trade_event.NormalizeTradeEventTests.test_ignores_non_trade_event) ... ok
+test_normalizes_trade_without_float_conversion (test_trade_event.NormalizeTradeEventTests.test_normalizes_trade_without_float_conversion) ... ok
+test_rejects_corrupt_identifiers_and_times (test_trade_event.NormalizeTradeEventTests.test_rejects_corrupt_identifiers_and_times) ... ok
+test_rejects_stream_symbol_mismatch (test_trade_event.NormalizeTradeEventTests.test_rejects_stream_symbol_mismatch) ... ok
+test_rejects_unrepresentable_decimal_values (test_trade_event.NormalizeTradeEventTests.test_rejects_unrepresentable_decimal_values) ... ok
+test_rejects_unsupported_symbol (test_trade_event.NormalizeTradeEventTests.test_rejects_unsupported_symbol) ... ok
+test_rejects_zero_price (test_trade_event.NormalizeTradeEventTests.test_rejects_zero_price) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.211s
+
+OK
+EXIT_CODE=0

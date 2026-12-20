@@ -1,0 +1,8 @@
+Reviewed excerpts; complete local log preserved in convergence-full-execution.raw.log (ignored by Git).
+  "historical_delta_version": 0,
+  "stream_delta_version": 1,
+  "overlapping_keys_resolved": 0,
+  "missing_minutes_preserved": {
+    "disagreements": 0,
+EXIT_CODE=0
+Final structured result: convergence-full-audit.json (source versions and full counts).

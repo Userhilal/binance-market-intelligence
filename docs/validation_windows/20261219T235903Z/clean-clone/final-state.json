@@ -1,0 +1,130 @@
+{
+  "timestamp": "2026-12-20T04:28:05.608426+00:00",
+  "project": "bmi-rc1-validation-20261220",
+  "containers": [
+    {
+      "name": "/bmi-rc1-validation-20261220-superset-1",
+      "state": "running",
+      "oom_killed": false
+    },
+    {
+      "name": "/bmi-rc1-validation-20261220-spark-1",
+      "state": "running",
+      "oom_killed": false
+    },
+    {
+      "name": "/bmi-rc1-validation-20261220-kafka-1",
+      "state": "running",
+      "oom_killed": false
+    },
+    {
+      "name": "/bmi-rc1-validation-20261220-binance-exporter-1",
+      "state": "running",
+      "oom_killed": false
+    },
+    {
+      "name": "/bmi-rc1-validation-20261220-grafana-1",
+      "state": "running",
+      "oom_killed": false
+    },
+    {
+      "name": "/bmi-rc1-validation-20261220-prometheus-1",
+      "state": "running",
+      "oom_killed": false
+    },
+    {
+      "name": "/bmi-rc1-validation-20261220-market-db-1",
+      "state": "running",
+      "oom_killed": false
+    }
+  ],
+  "api": {
+    "grafana": 200,
+    "superset": 200
+  },
+  "stream_health": {
+    "state": "stopped",
+    "stop_protocol": "signal-flag-v1",
+    "timestamp": "2026-12-20T04:16:43.457905+00:00",
+    "queries": {
+      "binance_phase6_kafka_to_bronze": {
+        "active": false,
+        "query_id": "3b74f7e9-5995-4378-bf0a-0fb0a45edff5",
+        "run_id": "ba22f145-2788-447e-9dcc-8dbb27bce31b",
+        "batch_id": 41,
+        "input_rows": 0,
+        "processed_rows_per_second": 0.0,
+        "watermark": null,
+        "max_event_time": null,
+        "rows_per_second": 0.0,
+        "batch_ms": 154,
+        "late_rows": 0
+      },
+      "binance_phase6_bronze_to_silver": {
+        "active": false,
+        "query_id": "b91ce671-2413-4c28-8e57-4727a602d087",
+        "run_id": "1303141f-f4eb-4c1c-91a4-96a4dba1cab0",
+        "batch_id": 18,
+        "input_rows": 0,
+        "processed_rows_per_second": 0.0,
+        "watermark": null,
+        "max_event_time": null,
+        "rows_per_second": 0.0,
+        "batch_ms": 102,
+        "late_rows": 0
+      },
+      "binance_phase6_silver_to_gold_ml": {
+        "active": false,
+        "query_id": "7136a69a-430a-4cda-bb65-6acc7257b8e4",
+        "run_id": "bd1a0aa8-6b07-4fe9-95b2-551f90c5c659",
+        "batch_id": 21,
+        "input_rows": 0,
+        "processed_rows_per_second": 0.0,
+        "watermark": null,
+        "max_event_time": null,
+        "rows_per_second": 0.0,
+        "batch_ms": 17,
+        "late_rows": 0
+      }
+    }
+  },
+  "snapshot_generated_at": "2026-12-20T04:23:00.668389+00:00",
+  "snapshot": {
+    "candles": {
+      "rows": 1018,
+      "groups": {
+        "BTCUSDT/exchange_backfill": 500,
+        "BTCUSDT/live_stream": 9,
+        "ETHUSDT/exchange_backfill": 500,
+        "ETHUSDT/live_stream": 9
+      }
+    },
+    "scores": {
+      "rows": 18,
+      "groups": {
+        "BTCUSDT/live_stream": 9,
+        "ETHUSDT/live_stream": 9
+      }
+    },
+    "alerts": {
+      "rows": 0,
+      "groups": {}
+    },
+    "holdout": {
+      "rows": 1000,
+      "groups": {
+        "BTCUSDT/historical_holdout": 500,
+        "ETHUSDT/historical_holdout": 500
+      }
+    },
+    "forecasts": {
+      "rows": 0,
+      "groups": {}
+    },
+    "outcomes": {
+      "rows": 0,
+      "groups": {}
+    }
+  },
+  "model_uid": "PipelineModel_07478c8b4a6e"
+}

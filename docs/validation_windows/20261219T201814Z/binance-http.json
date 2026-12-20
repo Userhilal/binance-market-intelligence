@@ -1,0 +1,12 @@
+[
+  {
+    "url": "https://data-api.binance.vision/api/v3/time",
+    "status": 200,
+    "body": "{\"serverTime\":1797711774976}"
+  },
+  {
+    "url": "https://data.binance.vision/",
+    "status": 200,
+    "body": "not retained"
+  }
+]

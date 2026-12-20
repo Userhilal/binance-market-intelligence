@@ -1,0 +1,16 @@
+asmaa-win-5a0084d_grafana-data
+asmaa-win-5a0084d_mlflow-data
+asmaa-win-5a0084d_mosquitto-data
+asmaa-win-5a0084d_scania-orders
+asmaa-win-5a0084d_timescale-data
+b128bc97e7dfbc6eadda13a1bf6cde4327b14010e02809dc365a94143c8da9fb
+f3429e9b8dac305212840655699dc62db48f8eb525f9f5a7d6005c63df0f5612
+maintidoc-prof-qdrant-data
+maintidoc-san-qdrant-data
+maintidoc_postgres_data
+scania-deployment-hind_grafana-data
+scania-deployment-hind_mlflow-data
+scania-deployment-hind_mosquitto-data
+scania-deployment-hind_scania-orders
+scania-deployment-hind_timescale-data
+scania-maintenance_scania-tracking

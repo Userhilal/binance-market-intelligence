@@ -1,0 +1,43 @@
+{
+  "scope": "Read-only Kafka alert transport after bounded drain of real WebSocket acquisition, not a fresh live SLA",
+  "bounds": {
+    "0": {
+      "low": 0,
+      "high": 1
+    },
+    "1": {
+      "low": 0,
+      "high": 0
+    }
+  },
+  "expected_retained_records": 1,
+  "messages": [
+    {
+      "partition": 0,
+      "offset": 0,
+      "key": "BTCUSDT_202612192201",
+      "payload": {
+        "alert_id": "BTCUSDT_202612192201",
+        "symbol": "BTCUSDT",
+        "open_time": "2026-12-19T22:01:00.000Z",
+        "data_origin": "live_stream",
+        "close": 47121.93,
+        "base_volume": 29.313019999999344,
+        "trade_count": 3614,
+        "rule_score": 2,
+        "rule_alert": 1,
+        "iforest_score": 0.5491974565301834,
+        "iforest_alert": 0,
+        "kmeans_distance_score": 1.9591290815606317,
+        "kmeans_alert": 0,
+        "alert_sources": "RULE",
+        "alert_severity": "HIGH",
+        "scored_at_utc": "2026-12-19T22:53:34.449Z"
+      }
+    }
+  ],
+  "read_count": 1,
+  "unique_alert_ids": 1,
+  "consumer_commits": false,
+  "complete": true
+}

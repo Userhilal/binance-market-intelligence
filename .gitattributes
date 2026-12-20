@@ -1,1 +1,10 @@
+* text=auto
 *.sh text eol=lf
+*.py text eol=lf
+*.ps1 text eol=crlf
+*.yml text eol=lf
+*.json text eol=lf
+*.zip binary
+*.jpg binary
+*.joblib binary
+*.parquet binary

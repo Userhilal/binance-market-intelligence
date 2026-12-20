@@ -1,0 +1,15 @@
+BTCUSDT 1 PASS  12 ZIP / CSV pairs, 525,600 minutes
+BTCUSDT 2 PASS  price, returns and volume profiles
+BTCUSDT 3 PASS  21 features recomputed, null counts match, 12 Spark checks recorded
+BTCUSDT 4 PASS  61 warm-up rows excluded, 525,539 prepared, chronological splits and rule alerts match
+Traceback (most recent call last):
+  File "C:\IA-DEV\binance-market-intelligence\tests\verify_history.py", line 270, in <module>
+    main()
+  File "C:\IA-DEV\binance-market-intelligence\tests\verify_history.py", line 265, in main
+    verify_detectors(symbol, candles, cols, test, rule, flags, args.models, report, config)
+  File "C:\IA-DEV\binance-market-intelligence\tests\verify_history.py", line 221, in verify_detectors
+    check(np.isclose(alerts[detector][period].mean(), float(row[f"{prefix}_alert_rate"])),
+  File "C:\IA-DEV\binance-market-intelligence\tests\verify_history.py", line 32, in check
+    raise ValueError(message)
+ValueError: BTCUSDT 2026-10 minibatch_kmeans alert rate
+EXIT_CODE=1

@@ -1,0 +1,20 @@
+Reviewed result excerpts; complete local output preserved in spark-historical-batch.raw.log (ignored by Git).
+expected_input_files: PASS
+expected_total_rows: PASS
+expected_symbol_rows: PASS
+unique_timestamps: PASS
+no_duplicate_timestamps: PASS
+valid_symbols: PASS
+non_null_core_values: PASS
+valid_ohlc: PASS
+non_negative_volumes: PASS
+valid_taker_buy_volumes: PASS
+minute_alignment: PASS
+expected_date_range: PASS
+DATA QUALITY STATUS: PASS
+feature_row_count: PASS
+no_duplicate_feature_keys: PASS
+no_invalid_feature_values: PASS
+delta_row_count: PASS
+FEATURE_ENGINEERING_STATUS: PASS
+EXIT_CODE=0

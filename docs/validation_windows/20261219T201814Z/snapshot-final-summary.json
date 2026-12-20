@@ -1,0 +1,160 @@
+{
+  "recorded_at_utc": "2026-12-19T23:12:02.739144+00:00",
+  "snapshot_generated_at": "2026-12-19T23:04:53.075358+00:00",
+  "snapshot_sha256": "cf284cc6d38f8b79e4471428296780fe5d57fe37b7d7fb2605d3ee8b215c6f2b",
+  "model_uid": "PipelineModel_07478c8b4a6e",
+  "target_kind": "return-1pct",
+  "tables": {
+    "candles": {
+      "delta_version": 2,
+      "exported_rows": 1108,
+      "by_symbol": {
+        "BTCUSDT": 554,
+        "ETHUSDT": 554
+      },
+      "by_origin": {
+        "exchange_backfill": 1000,
+        "live_stream": 108
+      },
+      "newest_open_time_by_symbol": {
+        "BTCUSDT": "2026-12-19T22:59:00Z",
+        "ETHUSDT": "2026-12-19T22:59:00Z"
+      },
+      "newest_open_time_by_symbol_origin": {
+        "BTCUSDT:exchange_backfill": "2026-12-19T22:59:00Z",
+        "BTCUSDT:live_stream": "2026-12-19T22:37:00Z",
+        "ETHUSDT:exchange_backfill": "2026-12-19T22:59:00Z",
+        "ETHUSDT:live_stream": "2026-12-19T22:37:00Z"
+      }
+    },
+    "scores": {
+      "delta_version": 4,
+      "exported_rows": 108,
+      "by_symbol": {
+        "BTCUSDT": 54,
+        "ETHUSDT": 54
+      },
+      "by_origin": {
+        "live_stream": 108
+      },
+      "newest_open_time_by_symbol": {
+        "BTCUSDT": "2026-12-19T22:37:00Z",
+        "ETHUSDT": "2026-12-19T22:37:00Z"
+      },
+      "newest_open_time_by_symbol_origin": {
+        "BTCUSDT:live_stream": "2026-12-19T22:37:00Z",
+        "ETHUSDT:live_stream": "2026-12-19T22:37:00Z"
+      }
+    },
+    "alerts": {
+      "delta_version": 1,
+      "exported_rows": 1,
+      "by_symbol": {
+        "BTCUSDT": 1
+      },
+      "by_origin": {
+        "live_stream": 1
+      },
+      "newest_open_time_by_symbol": {
+        "BTCUSDT": "2026-12-19T22:01:00Z",
+        "ETHUSDT": null
+      },
+      "newest_open_time_by_symbol_origin": {
+        "BTCUSDT:live_stream": "2026-12-19T22:01:00Z"
+      }
+    },
+    "holdout": {
+      "delta_version": 0,
+      "exported_rows": 1000,
+      "by_symbol": {
+        "BTCUSDT": 500,
+        "ETHUSDT": 500
+      },
+      "by_origin": {
+        "historical_holdout": 1000
+      },
+      "newest_open_time_by_symbol": {
+        "BTCUSDT": "2026-11-30T23:54:00Z",
+        "ETHUSDT": "2026-11-30T23:54:00Z"
+      },
+      "newest_open_time_by_symbol_origin": {
+        "BTCUSDT:historical_holdout": "2026-11-30T23:54:00Z",
+        "ETHUSDT:historical_holdout": "2026-11-30T23:54:00Z"
+      }
+    },
+    "forecasts": {
+      "delta_version": 0,
+      "exported_rows": 0,
+      "by_symbol": {},
+      "by_origin": {},
+      "newest_open_time_by_symbol": {
+        "BTCUSDT": null,
+        "ETHUSDT": null
+      },
+      "newest_open_time_by_symbol_origin": {}
+    },
+    "outcomes": {
+      "delta_version": 0,
+      "exported_rows": 0,
+      "by_symbol": {},
+      "by_origin": {},
+      "newest_open_time_by_symbol": {
+        "BTCUSDT": null,
+        "ETHUSDT": null
+      },
+      "newest_open_time_by_symbol_origin": {}
+    }
+  },
+  "convergence": {
+    "generated_at_utc": "2026-12-19T23:03:07.520461+00:00",
+    "historical_delta_version": 0,
+    "stream_delta_version": 8,
+    "replay_enabled": false,
+    "recent_minutes": 1200,
+    "sources": [
+      {
+        "symbol": "BTCUSDT",
+        "data_origin": "live_stream",
+        "count": 54
+      },
+      {
+        "symbol": "ETHUSDT",
+        "data_origin": "exchange_backfill",
+        "count": 1143
+      },
+      {
+        "symbol": "BTCUSDT",
+        "data_origin": "exchange_backfill",
+        "count": 1143
+      },
+      {
+        "symbol": "ETHUSDT",
+        "data_origin": "live_stream",
+        "count": 54
+      }
+    ],
+    "overlapping_keys_resolved": 0,
+    "missing_minutes_preserved": {
+      "BTCUSDT": 0,
+      "ETHUSDT": 0
+    },
+    "recovery": {
+      "rows": {
+        "ETHUSDT": 1200,
+        "BTCUSDT": 1200
+      },
+      "overlap": 108,
+      "disagreements": 0,
+      "disagreement_key_sample": []
+    }
+  },
+  "live_outcome_metrics": {
+    "generated_at": "2026-12-19T22:30:09.983406+00:00",
+    "status": "no_matched_outcomes",
+    "ledger_rows": 0,
+    "outcome_rows": 0,
+    "groups": [],
+    "note": "Missing, revised-input or incomplete windows are not labeled. Delayed inference is not full five-minute lead time."
+  },
+  "note": "Exported row counts may be bounded per symbol/origin; not a raw trade count or a freshness guarantee"
+}

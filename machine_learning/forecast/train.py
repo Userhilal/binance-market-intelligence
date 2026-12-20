@@ -3,8 +3,10 @@
 import argparse
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 
+from delta.tables import DeltaTable
 from pyspark.ml import Pipeline
 from pyspark.ml.classification import RandomForestClassifier
 from pyspark.ml.evaluation import BinaryClassificationEvaluator
@@ -76,7 +78,8 @@ def main():
         .config("spark.sql.shuffle.partitions","8").getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     try:
-        history=spark.read.format("delta").load(args.candles_path)
+        source_version=int(DeltaTable.forPath(spark,args.candles_path).history(1).select("version").first()["version"])
+        history=spark.read.format("delta").option("versionAsOf",source_version).load(args.candles_path)
         if "data_origin" in history.columns:
             history=history.filter(F.col("data_origin")=="historical_exchange")
         elif not args.historical_only:
@@ -92,6 +95,18 @@ def main():
         size={row.split:row["count"] for row in work.groupBy("split").count().collect()}
         if set(size)!={"train","validation","test"}:
             raise ValueError(f"Incomplete chronological split: {size}")
+        split_clock_rows = work.groupBy("symbol", "split").agg(
+            F.min("open_time").alias("min_open_time"), F.max("open_time").alias("max_open_time"),
+            F.max("outcome_due_at").alias("max_outcome_due_at")).orderBy("symbol", "split").collect()
+        cut_a, cut_b = datetime.fromisoformat(args.train_cut), datetime.fromisoformat(args.validation_cut)
+        split_clock_audit = []
+        for clock in split_clock_rows:
+            if ((clock.split == "train" and clock.max_outcome_due_at > cut_a)
+                or (clock.split == "validation" and (clock.min_open_time < cut_a or clock.max_outcome_due_at > cut_b))
+                or (clock.split == "test" and clock.min_open_time < cut_b)):
+                raise ValueError(f"Future label horizon crosses chronological split boundary: {clock}")
+            split_clock_audit.append({k: (v.isoformat() if isinstance(v, datetime) else v) for k,v in clock.asDict().items()})
+        print("SPLIT_HORIZON_PURGE_VERIFIED", json.dumps(split_clock_audit), flush=True)
         thresholds=(work.filter(F.col("split")=="train").groupBy("symbol")
                     .agg(F.percentile_approx("future_rv_5m",0.90,10000).alias("label_threshold"),
                          F.percentile_approx("past_rv_5m",0.90,10000).alias("baseline_threshold")))
@@ -108,12 +123,16 @@ def main():
         data=(work.join(F.broadcast(thresholds),"symbol")
               .withColumn("label", positive.cast("double"))
               .withColumn("baseline_score",F.col("past_rv_5m")/F.col("baseline_threshold")))
+        label_counts = [r.asDict() for r in data.groupBy("symbol", "split").agg(F.count("*").alias("rows"), F.sum("label").alias("positives")).orderBy("symbol", "split").collect()]
+        print("LABEL_COUNTS_BEFORE_FIT", json.dumps(label_counts), flush=True)
         fitted=(data.filter(F.col("split")=="train")
             .filter(F.pmod(F.xxhash64("symbol","open_time"),F.lit(args.training_sample_divisor))==0)
             .select("label",*FEATURES).persist(StorageLevel.MEMORY_AND_DISK))
-        fit_count=fitted.count()
-        if fit_count < 1_000 or fitted.select("label").distinct().count()!=2:
-            raise ValueError("Insufficient real labeled training rows.")
+        fit_summary=fitted.agg(F.count("*").alias("rows"), F.sum("label").alias("positives")).first()
+        fit_count=int(fit_summary.rows)
+        fit_positives=int(fit_summary.positives or 0)
+        if fit_count < 1_000 or not 0 < fit_positives < fit_count:
+            raise ValueError(f"Insufficient real labeled training rows: rows={fit_count}, positives={fit_positives}. Target and threshold were not changed.")
         print("FITTING_RANDOM_FOREST",fit_count,flush=True)
         model=Pipeline(stages=[VectorAssembler(inputCols=FEATURES,outputCol="features"),
             RandomForestClassifier(numTrees=40,maxDepth=7,maxBins=32,seed=42)]).fit(fitted)
@@ -129,9 +148,11 @@ def main():
         brier=test.agg(F.avg(F.pow(F.col("probability_high_volatility")-F.col("label"),2))).first()[0]
         report={"horizon_minutes":HORIZON,"target":TARGETS[args.target],"target_kind":args.target,
             "model_uid":model.uid,"auc_num_bins":0,
+            "historical_source":{"path":args.candles_path,"delta_version":source_version,"historical_only":args.historical_only},
+            "training_sample_divisor":args.training_sample_divisor,
             "target_end_time_note":"Last target candle open time; its observation is final one minute later.",
             "cut_times_utc":{"train_end":args.train_cut,"validation_end":args.validation_cut},
-            "split_rows":size,"fit_rows":fit_count,"classifier":"Spark MLlib RandomForestClassifier",
+            "split_rows":size,"split_clock_audit_utc":split_clock_audit,"label_counts_by_symbol_split":label_counts,"fit_rows":fit_count,"fit_positives":fit_positives,"classifier":"Spark MLlib RandomForestClassifier",
             "thresholds_training_only":thresholds_out,"prediction_threshold_selected_on_validation":threshold,
             "validation_f1_at_selected_threshold":validation_f1,"test_random_forest":rf|{"brier":brier},
             "test_recent_volatility_baseline":baseline,"probabilities_calibrated":False,"features":FEATURES}

@@ -10,7 +10,8 @@ param(
     [ValidateRange(62, 10080)]
     [int]$RecoveryMinutes = 1200,
     [ValidateRange(0, 10000000)]
-    [int]$MaxOffsetsPerTrigger = 0
+    [int]$MaxOffsetsPerTrigger = 0,
+    [switch]$DisableSqlCodegen
 )
 
 $ErrorActionPreference = 'Stop'
@@ -257,13 +258,16 @@ try {
             -TriggerSeconds $TriggerSeconds `
             -BootstrapMaxAgeHours $BootstrapMaxAgeHours `
             -BootstrapMinutes $BootstrapMinutes `
-            -MaxOffsetsPerTrigger $MaxOffsetsPerTrigger
+            -MaxOffsetsPerTrigger $MaxOffsetsPerTrigger `
+            -DisableSqlCodegen:$DisableSqlCodegen
 
         if ($LASTEXITCODE -ne 0) {
+            $runFailed = $true
             Write-Warning ('Spark streaming returned exit code {0}. The final verifier will check persisted outputs.' -f $LASTEXITCODE)
         }
     }
     catch {
+        $runFailed = $true
         $pipelineError = $_.Exception.Message
         Write-Warning ('Spark streaming ended: {0}' -f $pipelineError)
     }
@@ -284,6 +288,8 @@ finally {
                 }
             }
 
+            # A disconnected docker exec client does not prove the Linux driver stopped.
+            & .\streaming\scripts\stop_phase6_pipeline.ps1
             Write-Host "`nRunning final Phase 6 verification (Delta layers, ML scores, alert transport, and REST candle parity)..." -ForegroundColor Cyan
             try {
                 & .\streaming\scripts\verify_phase6_pipeline.ps1 -RecoveryMinutes $RecoveryMinutes

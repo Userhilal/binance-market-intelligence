@@ -1,0 +1,30 @@
+2026-12-20 03:13:37 | INFO | binance_trade_producer | Kafka ready | brokers=1 | topic=binance.trades.realtime.v1 | partitions=2
+2026-12-20 03:13:37 | INFO | binance_trade_producer | Bounded observation: 600 seconds before clean flush
+2026-12-20 03:13:37 | INFO | binance_trade_producer | Starting Binance stream | symbols=BTCUSDT,ETHUSDT | topic=binance.trades.realtime.v1 | broker=127.0.0.1:20092
+2026-12-20 03:13:37 | INFO | binance_trade_producer | WebSocket URL: wss://stream.binance.com:443/stream?streams=btcusdt@trade/ethusdt@trade
+%4|1797736418.680|GETPID|binance-spot-trade-producer#producer-2| [thrd:main]: Failed to acquire idempotence PID from broker 127.0.0.1:20092/1: Broker: Coordinator load in progress: retrying
+2026-12-20 03:13:38 | INFO | binance_trade_producer | Connected to Binance Spot WebSocket
+2026-12-20 03:14:03 | INFO | binance_trade_producer | Delivered=2000 | topic=binance.trades.realtime.v1 | partition=1 | offset=1347
+2026-12-20 03:14:30 | INFO | binance_trade_producer | Delivered=4000 | topic=binance.trades.realtime.v1 | partition=0 | offset=1137
+2026-12-20 03:15:01 | INFO | binance_trade_producer | Delivered=6000 | topic=binance.trades.realtime.v1 | partition=0 | offset=1823
+2026-12-20 03:15:24 | INFO | binance_trade_producer | Delivered=8000 | topic=binance.trades.realtime.v1 | partition=1 | offset=5556
+2026-12-20 03:15:43 | INFO | binance_trade_producer | Delivered=10000 | topic=binance.trades.realtime.v1 | partition=0 | offset=2696
+2026-12-20 03:16:11 | INFO | binance_trade_producer | Delivered=12000 | topic=binance.trades.realtime.v1 | partition=1 | offset=8580
+2026-12-20 03:16:28 | INFO | binance_trade_producer | Delivered=14000 | topic=binance.trades.realtime.v1 | partition=0 | offset=4067
+2026-12-20 03:16:54 | INFO | binance_trade_producer | Delivered=16000 | topic=binance.trades.realtime.v1 | partition=0 | offset=4815
+2026-12-20 03:17:14 | INFO | binance_trade_producer | Delivered=18000 | topic=binance.trades.realtime.v1 | partition=0 | offset=5414
+2026-12-20 03:17:50 | INFO | binance_trade_producer | Delivered=20000 | topic=binance.trades.realtime.v1 | partition=0 | offset=5982
+2026-12-20 03:18:15 | INFO | binance_trade_producer | Delivered=22000 | topic=binance.trades.realtime.v1 | partition=1 | offset=15230
+2026-12-20 03:18:48 | INFO | binance_trade_producer | Delivered=24000 | topic=binance.trades.realtime.v1 | partition=1 | offset=16532
+2026-12-20 03:19:25 | INFO | binance_trade_producer | Delivered=26000 | topic=binance.trades.realtime.v1 | partition=0 | offset=8243
+2026-12-20 03:19:47 | INFO | binance_trade_producer | Delivered=28000 | topic=binance.trades.realtime.v1 | partition=1 | offset=18993
+2026-12-20 03:20:11 | INFO | binance_trade_producer | Delivered=30000 | topic=binance.trades.realtime.v1 | partition=0 | offset=9630
+2026-12-20 03:20:28 | INFO | binance_trade_producer | Delivered=32000 | topic=binance.trades.realtime.v1 | partition=1 | offset=21699
+2026-12-20 03:20:40 | INFO | binance_trade_producer | Delivered=34000 | topic=binance.trades.realtime.v1 | partition=1 | offset=23109
+2026-12-20 03:20:49 | INFO | binance_trade_producer | Delivered=36000 | topic=binance.trades.realtime.v1 | partition=1 | offset=24866
+2026-12-20 03:21:05 | INFO | binance_trade_producer | Delivered=38000 | topic=binance.trades.realtime.v1 | partition=0 | offset=11478
+2026-12-20 03:21:48 | INFO | binance_trade_producer | Delivered=40000 | topic=binance.trades.realtime.v1 | partition=1 | offset=27774
+2026-12-20 03:22:19 | INFO | binance_trade_producer | Delivered=42000 | topic=binance.trades.realtime.v1 | partition=1 | offset=29231
+2026-12-20 03:22:51 | INFO | binance_trade_producer | Delivered=44000 | topic=binance.trades.realtime.v1 | partition=0 | offset=13527
+2026-12-20 03:23:46 | INFO | binance_trade_producer | Flushing Kafka producer...
+2026-12-20 03:23:46 | INFO | binance_trade_producer | Producer stopped | enqueued=45955 | delivered=45955 | failed=0 | remaining=0

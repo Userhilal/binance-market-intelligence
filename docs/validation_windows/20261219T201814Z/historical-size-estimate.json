@@ -1,0 +1,146 @@
+[
+  {
+    "symbol": "BTCUSDT",
+    "month": "2025-12",
+    "status": 200,
+    "bytes": 2154846
+  },
+  {
+    "symbol": "BTCUSDT",
+    "month": "2026-01",
+    "status": 200,
+    "bytes": 2127988
+  },
+  {
+    "symbol": "BTCUSDT",
+    "month": "2026-02",
+    "status": 200,
+    "bytes": 2021779
+  },
+  {
+    "symbol": "BTCUSDT",
+    "month": "2026-03",
+    "status": 200,
+    "bytes": 2213444
+  },
+  {
+    "symbol": "BTCUSDT",
+    "month": "2026-04",
+    "status": 200,
+    "bytes": 2088776
+  },
+  {
+    "symbol": "BTCUSDT",
+    "month": "2026-05",
+    "status": 200,
+    "bytes": 2120776
+  },
+  {
+    "symbol": "BTCUSDT",
+    "month": "2026-06",
+    "status": 200,
+    "bytes": 2092027
+  },
+  {
+    "symbol": "BTCUSDT",
+    "month": "2026-07",
+    "status": 200,
+    "bytes": 2112275
+  },
+  {
+    "symbol": "BTCUSDT",
+    "month": "2026-08",
+    "status": 200,
+    "bytes": 2084946
+  },
+  {
+    "symbol": "BTCUSDT",
+    "month": "2026-09",
+    "status": 200,
+    "bytes": 2054117
+  },
+  {
+    "symbol": "BTCUSDT",
+    "month": "2026-10",
+    "status": 200,
+    "bytes": 2111822
+  },
+  {
+    "symbol": "BTCUSDT",
+    "month": "2026-11",
+    "status": 200,
+    "bytes": 2108275
+  },
+  {
+    "symbol": "ETHUSDT",
+    "month": "2025-12",
+    "status": 200,
+    "bytes": 2079108
+  },
+  {
+    "symbol": "ETHUSDT",
+    "month": "2026-01",
+    "status": 200,
+    "bytes": 2068379
+  },
+  {
+    "symbol": "ETHUSDT",
+    "month": "2026-02",
+    "status": 200,
+    "bytes": 1918913
+  },
+  {
+    "symbol": "ETHUSDT",
+    "month": "2026-03",
+    "status": 200,
+    "bytes": 2086704
+  },
+  {
+    "symbol": "ETHUSDT",
+    "month": "2026-04",
+    "status": 200,
+    "bytes": 1980853
+  },
+  {
+    "symbol": "ETHUSDT",
+    "month": "2026-05",
+    "status": 200,
+    "bytes": 2023074
+  },
+  {
+    "symbol": "ETHUSDT",
+    "month": "2026-06",
+    "status": 200,
+    "bytes": 1996139
+  },
+  {
+    "symbol": "ETHUSDT",
+    "month": "2026-07",
+    "status": 200,
+    "bytes": 2027161
+  },
+  {
+    "symbol": "ETHUSDT",
+    "month": "2026-08",
+    "status": 200,
+    "bytes": 2005311
+  },
+  {
+    "symbol": "ETHUSDT",
+    "month": "2026-09",
+    "status": 200,
+    "bytes": 1988611
+  },
+  {
+    "symbol": "ETHUSDT",
+    "month": "2026-10",
+    "status": 200,
+    "bytes": 2032469
+  },
+  {
+    "symbol": "ETHUSDT",
+    "month": "2026-11",
+    "status": 200,
+    "bytes": 1988239
+  }
+]

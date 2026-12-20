@@ -1,0 +1,164 @@
+{
+  "horizon_minutes": 5,
+  "target": "abs(close[t+5] / close[t] - 1) >= 0.01",
+  "target_kind": "return-1pct",
+  "model_uid": "PipelineModel_07478c8b4a6e",
+  "auc_num_bins": 0,
+  "historical_source": {
+    "path": "/home/jovyan/lakehouse/silver/market_features",
+    "delta_version": 0,
+    "historical_only": true
+  },
+  "training_sample_divisor": 5,
+  "target_end_time_note": "Last target candle open time; its observation is final one minute later.",
+  "cut_times_utc": {
+    "train_end": "2026-08-14 12:00:00",
+    "validation_end": "2026-10-07 06:00:00"
+  },
+  "split_rows": {
+    "validation": 154790,
+    "test": 157670,
+    "train": 738590
+  },
+  "split_clock_audit_utc": [
+    {
+      "symbol": "BTCUSDT",
+      "split": "test",
+      "min_open_time": "2026-10-07T06:00:00",
+      "max_open_time": "2026-11-30T23:54:00",
+      "max_outcome_due_at": "2026-12-01T00:00:00"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "split": "train",
+      "min_open_time": "2025-12-01T01:00:00",
+      "max_open_time": "2026-08-14T11:54:00",
+      "max_outcome_due_at": "2026-08-14T12:00:00"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "split": "validation",
+      "min_open_time": "2026-08-14T12:00:00",
+      "max_open_time": "2026-10-07T05:54:00",
+      "max_outcome_due_at": "2026-10-07T06:00:00"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "test",
+      "min_open_time": "2026-10-07T06:00:00",
+      "max_open_time": "2026-11-30T23:54:00",
+      "max_outcome_due_at": "2026-12-01T00:00:00"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "train",
+      "min_open_time": "2025-12-01T01:00:00",
+      "max_open_time": "2026-08-14T11:54:00",
+      "max_outcome_due_at": "2026-08-14T12:00:00"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "validation",
+      "min_open_time": "2026-08-14T12:00:00",
+      "max_open_time": "2026-10-07T05:54:00",
+      "max_outcome_due_at": "2026-10-07T06:00:00"
+    }
+  ],
+  "label_counts_by_symbol_split": [
+    {
+      "symbol": "BTCUSDT",
+      "split": "test",
+      "rows": 78835,
+      "positives": 92.0
+    },
+    {
+      "symbol": "BTCUSDT",
+      "split": "train",
+      "rows": 369295,
+      "positives": 354.0
+    },
+    {
+      "symbol": "BTCUSDT",
+      "split": "validation",
+      "rows": 77395,
+      "positives": 54.0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "test",
+      "rows": 78835,
+      "positives": 295.0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "train",
+      "rows": 369295,
+      "positives": 1218.0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "split": "validation",
+      "rows": 77395,
+      "positives": 136.0
+    }
+  ],
+  "fit_rows": 148012,
+  "fit_positives": 292,
+  "classifier": "Spark MLlib RandomForestClassifier",
+  "thresholds_training_only": {
+    "ETHUSDT": {
+      "fixed_abs_return_5m": 0.01,
+      "past_rv_p90": 0.002704891271408527
+    },
+    "BTCUSDT": {
+      "fixed_abs_return_5m": 0.01,
+      "past_rv_p90": 0.002082106778707691
+    }
+  },
+  "prediction_threshold_selected_on_validation": 0.04,
+  "validation_f1_at_selected_threshold": 0.090625,
+  "test_random_forest": {
+    "rows": 157670,
+    "positives": 387,
+    "tp": 80,
+    "fp": 1480,
+    "fn": 307,
+    "tn": 155803,
+    "accuracy": 0.9886662015602207,
+    "prevalence": 0.002454493562503964,
+    "precision": 0.05128205128205128,
+    "recall": 0.20671834625322996,
+    "f1": 0.08217770929635336,
+    "pr_auc": 0.026901247721648036,
+    "roc_auc": 0.8719406127840692,
+    "brier": 0.0024207157092454947
+  },
+  "test_recent_volatility_baseline": {
+    "rows": 157670,
+    "positives": 387,
+    "tp": 227,
+    "fp": 15104,
+    "fn": 160,
+    "tn": 142179,
+    "accuracy": 0.9031902073951925,
+    "prevalence": 0.002454493562503964,
+    "precision": 0.014806601004500685,
+    "recall": 0.58656330749354,
+    "f1": 0.02888408194426772,
+    "pr_auc": 0.03361075660994723,
+    "roc_auc": 0.8463872976312468
+  },
+  "probabilities_calibrated": false,
+  "features": [
+    "log_return",
+    "abs_return",
+    "past_rv_5m",
+    "past_rv_15m",
+    "past_rv_60m",
+    "volume_change",
+    "trade_count_change",
+    "taker_buy_ratio",
+    "hour_sin",
+    "hour_cos"
+  ]
+}

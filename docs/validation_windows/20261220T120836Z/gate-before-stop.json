@@ -1,0 +1,17 @@
+{
+  "observed_at_utc": "2026-12-20T12:58:58.624605+00:00",
+  "passed": false,
+  "failures": [
+    "Snapshot is absent or stale",
+    "BTCUSDT: no fresh trade-derived candle",
+    "BTCUSDT: no fresh anomaly score",
+    "BTCUSDT: no genuine forecast",
+    "BTCUSDT: no matched actual outcome yet",
+    "ETHUSDT: no fresh trade-derived candle",
+    "ETHUSDT: no fresh anomaly score",
+    "ETHUSDT: no genuine forecast",
+    "ETHUSDT: no matched actual outcome yet"
+  ],
+  "snapshot": "C:\\IA-DEV\\validation clean\\bmi-rc1\\monitoring\\snapshot.json",
+  "health": "C:\\IA-DEV\\validation clean\\bmi-rc1\\monitoring\\stream-health.json"
+}

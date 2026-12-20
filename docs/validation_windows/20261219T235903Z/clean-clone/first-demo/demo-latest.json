@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-12-20T03:47:23.930701+00:00",
+  "seconds": 600,
+  "project": "bmi-rc1-validation-20261220",
+  "source": "Binance Spot WebSocket; REST context separately labelled",
+  "gate_exit_code": 1,
+  "fully_compliant": false,
+  "checkpoints_retained": true,
+  "evidence": ".delivery\\evidence\\20261220T030841Z"
+}

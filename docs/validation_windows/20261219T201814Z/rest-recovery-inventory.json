@@ -1,0 +1,10 @@
+{
+  "rows": 2400,
+  "by_symbol": {
+    "BTCUSDT": 1200,
+    "ETHUSDT": 1200
+  },
+  "min_open_time": "2026-12-19T00:43:00+00:00",
+  "max_open_time": "2026-12-19T20:42:00+00:00",
+  "origin": "exchange_backfill; closed REST context, not live trade events"
+}

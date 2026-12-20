@@ -1,0 +1,12 @@
+{
+  "observed_at_utc": "2026-12-20T18:38:49.977159+00:00",
+  "passed": false,
+  "failures": [
+    "BTCUSDT: no fresh anomaly score",
+    "BTCUSDT: no genuine forecast",
+    "ETHUSDT: no fresh anomaly score",
+    "ETHUSDT: no genuine forecast"
+  ],
+  "snapshot": "C:\\IA-DEV\\validation clean\\bmi-rc1\\.delivery\\evidence\\publish-current-snapshot.json",
+  "health": "C:\\IA-DEV\\validation clean\\bmi-rc1\\monitoring\\stream-health.json"
+}

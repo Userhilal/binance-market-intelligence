@@ -1,0 +1,4 @@
+{"pid": 24017, "elapsed_seconds": 43.579, "method": "signal flag and normal shutdown", "checkpoints_deleted": false}
+PHASE6_STOPPED_CHECKPOINTS_RETAINED
+END_UTC=2026-12-19T22:22:48.3299805Z
+EXIT_CODE=0

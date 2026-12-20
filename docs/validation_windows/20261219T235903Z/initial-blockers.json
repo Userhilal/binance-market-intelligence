@@ -1,0 +1,15 @@
+[
+  {
+    "action": "Install",
+    "commit": "14ab8208923c2333e3ddbc2c5c10c48cd6e3e7ff",
+    "exit_code": 1,
+    "error": "FileNotFoundError [Errno 2] during temporary model package extraction: path exceeded classic Windows length",
+    "fix": "Extended Windows paths; staging preserved; package SHA unchanged"
+  },
+  {
+    "action": "long path regression test",
+    "exit_code": 1,
+    "error": "Windows tempfile cleanup WinError 145 after successful long member extraction",
+    "fix": "TemporaryDirectory cleanup uses the same extended native path; six asset tests pass afterward"
+  }
+]

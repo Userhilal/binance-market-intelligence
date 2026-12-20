@@ -1,0 +1,2 @@
+{"pid": 12549, "elapsed_seconds": 1.002, "method": "legacy process interruption", "checkpoints_deleted": false}
+EXIT_CODE=0

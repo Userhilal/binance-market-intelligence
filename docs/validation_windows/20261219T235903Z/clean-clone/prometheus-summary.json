@@ -1,0 +1,44 @@
+[
+  {
+    "metric": "binance_stream_batch_duration_ms",
+    "query": "binance_phase6_bronze_to_silver",
+    "sampled_min": 26.0,
+    "sampled_max": 130084.0,
+    "samples": 247
+  },
+  {
+    "metric": "binance_stream_batch_duration_ms",
+    "query": "binance_phase6_kafka_to_bronze",
+    "sampled_min": 12.0,
+    "sampled_max": 49033.0,
+    "samples": 243
+  },
+  {
+    "metric": "binance_stream_batch_duration_ms",
+    "query": "binance_phase6_silver_to_gold_ml",
+    "sampled_min": 6.0,
+    "sampled_max": 307748.0,
+    "samples": 245
+  },
+  {
+    "metric": "binance_stream_input_rows_per_second",
+    "query": "binance_phase6_bronze_to_silver",
+    "sampled_min": 0.0,
+    "sampled_max": 950.0472481996807,
+    "samples": 247
+  },
+  {
+    "metric": "binance_stream_input_rows_per_second",
+    "query": "binance_phase6_kafka_to_bronze",
+    "sampled_min": 0.0,
+    "sampled_max": 302.43526807199925,
+    "samples": 243
+  },
+  {
+    "metric": "binance_stream_input_rows_per_second",
+    "query": "binance_phase6_silver_to_gold_ml",
+    "sampled_min": 0.0,
+    "sampled_max": 821.608546663979,
+    "samples": 245
+  }
+]

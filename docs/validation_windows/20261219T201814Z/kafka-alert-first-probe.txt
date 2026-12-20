@@ -1,0 +1,2 @@
+Initial read-only probe: AssertionError: Bounded alert read did not reach captured ends.
+The completion check required positions for an empty partition. Retry checked only captured retained record offsets. Actual bounds: partition 0 [0,1), partition 1 [0,0); one record read and one valid alert key; no commits or writes. See kafka-alert-readback.json.

@@ -1,0 +1,15 @@
+{
+  "method": "Windows CTRL_C normal signal",
+  "verified_console_pids": [
+    272,
+    392,
+    2428,
+    3320,
+    10228,
+    12944,
+    21572
+  ],
+  "sent": true,
+  "error_if_unsent": null,
+  "scope": "Only previously verified reference live console; no TerminateProcess"
+}

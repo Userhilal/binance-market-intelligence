@@ -1,0 +1,3 @@
+Reviewed result excerpts; complete local output preserved in spark-historical-parity.raw.log (ignored by Git).
+PHASE6_RUNTIME_INTEGRATION_PASSED
+EXIT_CODE=0

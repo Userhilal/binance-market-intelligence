@@ -1,0 +1,7 @@
+Reviewed result excerpts; complete local output preserved in batch-materialization-before.raw.log (ignored by Git).
+OBSERVED_SOURCE_EVALUATIONS 16
+FAIL: test_sql_cache_invalidation_does_not_recompute_input (__main__.BatchMaterializationTests.test_sql_cache_invalidation_does_not_recompute_input)
+AssertionError: 16 != 8 : Batch input was recomputed after SQL cache invalidation
+Ran 1 test in 80.832s
+FAILED (failures=1)
+EXIT_CODE=1

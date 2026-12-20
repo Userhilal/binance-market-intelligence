@@ -1,0 +1,1 @@
+Image Jupyter healthcheck (1s timeout) exceeded timeout twice during runtime install. Override prepared: timeout=10s, interval=30s, start_period=60s, retries=5. Host Python=3.12.10; Spark image Python=3.13.5.

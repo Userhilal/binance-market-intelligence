@@ -1,0 +1,276 @@
+{
+  "generated_at_utc": "2026-12-19T23:12:02.539752+00:00",
+  "observation_sources": [
+    "final-observations.jsonl",
+    "live-02-observations.jsonl",
+    "live-03-observations.jsonl",
+    "live-04-observations.jsonl"
+  ],
+  "observation_count": 185,
+  "observed_from": "2026-12-19T21:28:24.3805218Z",
+  "observed_until": "2026-12-19T23:06:10.8940802Z",
+  "note": "Sampled maxima are not measured true peaks. Docker CPU percent is reported as-is. Spark numInputRows can count rereads and is not a unique trade count. Concurrent work and different backlogs prevent a controlled A/B claim.",
+  "producer_runs": [
+    {
+      "file": "producer-200.txt",
+      "enqueued": 200,
+      "delivered": 200,
+      "failed": 0,
+      "remaining": 0
+    },
+    {
+      "file": "live-02-producer.txt",
+      "enqueued": 22385,
+      "delivered": 22385,
+      "failed": 0,
+      "remaining": 0,
+      "requested_seconds": 600,
+      "logged_observation_to_flush_seconds": 609.0,
+      "mean_delivered_per_logged_second": 36.756978653530375
+    },
+    {
+      "file": "live-03-producer.txt",
+      "enqueued": 54456,
+      "delivered": 54456,
+      "failed": 0,
+      "remaining": 0,
+      "requested_seconds": 1200,
+      "logged_observation_to_flush_seconds": 1207.0,
+      "mean_delivered_per_logged_second": 45.11681855840928
+    },
+    {
+      "file": "live-04-producer.txt",
+      "enqueued": 31960,
+      "delivered": 31960,
+      "failed": 0,
+      "remaining": 0,
+      "requested_seconds": 1200,
+      "logged_observation_to_flush_seconds": 1209.0,
+      "mean_delivered_per_logged_second": 26.43507030603805
+    },
+    {
+      "file": "live-05-producer.txt",
+      "enqueued": 13700,
+      "delivered": 13700,
+      "failed": 0,
+      "remaining": 0,
+      "requested_seconds": 600,
+      "logged_observation_to_flush_seconds": 611.0,
+      "mean_delivered_per_logged_second": 22.42225859247136
+    }
+  ],
+  "producer_delivered_total": 122701,
+  "direct_websocket_probe_excluded": true,
+  "batch_durations": [
+    {
+      "query": "binance_phase6_bronze_to_silver",
+      "run_id": "0dcd2ad7-1706-4a06-8866-7c1aaef5ae40",
+      "observed_distinct_batches": 4,
+      "min_ms": 85770.0,
+      "median_ms": 136564.5,
+      "p95_ms": 208348.29999999996,
+      "max_ms": 219130.0
+    },
+    {
+      "query": "binance_phase6_bronze_to_silver",
+      "run_id": "31b2cffd-547c-4fc1-b642-a5b7a5ded51b",
+      "observed_distinct_batches": 3,
+      "min_ms": 70316.0,
+      "median_ms": 103524.0,
+      "p95_ms": 184155.0,
+      "max_ms": 193114.0
+    },
+    {
+      "query": "binance_phase6_bronze_to_silver",
+      "run_id": "5a836a4d-f03a-4fb9-a135-e4dd686f5f07",
+      "observed_distinct_batches": 14,
+      "min_ms": 20867.0,
+      "median_ms": 46408.0,
+      "p95_ms": 96904.75,
+      "max_ms": 98377.0
+    },
+    {
+      "query": "binance_phase6_bronze_to_silver",
+      "run_id": "75947cb6-3617-45e1-9599-5ff3ff3658ff",
+      "observed_distinct_batches": 2,
+      "min_ms": 28821.0,
+      "median_ms": 39823.5,
+      "p95_ms": 49725.75,
+      "max_ms": 50826.0
+    },
+    {
+      "query": "binance_phase6_bronze_to_silver",
+      "run_id": "dafce656-36a8-48d5-a619-c58e90e41c63",
+      "observed_distinct_batches": 10,
+      "min_ms": 20492.0,
+      "median_ms": 27740.5,
+      "p95_ms": 37173.75,
+      "max_ms": 38625.0
+    },
+    {
+      "query": "binance_phase6_kafka_to_bronze",
+      "run_id": "316fd6b6-a9a9-40a2-b016-a91090959974",
+      "observed_distinct_batches": 28,
+      "min_ms": 6526.0,
+      "median_ms": 17013.5,
+      "p95_ms": 35772.899999999994,
+      "max_ms": 67898.0
+    },
+    {
+      "query": "binance_phase6_kafka_to_bronze",
+      "run_id": "4c75f784-1349-4d36-8279-c7dedf08b751",
+      "observed_distinct_batches": 10,
+      "min_ms": 24012.0,
+      "median_ms": 54549.0,
+      "p95_ms": 107269.59999999999,
+      "max_ms": 110371.0
+    },
+    {
+      "query": "binance_phase6_kafka_to_bronze",
+      "run_id": "52453784-43d7-4ca9-91f7-8cae25d79c62",
+      "observed_distinct_batches": 12,
+      "min_ms": 6735.0,
+      "median_ms": 10399.5,
+      "p95_ms": 23509.94999999999,
+      "max_ms": 32360.0
+    },
+    {
+      "query": "binance_phase6_kafka_to_bronze",
+      "run_id": "8e18ca79-4cac-4f6f-a975-58a3c9731eb4",
+      "observed_distinct_batches": 8,
+      "min_ms": 17113.0,
+      "median_ms": 27172.0,
+      "p95_ms": 93766.09999999998,
+      "max_ms": 111138.0
+    },
+    {
+      "query": "binance_phase6_kafka_to_bronze",
+      "run_id": "fb5a85fd-0de2-463c-8cd7-285aba9a7085",
+      "observed_distinct_batches": 2,
+      "min_ms": 27323.0,
+      "median_ms": 28621.5,
+      "p95_ms": 29790.15,
+      "max_ms": 29920.0
+    },
+    {
+      "query": "binance_phase6_silver_to_gold_ml",
+      "run_id": "0c50569c-34ff-4ce2-a4ee-e1716191590e",
+      "observed_distinct_batches": 2,
+      "min_ms": 5906.0,
+      "median_ms": 6261.5,
+      "p95_ms": 6581.45,
+      "max_ms": 6617.0
+    },
+    {
+      "query": "binance_phase6_silver_to_gold_ml",
+      "run_id": "26766fb1-db48-43dd-bc5a-5f04f8c0f7ae",
+      "observed_distinct_batches": 10,
+      "min_ms": 36.0,
+      "median_ms": 4251.0,
+      "p95_ms": 6443.249999999998,
+      "max_ms": 7215.0
+    },
+    {
+      "query": "binance_phase6_silver_to_gold_ml",
+      "run_id": "3763f7c3-ea3b-4bf5-878b-1190d41f1c86",
+      "observed_distinct_batches": 2,
+      "min_ms": 10515.0,
+      "median_ms": 93038.5,
+      "p95_ms": 167309.65,
+      "max_ms": 175562.0
+    }
+  ],
+  "query_identities": {
+    "binance_phase6_kafka_to_bronze": {
+      "query_ids": [
+        "d9201456-300d-487d-9821-a92e630e6e1f"
+      ],
+      "run_ids": [
+        "316fd6b6-a9a9-40a2-b016-a91090959974",
+        "4c75f784-1349-4d36-8279-c7dedf08b751",
+        "52453784-43d7-4ca9-91f7-8cae25d79c62",
+        "8e18ca79-4cac-4f6f-a975-58a3c9731eb4",
+        "fb5a85fd-0de2-463c-8cd7-285aba9a7085"
+      ]
+    },
+    "binance_phase6_bronze_to_silver": {
+      "query_ids": [
+        "56c6aef1-7059-4d4a-8424-33b8cd2a5402"
+      ],
+      "run_ids": [
+        "0dcd2ad7-1706-4a06-8866-7c1aaef5ae40",
+        "31b2cffd-547c-4fc1-b642-a5b7a5ded51b",
+        "5a836a4d-f03a-4fb9-a135-e4dd686f5f07",
+        "75947cb6-3617-45e1-9599-5ff3ff3658ff",
+        "dafce656-36a8-48d5-a619-c58e90e41c63"
+      ]
+    },
+    "binance_phase6_silver_to_gold_ml": {
+      "query_ids": [
+        "fdfd5558-eee1-4243-a665-62a42ab426b5"
+      ],
+      "run_ids": [
+        "0c50569c-34ff-4ce2-a4ee-e1716191590e",
+        "26766fb1-db48-43dd-bc5a-5f04f8c0f7ae",
+        "3763f7c3-ea3b-4bf5-878b-1190d41f1c86",
+        "6ffc33fe-256e-42c2-94e7-8f5dc810bba5",
+        "77cebc4c-85a7-41a1-99a1-3da0fe6387f2"
+      ]
+    }
+  },
+  "container_sampled_maxima": {
+    "binance-superset-superset-1": {
+      "sampled_max_memory_mib": 606.4,
+      "sampled_max_docker_cpu_percent": 98.32
+    },
+    "binance-superset-market-db-1": {
+      "sampled_max_memory_mib": 56.26,
+      "sampled_max_docker_cpu_percent": 98.0
+    },
+    "grafana-binance-exporter-1": {
+      "sampled_max_memory_mib": 25.66,
+      "sampled_max_docker_cpu_percent": 9.8
+    },
+    "grafana-prometheus-1": {
+      "sampled_max_memory_mib": 85.75,
+      "sampled_max_docker_cpu_percent": 10.0
+    },
+    "grafana-grafana-1": {
+      "sampled_max_memory_mib": 200.5,
+      "sampled_max_docker_cpu_percent": 40.77
+    },
+    "binance-consolide-spark-1": {
+      "sampled_max_memory_mib": 3002.368,
+      "sampled_max_docker_cpu_percent": 317.48
+    },
+    "binance-consolide-kafka-1": {
+      "sampled_max_memory_mib": 582.0,
+      "sampled_max_docker_cpu_percent": 192.01
+    },
+    "binance-consolide-spark-run-281f0ce0eb54": {
+      "sampled_max_memory_mib": 1295.36,
+      "sampled_max_docker_cpu_percent": 187.27
+    },
+    "binance-consolide-spark-run-bcecb09f7bb5": {
+      "sampled_max_memory_mib": 1590.272,
+      "sampled_max_docker_cpu_percent": 130.69
+    },
+    "binance-consolide-spark-run-eb14f23e2a20": {
+      "sampled_max_memory_mib": 476.0,
+      "sampled_max_docker_cpu_percent": 94.68
+    },
+    "binance-consolide-spark-run-4e1d65446221": {
+      "sampled_max_memory_mib": 462.9,
+      "sampled_max_docker_cpu_percent": 190.67
+    },
+    "binance-consolide-spark-run-4827a8b175fd": {
+      "sampled_max_memory_mib": 1545.216,
+      "sampled_max_docker_cpu_percent": 226.51
+    },
+    "binance-consolide-spark-run-1f723a64820f": {
+      "sampled_max_memory_mib": 331.0,
+      "sampled_max_docker_cpu_percent": 102.64
+    }
+  },
+  "sampled_max_sum_own_container_memory_mib": 5463.058000000001
+}

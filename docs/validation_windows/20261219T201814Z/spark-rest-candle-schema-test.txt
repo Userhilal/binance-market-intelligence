@@ -1,0 +1,4 @@
+Reviewed result excerpts; complete local output preserved in spark-rest-candle-schema-test.raw.log (ignored by Git).
+Ran 1 test in 39.819s
+OK
+EXIT_CODE=0

@@ -1,0 +1,18 @@
+{
+  "project": "bmi-rc1-validation-20261220",
+  "services": [
+    "binance-exporter",
+    "grafana",
+    "kafka",
+    "market-db",
+    "prometheus",
+    "spark",
+    "superset"
+  ],
+  "volumes": {
+    "kafka_data": "bmi-rc1-validation-20261220_kafka_data",
+    "lakehouse_data": "bmi-rc1-validation-20261220_lakehouse_data",
+    "market_db": "bmi-rc1-validation-20261220_market_db",
+    "spark_dependencies": "bmi-rc1-validation-20261220_spark_dependencies"
+  }
+}

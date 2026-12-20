@@ -1,0 +1,24 @@
+Reviewed result excerpt; complete log retained locally.
+FEATURE ENGINEERING RESULTS
+=================================================================
+Input rows: 1,051,200
+Feature rows: 1,051,200
+Delta rows: 1,051,200
+Feature columns: 21
+Rolling windows: [5, 15, 60]
+
+FEATURE FAMILIES:
+- Price features
+- Volume features
+- Trading frequency features
+- Market pressure and time features
+
+REPORTS:
+Delta: /home/jovyan/lakehouse/silver/market_features
+Summary: /home/jovyan/work/.delivery/evidence/feature-reports/feature_summary.csv
+Audit: /home/jovyan/work/.delivery/evidence/feature-reports/feature_audit.json
+
+FEATURE_ENGINEERING_STATUS: PASS
+=================================================================
+
+Spark session stopped.

@@ -1,3 +1,5 @@
+> Mise à jour Windows du 19 décembre 2026 : suivre le [guide daté de lancement/arrêt/reprise](../validation_windows/20261219T201814Z/RUNBOOK.md). Le Ctrl+C du client Docker ne garantit pas l’arrêt du driver Linux : utiliser `streaming/scripts/stop_phase6_pipeline.ps1` depuis un autre terminal après le flush du producteur. Les garanties observées figurent dans le rapport daté ; le présent guide ne remplace pas un gate live réussi.
+
 # Phase 6.5–6.11 — exécution intégrée et critères d'acceptation
 
 ## Commande unique

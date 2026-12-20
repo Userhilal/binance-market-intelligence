@@ -1,0 +1,111 @@
+{
+ "session": "20261220T185509Z",
+ "since_utc": "19:03",
+ "silver_seconds_between_batches": {
+  "n": 51,
+  "median": 9.7,
+  "p90": 12.4,
+  "max": 14.7
+ },
+ "silver_rows": 17818,
+ "gold_seconds_per_batch": {
+  "n": 9,
+  "median": 27.1,
+  "p90": 49.4,
+  "max": 49.4
+ },
+ "gold_stage_seconds": {
+  "coverage_and_quarantine": {
+   "n": 9,
+   "median": 5.3,
+   "p90": 8.9,
+   "max": 8.9
+  },
+  "candle_delta_commit": {
+   "n": 9,
+   "median": 1.6,
+   "p90": 7.8,
+   "max": 7.8
+  },
+  "context": {
+   "n": 9,
+   "median": 0.2,
+   "p90": 0.6,
+   "max": 0.6
+  },
+  "prospective_rf": {
+   "n": 9,
+   "median": 11.4,
+   "p90": 25.6,
+   "max": 25.6
+  },
+  "anomaly_features_and_inference": {
+   "n": 9,
+   "median": 6.2,
+   "p90": 7.8,
+   "max": 7.8
+  },
+  "scores_alerts_delta_and_kafka": {
+   "n": 9,
+   "median": 0.8,
+   "p90": 6.4,
+   "max": 6.4
+  },
+  "inline_snapshot": {
+   "n": 9,
+   "median": 0.1,
+   "p90": 0.1,
+   "max": 0.1
+  },
+  "due_outcomes": {
+   "n": 1,
+   "median": 8.2,
+   "p90": 8.2,
+   "max": 8.2
+  }
+ },
+ "candle_age_at_publication_seconds": {
+  "n": 18,
+  "median": 182.3,
+  "p90": 224.0,
+  "max": 224.0
+ },
+ "seconds_between_publications": {
+  "n": 8,
+  "median": 54.9,
+  "p90": 71.8,
+  "max": 71.8
+ },
+ "forecast_lead_at_recording_seconds": {
+  "n": 20,
+  "median": 136.8,
+  "p90": 139.9,
+  "max": 139.9
+ },
+ "forecast_lead_min": 102.6,
+ "forecast_lead_when_published_seconds": {
+  "n": 20,
+  "median": 114.4,
+  "p90": 125.0,
+  "max": 125.0
+ },
+ "forecast_published_lead_min": 16.0,
+ "gate": {
+  "checks": 9,
+  "passed": 7,
+  "first_pass_utc": "19:03:43",
+  "failed_after_first_pass": 2
+ },
+ "spark_cpu_percent": {
+  "n": 8,
+  "median": 142.6,
+  "p90": 203.5,
+  "max": 203.5
+ },
+ "spark_memory_gib": {
+  "n": 8,
+  "median": 2.5,
+  "p90": 2.53,
+  "max": 2.53
+ }
+}

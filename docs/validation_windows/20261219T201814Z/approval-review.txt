@@ -1,0 +1,1 @@
+Automatic approval initially rejected batch because shared Delta targets were not established empty. Read-only checks recorded all three exact targets absent (batch-targets-before.json), and fresh report folder absent. Retried same batch after proof; approved. No bypass, no destructive command.

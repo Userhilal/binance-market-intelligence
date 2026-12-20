@@ -1,0 +1,8 @@
+{
+  "prometheus_query_exit": 0,
+  "host_free_gib": 4.646,
+  "disk_free_gib": 347.074,
+  "host_total_gib": 23.883,
+  "postgres_query_exit": 0,
+  "date_utc": "2026-12-19T22:52:12.0845577Z"
+}

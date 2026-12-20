@@ -1,0 +1,265 @@
+{
+  "up": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "__name__": "up",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring"
+          },
+          "value": [
+            1797720730.334,
+            "1"
+          ]
+        }
+      ]
+    }
+  },
+  "binance_stream_active": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "__name__": "binance_stream_active",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "query": "binance_phase6_silver_to_gold_ml"
+          },
+          "value": [
+            1797720730.349,
+            "0"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "binance_stream_active",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "query": "binance_phase6_bronze_to_silver"
+          },
+          "value": [
+            1797720730.349,
+            "0"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "binance_stream_active",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "query": "binance_phase6_kafka_to_bronze"
+          },
+          "value": [
+            1797720730.349,
+            "0"
+          ]
+        }
+      ]
+    }
+  },
+  "binance_stream_batch_duration_ms": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "__name__": "binance_stream_batch_duration_ms",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "query": "binance_phase6_silver_to_gold_ml"
+          },
+          "value": [
+            1797720730.356,
+            "10515"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "binance_stream_batch_duration_ms",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "query": "binance_phase6_bronze_to_silver"
+          },
+          "value": [
+            1797720730.356,
+            "50826"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "binance_stream_batch_duration_ms",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "query": "binance_phase6_kafka_to_bronze"
+          },
+          "value": [
+            1797720730.356,
+            "27323"
+          ]
+        }
+      ]
+    }
+  },
+  "binance_stream_late_rows": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "__name__": "binance_stream_late_rows",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "query": "binance_phase6_silver_to_gold_ml"
+          },
+          "value": [
+            1797720730.368,
+            "0"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "binance_stream_late_rows",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "query": "binance_phase6_bronze_to_silver"
+          },
+          "value": [
+            1797720730.368,
+            "0"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "binance_stream_late_rows",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "query": "binance_phase6_kafka_to_bronze"
+          },
+          "value": [
+            1797720730.368,
+            "0"
+          ]
+        }
+      ]
+    }
+  },
+  "binance_snapshot_rows": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "__name__": "binance_snapshot_rows",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "table": "candles"
+          },
+          "value": [
+            1797720730.372,
+            "1032"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "binance_snapshot_rows",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "table": "scores"
+          },
+          "value": [
+            1797720730.372,
+            "32"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "binance_snapshot_rows",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "table": "alerts"
+          },
+          "value": [
+            1797720730.372,
+            "0"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "binance_snapshot_rows",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "table": "holdout"
+          },
+          "value": [
+            1797720730.372,
+            "1000"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "binance_snapshot_rows",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "table": "forecasts"
+          },
+          "value": [
+            1797720730.372,
+            "0"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "binance_snapshot_rows",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "table": "outcomes"
+          },
+          "value": [
+            1797720730.372,
+            "0"
+          ]
+        }
+      ]
+    }
+  },
+  "binance_live_candle_age_seconds": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "__name__": "binance_live_candle_age_seconds",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "symbol": "BTCUSDT"
+          },
+          "value": [
+            1797720730.377,
+            "3362.7747349739075"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "binance_live_candle_age_seconds",
+            "instance": "binance-exporter:9188",
+            "job": "binance-monitoring",
+            "symbol": "ETHUSDT"
+          },
+          "value": [
+            1797720730.377,
+            "3362.7747349739075"
+          ]
+        }
+      ]
+    }
+  }
+}

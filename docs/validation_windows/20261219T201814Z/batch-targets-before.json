@@ -1,0 +1,11 @@
+{
+  "/home/jovyan/lakehouse/bronze/binance_historical_klines_1m": {
+    "exists": false
+  },
+  "/home/jovyan/lakehouse/silver/binance_historical_candles_1m": {
+    "exists": false
+  },
+  "/home/jovyan/lakehouse/silver/market_features": {
+    "exists": false
+  }
+}

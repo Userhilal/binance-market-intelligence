@@ -1,0 +1,67 @@
+Reviewed excerpts; full original preserved locally in phase6-final-verification.raw.log (ignored by Git).
+PHASE 6 — END-TO-END STREAMING VERIFICATION
+========================================================================
+Bronze rows:       122,701 (valid=122,701)
+Bronze rejected:   0
+Quarantined candle counts:
++-------+--------------------+-----+
+| symbol|   quarantine_reason|count|
++-------+--------------------+-----+
+|ETHUSDT|UNCONFIRMED_TRADE...|    8|
+|BTCUSDT|UNCONFIRMED_TRADE...|    8|
++-------+--------------------+-----+
+
+Silver rows:       122,701
+Gold 1m candles:   108
+Gold scored rows:  108
+Gold alert rows:   1
+Rows by symbol:
+  Bronze
++-------+-----+
+|symbol |count|
++-------+-----+
+|BTCUSDT|79837|
+|ETHUSDT|42864|
++-------+-----+
+
+  Silver
++-------+-----+
+|symbol |count|
++-------+-----+
+|BTCUSDT|79837|
+|ETHUSDT|42864|
++-------+-----+
+
+  Gold candles
++-------+-----+
+|symbol |count|
++-------+-----+
+|BTCUSDT|54   |
+|ETHUSDT|54   |
++-------+-----+
+
+  Gold scores
++-------+-----+
+|symbol |count|
++-------+-----+
+|BTCUSDT|54   |
+|ETHUSDT|54   |
++-------+-----+
+
+Duplicate-key audit:
+  Bronze: raw append-only audit (duplicates retained by design)
+  Silver (symbol, trade_id):       0
+  Gold candles (symbol, open_time): 0
+  Gold scores (symbol, open_time):  0
+Official Binance REST candle matches: {'ETHUSDT': 54, 'BTCUSDT': 54}
+Official Binance REST candle parity: PASS (OHLCV, trade count, taker-buy volume/ratio).
+Kafka transport: 1 Delta alert IDs matched.
+PHASE6_BRONZE_SILVER_GOLD_ML_VERIFICATION_PASSED
+Note: alert_total may be zero when no market minute crosses an alert threshold.
+Checking anomaly alert Kafka topic...
+Topic: binance.anomalies.realtime.v1	TopicId: GNxw-HZeSnG21beFXdabGw	PartitionCount: 2	ReplicationFactor: 1	Configs: segment.bytes=134217728,retention.bytes=1073741824
+	Topic: binance.anomalies.realtime.v1	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr:
+	Topic: binance.anomalies.realtime.v1	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr:
+PHASE6_END_TO_END_VERIFICATION_PASSED
+END_UTC=2026-12-19T22:59:55.5741975Z
+EXIT_CODE=0

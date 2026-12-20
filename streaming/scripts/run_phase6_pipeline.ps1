@@ -9,7 +9,10 @@ param(
     [int]$BootstrapMinutes = 120,
     [ValidateRange(0, 10000000)]
     [int]$MaxOffsetsPerTrigger = 0,
-    [string]$WatermarkDelay = '2 minutes'
+    [string]$WatermarkDelay = '2 minutes',
+    [ValidateRange(0, 86400)] [int]$RunSeconds = 0,
+    [switch]$DisableSqlCodegen,
+    [switch]$AvailableNow
 )
 
 $ErrorActionPreference = 'Stop'
@@ -48,17 +51,13 @@ try {
         " --max-offsets-per-trigger $MaxOffsetsPerTrigger"
     } else { '' }
 
+    $availableArg = if ($AvailableNow) { " --available-now" } else { "" }
+    $codegenArg = if ($DisableSqlCodegen) { " --disable-sql-codegen" } else { "" }
+    $recoveryArg = if (Test-Path 'data/raw/recovery.jsonl') { " --recovery-file '/home/jovyan/work/data/raw/recovery.jsonl'" } else { '' }
+
     $command = @"
 set -e
-/usr/local/spark/bin/spark-submit \
-  --master 'local[4]' \
-  --driver-memory 2g \
-  --packages 'io.delta:delta-spark_2.13:4.0.0,org.apache.spark:spark-sql-kafka-0-10_2.13:4.0.0' \
-  --conf 'spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension' \
-  --conf 'spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog' \
-  --conf 'spark.sql.session.timeZone=UTC' \
-  --conf 'spark.sql.shuffle.partitions=4' \
-  /home/jovyan/work/streaming/spark/03_run_phase6_pipeline.py \
+bash scripts/spark_batch.sh streaming/spark/03_run_phase6_pipeline.py \
   --kafka-bootstrap-servers 'kafka:19092' \
   --input-topic 'binance.trades.realtime.v1' \
   --alert-topic 'binance.anomalies.realtime.v1' \
@@ -76,13 +75,18 @@ set -e
   --historical-feature-path '/home/jovyan/lakehouse/silver/market_features' \
   --starting-offsets '$StartingOffsets' \
   --trigger-seconds $TriggerSeconds \
+  --run-seconds $RunSeconds$codegenArg$availableArg \
   --watermark-delay '$WatermarkDelay' \
   --bootstrap-minutes $BootstrapMinutes \
-  --bootstrap-max-age-hours $BootstrapMaxAgeHours$maxOffsetsArg
+  --bootstrap-max-age-hours $BootstrapMaxAgeHours$maxOffsetsArg$recoveryArg
 "@
 
+    # PowerShell here-strings retain CRLF; Bash continuations require LF.
+    $command = $command.Replace("`r", "")
+
     Write-Host 'Starting complete Phase 6: Kafka -> Bronze -> Silver -> Gold -> ML alerts...' -ForegroundColor Cyan
-    Write-Host 'Keep this process running. The Binance producer is started separately if needed.' -ForegroundColor Yellow
+    if ($AvailableNow) { Write-Host 'Bounded drain of retained Kafka acquisition; no historical Vision replay. Producer should already be flushed.' -ForegroundColor Yellow }
+    else { Write-Host 'Keep this process running. The Binance producer is started separately if needed.' -ForegroundColor Yellow }
     Invoke-Docker -Arguments @('compose','exec','-T','spark','bash','-lc',$command) -Label 'Start Phase 6 Spark streaming pipeline'
 }
 finally {

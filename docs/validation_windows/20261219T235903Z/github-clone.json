@@ -1,0 +1,11 @@
+{
+  "command": "git clone --branch codex/release-rc1 --single-branch https://github.com/Userhilal/binance-market-intelligence.git \"C:\\IA-DEV\\validation github\\bmi-rc1\"",
+  "exit_code": 0,
+  "commit": "4eeb92cea3455f551ba3a3ba28b5b1c918d3bb8d",
+  "status_porcelain": "",
+  "package_sha256": "e6b2673efdbecfc92174cc70990f0b21ab86b47eecad49cbc2ac79787cd4653f",
+  "package_all_members_verified": 81,
+  "unit_tests": 40,
+  "unit_exit": 0,
+  "unit_python": "Explicit original Python 3.12 venv with pinned dependencies; functional installation uses the separate clean-clone venv"
+}

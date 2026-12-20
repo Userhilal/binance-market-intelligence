@@ -1,0 +1,9 @@
+ Network binance-consolide_binance_network Creating
+ Network binance-consolide_binance_network Created
+ Volume binance-consolide_kafka_data Creating
+ Volume binance-consolide_kafka_data Created
+ Container binance-consolide-kafka-1 Creating
+ Container binance-consolide-kafka-1 Created
+ Container binance-consolide-kafka-1 Starting
+ Container binance-consolide-kafka-1 Started
+EXIT_CODE=0

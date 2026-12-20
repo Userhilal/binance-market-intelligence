@@ -1,0 +1,6 @@
+Spark integration tests on isolated synthetic fixtures; not market observations or dashboard data.
+Command: docker compose exec -T spark bash scripts/spark_batch.sh tests/verify_convergence_spark.py
+Ran 5 tests in 255.078s
+OK
+
+Before the pinned-read correction, the new regression failed with AssertionError: 101.0 != 100.0. See tests.json and tests/verify_convergence_spark.py. Original complete log retained locally.

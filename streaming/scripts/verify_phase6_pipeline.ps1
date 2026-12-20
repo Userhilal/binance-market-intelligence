@@ -26,6 +26,9 @@ bash scripts/spark_batch.sh streaming/spark/04_verify_phase6_pipeline.py \
   --recovery-file '/home/jovyan/work/data/raw/recovery.jsonl'
 '@
 
+    # PowerShell here-strings retain CRLF; Bash continuations require LF.
+    $command = $command.Replace("`r", "")
+
     Write-Host "Verifying Bronze, Silver, Gold, both ML models, alert union, Kafka transport and official REST candle parity..." -ForegroundColor Cyan
     docker compose exec -T spark bash -lc $command
     if ($LASTEXITCODE -ne 0) {

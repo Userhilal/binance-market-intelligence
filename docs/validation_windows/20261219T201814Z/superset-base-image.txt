@@ -1,0 +1,57 @@
+4.1.2: Pulling from apache/superset
+c9dde4fde474: Pulling fs layer
+6e909acdb790: Pulling fs layer
+a8053d65de8e: Pulling fs layer
+806331b0d260: Pulling fs layer
+ce054015c4fb: Pulling fs layer
+13713fa7143c: Pulling fs layer
+c9fd92fe2381: Pulling fs layer
+5b5c5b3ce8dc: Pulling fs layer
+273fee52374d: Pulling fs layer
+a7a64f0a209a: Pulling fs layer
+2cf51919f54e: Pulling fs layer
+d36ecaef48b1: Pulling fs layer
+c6a6ae7291df: Pulling fs layer
+93f2d7d735f7: Pulling fs layer
+5da3b80703f7: Pulling fs layer
+00c53c605e9b: Pulling fs layer
+51a2e7e6e52d: Pulling fs layer
+b687d5fa5fd7: Download complete
+ce054015c4fb: Download complete
+13713fa7143c: Download complete
+a7a64f0a209a: Download complete
+93f2d7d735f7: Download complete
+c9dde4fde474: Download complete
+00c53c605e9b: Download complete
+273fee52374d: Download complete
+5b5c5b3ce8dc: Download complete
+51a2e7e6e52d: Download complete
+5da3b80703f7: Download complete
+c6a6ae7291df: Download complete
+a8053d65de8e: Download complete
+c9fd92fe2381: Download complete
+806331b0d260: Download complete
+6e909acdb790: Download complete
+6e909acdb790: Pull complete
+a8053d65de8e: Pull complete
+d36ecaef48b1: Download complete
+806331b0d260: Pull complete
+ce054015c4fb: Pull complete
+13713fa7143c: Pull complete
+c9fd92fe2381: Pull complete
+5b5c5b3ce8dc: Pull complete
+273fee52374d: Pull complete
+a7a64f0a209a: Pull complete
+2cf51919f54e: Download complete
+2cf51919f54e: Pull complete
+d36ecaef48b1: Pull complete
+c6a6ae7291df: Pull complete
+93f2d7d735f7: Pull complete
+00c53c605e9b: Pull complete
+5da3b80703f7: Pull complete
+51a2e7e6e52d: Pull complete
+c9dde4fde474: Pull complete
+Digest: sha256:15e110b8533d3cb6a0d529512ea71252b0ac62e3f72b1f7a5000f1361822ac26
+Status: Downloaded newer image for apache/superset:4.1.2
+docker.io/apache/superset:4.1.2
+EXIT_CODE=0

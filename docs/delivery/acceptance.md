@@ -12,11 +12,13 @@ This checklist is not a result report. Use only official historical Binance data
 - Use a canonical one-minute contract with UTC, source lineage and unique keys. Define deterministic precedence for overlapping sources without overwriting real observations with an estimate. Preserve data gaps rather than generating market candles.
 - Validate numerical feature parity on contiguous periods and measure input discrepancies; keep historical and live timestamps distinguishable.
 
-## 8 — Forward five-minute volatility
-- Prediction clock: after minute t closes. The realized target is the square root of the sum of squared returns for minutes t+1 through t+5; labels require all five real observations at consecutive minute timestamps.
-- Define a high-volatility threshold using training labels only; keep per-symbol threshold and data/time provenance.
-- Chronological train, validation, and held-out test with label windows purged across split cuts. No future inputs at prediction time. Fit Spark MLlib RandomForestClassifier and compare against a simple recent-volatility baseline on the same held-out period. Report positive prevalence, PR-AUC, ROC-AUC, thresholded precision/recall and sample counts, whether or not the model improves the baseline.
-- Keep anomaly flags and future-volatility predictions separate. Join each historical prediction to actual outcomes only after its target interval is complete.
+## 8 — Five-minute price-movement classification (approved delivery target)
+- Delivery target approved by Asmaa: `return-1pct`, `y = 1` iff `abs(close[t+5 min] / close[t] - 1) >= 0.01`, otherwise 0. Apply separately to BTCUSDT and ETHUSDT. The 1% business threshold is fixed; do not replace it by a train percentile.
+- Predict after candle t has closed, using only information available then. Five real consecutive minute intervals and a fully closed future endpoint are required for labels; do not fill gaps or use future values as inputs.
+- Chronological train, validation and independent test, with all label horizons purged at split boundaries. Fit preprocessing on train and tune on validation only. Verify feature order, model UID, real PipelineModel loading and held-out predictions after reload.
+- Use Spark MLlib RandomForestClassifier and compare to the recent-volatility baseline on the same holdout. Report positive counts, prevalence, PR-AUC, ROC-AUC and thresholded precision/recall, including poor results. No silent change of the target when positives are rare.
+- Persist genuine forecasts before their deadlines; match outcomes only after their complete future interval is observed. Keep anomaly flags separate from predictions and actual outcomes, with source lineage and model identity.
+- The previous `realized-p90` definition (future realized volatility above the per-symbol train p90) is a separate archived experiment. Preserve its reports/artifacts; it is not the approved delivery label. See the dated [target decision](../validation_windows/20261219T201814Z/TARGET_DECISION.md).
 
 ## 9 — Monitoring and delivery
 - Dashboard reads only stored observations and real outputs, with UTC timestamps, historical/replay/live provenance, and freshness. Empty or delayed results remain visibly unavailable.

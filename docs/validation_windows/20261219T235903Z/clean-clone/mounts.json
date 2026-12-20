@@ -1,0 +1,87 @@
+[
+  {
+    "name": "/bmi-rc1-validation-20261220-market-db-1",
+    "mounts": [
+      {
+        "type": "bind",
+        "source": "/run/desktop/mnt/host/c/IA-DEV/validation clean/bmi-rc1/monitoring/superset/init-market.sh",
+        "destination": "/docker-entrypoint-initdb.d/10-init-market.sh",
+        "name": null,
+        "rw": false
+      },
+      {
+        "type": "bind",
+        "source": "C:\\IA-DEV\\validation clean\\bmi-rc1\\monitoring\\superset\\publish.sql",
+        "destination": "/scripts/publish.sql",
+        "name": null,
+        "rw": false
+      },
+      {
+        "type": "bind",
+        "source": "C:\\IA-DEV\\validation clean\\bmi-rc1\\monitoring\\superset\\output",
+        "destination": "/market-output",
+        "name": null,
+        "rw": false
+      },
+      {
+        "type": "volume",
+        "source": "/var/lib/docker/volumes/bmi-rc1-validation-20261220_market_db/_data",
+        "destination": "/var/lib/postgresql/data",
+        "name": "bmi-rc1-validation-20261220_market_db",
+        "rw": true
+      }
+    ]
+  },
+  {
+    "name": "/bmi-rc1-validation-20261220-spark-1",
+    "mounts": [
+      {
+        "type": "bind",
+        "source": "C:\\IA-DEV\\validation clean\\bmi-rc1",
+        "destination": "/home/jovyan/work",
+        "name": null,
+        "rw": true
+      },
+      {
+        "type": "volume",
+        "source": "/var/lib/docker/volumes/bmi-rc1-validation-20261220_lakehouse_data/_data",
+        "destination": "/home/jovyan/lakehouse",
+        "name": "bmi-rc1-validation-20261220_lakehouse_data",
+        "rw": true
+      },
+      {
+        "type": "volume",
+        "source": "/var/lib/docker/volumes/bmi-rc1-validation-20261220_spark_dependencies/_data",
+        "destination": "/home/jovyan/.ivy2",
+        "name": "bmi-rc1-validation-20261220_spark_dependencies",
+        "rw": true
+      }
+    ]
+  },
+  {
+    "name": "/bmi-rc1-validation-20261220-kafka-1",
+    "mounts": [
+      {
+        "type": "volume",
+        "source": "/var/lib/docker/volumes/bmi-rc1-validation-20261220_kafka_data/_data",
+        "destination": "/var/lib/kafka/data",
+        "name": "bmi-rc1-validation-20261220_kafka_data",
+        "rw": true
+      },
+      {
+        "type": "volume",
+        "source": "/var/lib/docker/volumes/4fc5577a72d4d73ffffeb3553972b7068e34e802216a31235e44508db3fcea20/_data",
+        "destination": "/etc/kafka/secrets",
+        "name": "4fc5577a72d4d73ffffeb3553972b7068e34e802216a31235e44508db3fcea20",
+        "rw": true
+      },
+      {
+        "type": "volume",
+        "source": "/var/lib/docker/volumes/fda71f20567ec789633a279f1bb561d0538f97b280bc4556310d0fce8d28f75e/_data",
+        "destination": "/mnt/shared/config",
+        "name": "fda71f20567ec789633a279f1bb561d0538f97b280bc4556310d0fce8d28f75e",
+        "rw": true
+      }
+    ]
+  }
+]

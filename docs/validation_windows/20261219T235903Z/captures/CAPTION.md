@@ -1,0 +1,1 @@
+Capture réelle de Superset sur le projet de validation, au cours du redémarrage. Les données affichées sont les résultats conservés de la première collecte (live et REST distingués dans la légende). Cette image ne prouve pas la fraîcheur ni des prévisions à temps. La date de modification du dashboard n’est pas la date des observations. Aucune image retouchée ou fabriquée.

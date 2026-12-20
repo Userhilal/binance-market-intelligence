@@ -1,0 +1,24 @@
+{
+  "rows": 4042,
+  "origins": [
+    {
+      "data_origin": "historical_holdout",
+      "rows": 2000
+    },
+    {
+      "data_origin": "exchange_backfill",
+      "rows": 2000
+    },
+    {
+      "data_origin": "live_stream",
+      "rows": 42
+    }
+  ],
+  "reader_select": true,
+  "reader_insert": false,
+  "reader_update": false,
+  "reader_delete": false,
+  "dashboards": 1,
+  "charts": 8,
+  "datasets": 1
+}
