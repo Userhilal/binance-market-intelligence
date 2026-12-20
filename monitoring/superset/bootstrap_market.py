@@ -17,6 +17,9 @@ from monitoring.superset.market import create_dashboard
 DATABASE = 'Binance Market Windows (read only)'
 DASHBOARD = 'Binance · Marchés et risques (UTC) · Windows Asmaa'
 SUFFIX = ' · Windows Asmaa'
+HISTORY = 'Binance · Historique enregistré · PAS DU LIVE · Windows Asmaa'
+HISTORY_SUFFIX = ' · historique enregistré'
+STATUS_CHART = 'État de la collecte et des prévisions' + SUFFIX
 LIVE_TIME_RANGE = "DATEADD(DATETIME('now'), -1, HOUR) : DATETIME('now')"
 
 
@@ -67,45 +70,36 @@ def main():
                     return rows
             raise RuntimeError('Unexpected metadata pagination size; nothing deleted')
 
-        def update_status(dashboard):
-            from datetime import datetime, timezone
-            now=datetime.now(timezone.utc)
-            snapshot_path=args.snapshot
-            health_path=ROOT/'monitoring/producer-health.json'
-            snapshot=json.loads(snapshot_path.read_text()) if snapshot_path.exists() else {}
-            producer=json.loads(health_path.read_text()) if health_path.exists() else {}
-            generated=snapshot.get('generated_at','indisponible')
-            view=snapshot.get('candle_view','canonical_unified')
-            collecting=producer.get('state','inconnu')
-            last=[]
-            for symbol in ('BTCUSDT','ETHUSDT'):
-                times=[r['open_time'] for r in snapshot.get('candles',{}).get('rows',[]) if r.get('symbol')==symbol and r.get('data_origin')=='live_stream']
-                last.append(symbol+': '+max(times,default='aucune bougie live publiée'))
-            text=("### Lecture des résultats · heures UTC\n"
-                  "**Période par défaut : dernière heure glissante.** Actualiser les graphiques toutes les 30 s (menu du tableau de bord). "
-                  "Les trous restent visibles.\n\n"
-                  "**Dernière publication enregistrée : "+generated+"**. Dernières bougies WebSocket : "+" ; ".join(last)+".\n\n"
-                  "État du producteur constaté à "+now.isoformat()+": **"+collecting+"**. "
-                  "[État actuel, fraîcheur et retards dans Grafana](http://127.0.0.1:"+str(int(values.get('BMI_GRAFANA_PORT','3000')))+"/d/binance-health/). "
-                  "Ce texte décrit la dernière publication ; Grafana suit le heartbeat en continu.\n\n"
-                  "**Vue des bougies : "+view+"**. trade_derived_gold = résultats Gold validés issus des transactions ; la convergence canonique REST/historique reste distincte pour l’évaluation.\n\n"
-                  "**Provenance :** live_stream = transactions WebSocket ; exchange_backfill = bougies officielles REST de contexte/réparation ; "
-                  "historical_holdout = résultats de test enregistrés, distincts du live. live_stream décrit une origine ; ses anciens points restent enregistrés et ne prouvent pas une collecte actuelle.\n\n"
-                  "**Panneaux vides :** aucun point dans la période, contexte incomplet ou prévision refusée après son échéance. "
-                  "Le risque porte sur un mouvement absolu ≥ 1 % à cinq minutes ; probabilité non calibrée. "
-                  "Une anomalie est un signal des détecteurs, pas une vérité étiquetée. Aucun ordre de trading.")
+        def update_status(dashboard, status_chart=None):
+            # Static text: every changing fact is in the status panel, refreshed with the charts.
+            text=("### Comment lire cet écran · heures UTC\n"
+                  "**Le panneau « État de la collecte » fait foi** : il recalcule l'âge des données à chaque affichage. "
+                  "ACTUELLE : dernière bougie clôturée depuis moins de 5 min ; EN RETARD : la collecte tourne mais le traitement ou la publication est en retard ; "
+                  "SANS SIGNAL, ARRÊTÉE, INTERROMPUE ou EN ÉCHEC : aucune donnée nouvelle.\n\n"
+                  "**Graphiques : dernière heure glissante**, actualisés toutes les 30 s. Un graphique vide signifie qu'aucun point n'existe sur cette heure ; le panneau d'état en donne la raison. "
+                  "Les anciennes données sont dans le tableau de bord « Historique enregistré », distinct du live.\n\n"
+                  "**Risque à +5 min :** probabilité du Random Forest, **non calibrée**, d'un mouvement absolu ≥ 1 %. « probability_5m » = prévision encore valide ; « probability_5m_issued » = toutes les prévisions enregistrées avant leur échéance. "
+                  "Les points sont placés à l'heure de décision ; le préavis réel figure dans le panneau d'état.\n\n"
+                  "**Anomalie (0/1) :** signal des détecteurs sur une bougie déjà observée ; ce n'est ni une probabilité ni une prévision. Aucun ordre de trading.\n\n"
+                  "[État technique détaillé dans Grafana](http://127.0.0.1:"+str(int(values.get('BMI_GRAFANA_PORT','3000')))+"/d/binance-health/)")
             detail=request('GET',f'dashboard/{dashboard}')['result']
             layout=json.loads(detail.get('position_json') or '{}')
             if 'GRID_ID' not in layout:raise RuntimeError('Existing dashboard layout missing; preserved')
             key='MARKDOWN-LIVE-STATUS'
             layout[key]=dict(id=key,type='MARKDOWN',children=[],parents=['ROOT_ID','GRID_ID'],
-                meta=dict(code=text,width=12,height=38))
+                meta=dict(code=text,width=12,height=34))
             children=layout['GRID_ID']['children']
             if key not in children:children.insert(0,key)
+            if status_chart is not None:
+                row,tile='ROW-LIVE-STATE','CHART-LIVE-STATE'
+                layout[row]=dict(id=row,type='ROW',children=[tile],parents=['ROOT_ID','GRID_ID'],meta=dict(background='BACKGROUND_TRANSPARENT'))
+                layout[tile]=dict(id=tile,type='CHART',children=[],parents=['ROOT_ID','GRID_ID',row],
+                    meta=dict(chartId=status_chart,sliceName=STATUS_CHART,width=12,height=24))
+                if row not in children:children.insert(0,row)
             metadata=json.loads(detail.get('json_metadata') or '{}')
             metadata['refresh_frequency']=30
             request('PUT',f'dashboard/{dashboard}',position_json=json.dumps(layout),json_metadata=json.dumps(metadata))
-            return dict(dashboard_id=dashboard,published_at_utc=generated,banner_updated_at_utc=now.isoformat())
+            return dict(dashboard_id=dashboard)
 
         if args.status_only:
             dashboards=listing('dashboard/')
@@ -159,7 +153,33 @@ def main():
 
         if dashboard is None or len(owned) < 8:
             dashboard = create_dashboard(market_request, dataset)
-        charts = [x['id'] for x in listing('chart/') if x['slice_name'].endswith(SUFFIX)]
+        owned_now = {x['slice_name']: x['id'] for x in listing('chart/') if x['slice_name'].endswith(SUFFIX)}
+        status_dataset = next((x['id'] for x in datasets if x['table_name'] == 'live_status'
+                               and x.get('schema') == 'market' and x['database']['id'] == database), None)
+        if status_dataset is None:
+            status_dataset = request('POST', 'dataset/', database=database, schema='market', table_name='live_status')['id']
+        else:
+            request('PUT', f'dataset/{status_dataset}/refresh')
+        status_columns = ['Marché', 'Collecte', 'Dernière bougie clôturée (UTC)', 'Âge de la bougie (min)',
+                          'Dernière publication (UTC)', 'Prévision à +5 min', 'Contexte REST', 'WebSocket']
+        status_body = dict(slice_name=STATUS_CHART, viz_type='table', datasource_id=status_dataset, datasource_type='table',
+            dashboards=[dashboard], params=json.dumps(dict(datasource=f'{status_dataset}__table', viz_type='table', query_mode='raw',
+                all_columns=status_columns, order_by_cols=[], adhoc_filters=[], row_limit=10, table_timestamp_format='smart_date')))
+        status_chart = owned_now.get(STATUS_CHART)
+        if status_chart is None:
+            status_chart = request('POST', 'chart/', **status_body)['id']
+        else:
+            request('PUT', f'chart/{status_chart}', params=status_body['params'])
+        charts = [i for name, i in owned_now.items() if name != STATUS_CHART]
+        for name, chart_id in owned_now.items():
+            if 'Risque à +5 min' not in name:
+                continue
+            params = json.loads(request('GET', f'chart/{chart_id}')['result']['params'])
+            measures = next(x for x in params['adhoc_filters'] if x.get('subject') == 'measure')
+            if measures['operator'] != 'IN':
+                measures.update(operator='IN', comparator=['probability_5m', 'probability_5m_issued'])
+                params.update(groupby=['measure'], markerEnabled=True, markerSize=6)
+                request('PUT', f'chart/{chart_id}', params=json.dumps(params))
         # Repair only the invalid range created by this bootstrap. Preserve other edits.
         for chart_id in charts:
             chart_detail = request('GET', f'chart/{chart_id}')['result']
@@ -167,7 +187,15 @@ def main():
             if params.get('time_range') == 'Last hour':
                 params['time_range'] = LIVE_TIME_RANGE
                 request('PUT', f'chart/{chart_id}', params=json.dumps(params))
-        update_status(dashboard)
+        update_status(dashboard, status_chart)
+        if not any(x['dashboard_title'] == HISTORY for x in dashboards):
+            def history_request(method, path, **body):
+                if method == 'POST' and path == 'dashboard/':
+                    body['dashboard_title'] = HISTORY
+                if method == 'POST' and path == 'chart/':
+                    body['slice_name'] += HISTORY_SUFFIX
+                return request(method, path, **body)
+            create_dashboard(history_request, dataset)
         result = dict(database_id=database, dataset_id=dataset, dashboard_id=dashboard,
                       chart_ids=charts, chart_count=len(charts), temporal_column='event_utc',
                       configured_live_time_range=LIVE_TIME_RANGE,

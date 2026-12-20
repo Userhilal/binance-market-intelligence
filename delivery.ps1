@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Install','Start','Live','StopLive','Demo','Stop','Resume','Verify','Status')]
+    [ValidateSet('Install','Start','Live','StopLive','Demo','Stop','Resume','Verify','Status','Consolidate')]
     [string]$Action = 'Status',
     [string]$ProjectName,
     [ValidateRange(10000,65000)] [int]$PortBase = 19090,

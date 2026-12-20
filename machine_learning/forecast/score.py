@@ -27,7 +27,7 @@ def empty_snapshot(spark, path):
         .option("overwriteSchema","true").save(path))
 
 
-def main(argv=None, session=None, candles_frame=None, model_instance=None, model_cache=None):
+def main(argv=None, session=None, candles_frame=None, model_instance=None, model_cache=None, published=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--candles-path",required=True)
     p.add_argument("--model-path",required=True)
@@ -140,8 +140,13 @@ def main(argv=None, session=None, candles_frame=None, model_instance=None, model
             else:
                 scored = scored.withColumn("recorded_at_utc", F.lit(issued))
         # Commit even an empty snapshot so earlier forecasts cannot survive a gap.
-        scored.write.format("delta").mode("overwrite").option("overwriteSchema","true").save(args.output_path)
-        count = spark.read.format("delta").load(args.output_path).count()
+        # Pin the few eligible rows once: the commit and the dashboard then show identical values.
+        eligible = scored.localCheckpoint(eager=True)
+        eligible.write.format("delta").mode("overwrite").option("overwriteSchema","true").save(args.output_path)
+        rows = [r.asDict() for r in eligible.collect()]
+        count = len(rows)
+        if published is not None:
+            published.extend(rows)
         if not count:
             print("FORECAST_NOT_AVAILABLE: no eligible forecast remains; inspect candle continuity, source provenance, inference delay and the five-minute deadline.")
         measured("latest_snapshot_committed")

@@ -8,11 +8,30 @@ LOCAL=ROOT/'.delivery'; EVIDENCE=LOCAL/'evidence'
 LAKE='/home/jovyan/lakehouse'; WORK='/home/jovyan/work'
 
 def utc():return datetime.now(timezone.utc).isoformat()
+def replace_file(pending,path,attempts=20):
+    # Windows refuses to replace a file that another process is reading at that instant.
+    for attempt in range(attempts):
+        try:pending.replace(path);return
+        except PermissionError:
+            if attempt==attempts-1:raise
+            time.sleep(0.1)
+
+def read_json(path,attempts=5):
+    """Read a file that another process replaces atomically; None when unavailable."""
+    for attempt in range(attempts):
+        try:return json.loads(path.read_text(encoding='utf-8'))
+        except FileNotFoundError:return None
+        except (OSError,ValueError):time.sleep(0.1)
+    return None
+
+def age(stamp):
+    return (datetime.now(timezone.utc)-datetime.fromisoformat(stamp)).total_seconds() if stamp else float('inf')
+
 def save(path,value):
     path.parent.mkdir(parents=True,exist_ok=True)
     pending=path.with_suffix(path.suffix+'.pending')
     pending.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
-    pending.replace(path)
+    replace_file(pending,path)
 
 def run(argv,label,allow=False):
     print(utc(),label,flush=True)
@@ -109,6 +128,9 @@ def http_wait(url,seconds=180):
 def start():
     if not STATE.get('installed'):raise RuntimeError('Installation not verified yet')
     dc('start-core','up','-d','--wait','kafka','spark','market-db')
+    # The status view must exist before Superset registers it.
+    previous=(read_json(LOCAL/'live-session.json') or {}).get('state')
+    publish_status(previous if previous in ('interrupted','failed') else 'stopped')
     dc('build-superset','build','superset')
     dc('init-superset','run','--rm','-T','superset','sh','-c','superset db upgrade && python /app/pythonpath/release_init.py && superset init')
     dc('start-ui','up','-d','superset','binance-exporter','prometheus','grafana')
@@ -125,13 +147,76 @@ def paths(checkpoints=False):
     return result
 
 def recover(label):host(label,'ingestion/batch/recover_minutes.py','--minutes','1200')
+
+class ContextRecovery:
+    """Official REST context, refreshed in the background.
+
+    A REST outage never stops the collection. Each attempt is bounded in time,
+    failures back off up to five minutes, and the degraded state is published.
+    Without the minutes it needs, the Spark driver refuses to score.
+    """
+    PERIOD=60;MAX_DELAY=300;ATTEMPT_LIMIT=90
+    def __init__(self,log_path,status_path,context_path,launch=None,clock=time.monotonic):
+        self.log_path=log_path;self.status_path=status_path;self.clock=clock
+        self.launch=launch or self._launch
+        self.process=None;self.started=0;self.next_attempt=clock();self.failures=0;self.last_error=None
+        self.last_success=datetime.fromtimestamp(context_path.stat().st_mtime,timezone.utc).isoformat() if context_path.exists() else None
+    def _launch(self):
+        with self.log_path.open('ab') as log:
+            return subprocess.Popen([sys.executable,'ingestion/batch/recover_minutes.py','--minutes','1200'],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT)
+    @property
+    def state(self):
+        if not self.last_success:return 'unavailable'
+        return 'degraded' if self.failures else 'current'
+    def poll(self,stopping=False):
+        """Advance without blocking; True when an attempt has just finished."""
+        now=self.clock()
+        if self.process is not None:
+            code=self.process.poll()
+            if code is None:
+                if now-self.started<self.ATTEMPT_LIMIT:return False
+                self.process.kill();self.process.wait(timeout=10);code='timeout'
+            self.process=None
+            if code==0:self.failures=0;self.last_success=utc();self.last_error=None
+            else:self.failures+=1;self.last_error=f'REST attempt failed ({code}); see {self.log_path.name}'
+            self.next_attempt=now+min(self.MAX_DELAY,self.PERIOD*2**min(self.failures,8))
+            self.report();return True
+        if not stopping and now>=self.next_attempt:
+            self.process=self.launch();self.started=now
+        return False
+    def wait(self):
+        while not self.poll():time.sleep(0.5)
+    def close(self):
+        if self.process is not None and self.process.poll() is None:self.process.kill();self.process.wait(timeout=10)
+        self.process=None
+    def report(self):
+        save(self.status_path,dict(timestamp=utc(),state=self.state,last_success_utc=self.last_success,
+            consecutive_failures=self.failures,next_attempt_in_seconds=max(0,round(self.next_attempt-self.clock())),
+            last_error=self.last_error,provenance='exchange_backfill: official closed candles, Binance public REST',
+            effect='Context only. Missing minutes are never invented: scoring and forecasts are refused instead.'))
+
+def psql(label,*files):
+    dc(label,'exec','-T','market-db','psql','-U','binance_admin','-d','binance','-v','ON_ERROR_STOP=1',*[x for name in files for x in ('-f','/scripts/'+name)])
+
+def status_csv(state,snapshot):
+    host('live-status-csv','monitoring/superset/market.py','status',str(snapshot),'monitoring/superset/output/status.csv','--collection',state)
+
 def publish(label):
     pinned=EVIDENCE/'publish-current-snapshot.json'
     shutil.copyfile(ROOT/'monitoring/snapshot.json',pinned)
     host(label+'-csv','monitoring/superset/market.py','export',str(pinned),'monitoring/superset/output/market.csv','--allow-empty')
-    dc(label+'-postgres','exec','-T','market-db','psql','-U','binance_admin','-d','binance','-v','ON_ERROR_STOP=1','-f','/scripts/publish.sql')
-    host(label+'-status','monitoring/superset/bootstrap_market.py','--env-file',str(LOCAL/'.env'),'--port',str(STATE['ports']['SUPERSET']),'--snapshot',str(pinned),'--status-only','--report',str(EVIDENCE/(label+'-status.json')))
+    status_csv('running' if (read_json(LOCAL/'live-session.json') or {}).get('state')=='running' else 'stopped',pinned)
+    psql(label+'-postgres','publish.sql','status.sql')
     return pinned
+
+def publish_status(state):
+    """Publish the collection state alone; PostgreSQL computes the ages at display time."""
+    status_csv(state,EVIDENCE/'publish-current-snapshot.json');psql('live-status-postgres','status.sql')
+
+def show_status(state):
+    """Display only: a failure here must never change what happens to the collection."""
+    try:publish_status(state)
+    except (RuntimeError,OSError) as error:print(utc(),'STATUS_PANEL_DEGRADED',error,flush=True)
 
 def refresh(label,skip_forecast=False):
     spark(label,'scripts/run_live_cycle.py','--recovery-file',WORK+'/data/raw/recovery.jsonl','--artifact-tag','return-1pct-v1',*(['--skip-forecast','--live-gold-view'] if skip_forecast else []))
@@ -139,26 +224,60 @@ def refresh(label,skip_forecast=False):
 
 def stop_driver():dc('stop-driver','exec','-T','spark','python','streaming/scripts/request_phase6_stop.py','--wait-seconds','180')
 
+def try_lock():
+    """Exclusive controller lock; Windows releases it when its owner dies, however it died."""
+    import msvcrt
+    lock=(LOCAL/'controller.lock').open('a+b');lock.seek(0)
+    try:msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1);return lock
+    except OSError:lock.close();return None
+
+def running_services():
+    """Services running in this project only; none when Docker itself is stopped."""
+    try:return capture(compose('ps','--services','--status','running')).splitlines()
+    except (subprocess.CalledProcessError,OSError):return []
+
+def reconcile(limit=90):
+    """Cleanly end what a killed controller left behind. Call with the lock held."""
+    session=read_json(LOCAL/'live-session.json')
+    if not session or session.get('state') not in ('starting','running','failed'):return False
+    print('Previous session did not end cleanly; recovering it (checkpoints retained).',flush=True)
+    def producing():
+        health=read_json(ROOT/'monitoring/producer-health.json') or {}
+        return health.get('state')=='running' and age(health.get('timestamp'))<15
+    if producing():
+        (LOCAL/'live-stop.request').touch();deadline=time.monotonic()+limit
+        while producing():
+            if time.monotonic()>deadline:raise RuntimeError('The orphan producer did not acknowledge the stop; nothing was killed. Close its terminal, then retry.')
+            time.sleep(1)
+    services=running_services()
+    if 'spark' in services:stop_driver()
+    session.update(state='interrupted',timestamp=utc());save(LOCAL/'live-session.json',session)
+    if 'market-db' in services:show_status('interrupted')
+    return True
+
 def request_live_stop():
     state_file=LOCAL/'live-session.json'
-    if not state_file.exists():
+    session=read_json(state_file)
+    if session is None:
         print('No continuous session has been recorded.');return
-    session=json.loads(state_file.read_text())
-    if session.get('state')=='stopped':
+    if session.get('state') in ('stopped','interrupted'):
         print('Continuous session already stopped; dashboards remain available.');return
+    lock=try_lock()
+    if lock is not None:
+        # Nobody owns the session any more: do not wait for an acknowledgment that cannot come.
+        try:reconcile()
+        finally:lock.close()
+        print('Continuous session: interrupted ; data/checkpoints retained.');return
     (LOCAL/'live-stop.request').touch()
-    deadline=time.monotonic()+1800
+    deadline=time.monotonic()+600
     while time.monotonic()<deadline:
-        session=json.loads(state_file.read_text())
+        session=read_json(state_file) or session
         if session.get('state') in ('stopped','failed'):
             print('Continuous session:',session['state'],'; data/checkpoints retained.')
             if session['state']=='failed':raise RuntimeError('Inspect continuous session evidence')
             return
         time.sleep(2)
-    raise RuntimeError('Stop requested but not completed in 1800s; processes preserved for diagnosis.')
-
-def cycle_due(now, next_cycle, end, continuous, stopping):
-    return not stopping and now >= next_cycle and (continuous or end-now > 120)
+    raise RuntimeError('Stop requested but not completed in 600s; processes preserved for diagnosis.')
 
 def demo(args):
     continuous=args.action=='Live'
@@ -173,11 +292,13 @@ def demo(args):
     dc('assert-stream-idle','exec','-T','spark','python','streaming/scripts/request_phase6_stop.py','--require-idle')
     for topic in ('binance.trades.realtime.v1','binance.anomalies.realtime.v1'):
         dc('topic-'+topic,'exec','-T','kafka','/opt/kafka/bin/kafka-topics.sh','--bootstrap-server','kafka:19092','--create','--if-not-exists','--topic',topic,'--partitions','2','--replication-factor','1')
-    recover('recovery-start')
+    context=ContextRecovery(events/'recovery.log',ROOT/'monitoring/context-health.json',ROOT/'data/raw/recovery.jsonl')
+    context.wait()
+    if context.failures:print('REST context',context.state,': collection continues, scoring waits for a complete context.',flush=True)
     health=ROOT/'monitoring/stream-health.json'; launched=time.time()
     driver_log=(events/'stream.log').open('wb'); producer_log=(events/'producer.log').open('wb')
-    driver=subprocess.Popen(compose('exec','-T','spark','bash','scripts/spark_batch.sh','streaming/spark/03_run_phase6_pipeline.py',*paths(True),'--forecast-inline','--inline-snapshot','--run-seconds',str(0 if continuous else args.seconds+1800)),cwd=ROOT,stdout=driver_log,stderr=subprocess.STDOUT)
-    producer=None; auxiliary=None; auxiliary_log=None
+    driver=subprocess.Popen(compose('exec','-T','spark','bash','scripts/spark_batch.sh','streaming/spark/03_run_phase6_pipeline.py',*paths(True),'--forecast-inline','--inline-snapshot','--trigger-seconds','10','--run-seconds',str(0 if continuous else args.seconds+1800)),cwd=ROOT,stdout=driver_log,stderr=subprocess.STDOUT)
+    producer=None
     try:
         deadline=time.monotonic()+600
         while time.monotonic()<deadline:
@@ -192,57 +313,55 @@ def demo(args):
         producer=subprocess.Popen([sys.executable,'streaming/producer/binance_trade_producer.py','--env-file',str(LOCAL/'producer.env'),'--duration-seconds',str(0 if continuous else args.seconds),'--log-every','2000','--stop-file',str(stop_file),'--health-file',str(ROOT/'monitoring/producer-health.json')],cwd=ROOT,stdout=producer_log,stderr=subprocess.STDOUT)
         save(events/'processes.json',dict(recorded_at=utc(),driver=dict(launcher_pid=driver.pid,argv=driver.args),producer=dict(launcher_pid=producer.pid,argv=producer.args)))
         if continuous:save(LOCAL/'live-session.json',dict(state='running',timestamp=utc(),controller_pid=os.getpid(),evidence=str(events.relative_to(ROOT))))
-        last_gate=None;last_published_mtime=None;publication=0
+        last_gate=None;last_published_mtime=None;publication=0;publish_failures=0;retry_publish=0
         snapshot_path=ROOT/'monitoring/snapshot.json'
-        end=float('inf') if continuous else time.monotonic()+args.seconds;next_recovery=0;next_stats=0;next_cycle=time.monotonic()+180;cycle=0
+        end=float('inf') if continuous else time.monotonic()+args.seconds;next_stats=0;next_status=0
+        # One Spark application only: canonical convergence is deferred to the Consolidate action.
         while producer.poll() is None:
             now=time.monotonic()
             if driver.poll() is not None:raise RuntimeError('Streaming driver stopped during observation')
-            if now>=next_recovery:recover('recovery-periodic');next_recovery=time.monotonic()+60
-            if auxiliary is not None and auxiliary.poll() is not None:
-                if auxiliary.returncode:raise RuntimeError('Active live cycle failed; inspect cycle log')
-                save(events/f'cycle-{cycle}-process.json',dict(ended_at_utc=utc(),launcher_pid=auxiliary.pid,argv=auxiliary.args,exit_code=auxiliary.returncode))
-                timing=ROOT/'monitoring/live-cycle-timing.json'
-                if timing.exists():shutil.copyfile(timing,events/f'cycle-{cycle}-timing.json')
-                auxiliary_log.close();auxiliary=None
-                next_cycle=time.monotonic()+(300 if continuous else 30)
-            if snapshot_path.exists():
-                observed_mtime=snapshot_path.stat().st_mtime_ns
-                if snapshot_path.stat().st_mtime>=launched and observed_mtime!=last_published_mtime:
-                    pinned=publish('live-gold-publication')
-                    last_published_mtime=observed_mtime;publication+=1
+            context.poll(stopping=stop_file.exists())
+            if now>=retry_publish and snapshot_path.exists():
+                modified=snapshot_path.stat()
+                if modified.st_mtime>=launched and modified.st_mtime_ns!=last_published_mtime:
+                    try:pinned=publish('live-gold-publication')
+                    except (RuntimeError,OSError,ValueError) as error:
+                        # Delta keeps the results; only the display is late. Retry without stopping the collection.
+                        publish_failures+=1;retry_publish=now+min(120,10*2**min(publish_failures,4))
+                        print(utc(),'PUBLICATION_DEGRADED',publish_failures,error,flush=True)
+                        continue
+                    published=utc();last_published_mtime=modified.st_mtime_ns;publication+=1;publish_failures=0;next_status=time.monotonic()+60
                     if producer.poll() is None and not stop_file.exists() and time.monotonic()<end:
                         last_gate=host('live-acceptance-periodic','tests/verify_live_acceptance.py','--snapshot',str(pinned),'--report',str(events/f'gate-{publication}.json'),allow=True)
-                        save(events/f'health-{publication}.json',json.loads(health.read_text()))
-                        save(events/f'producer-health-{publication}.json',json.loads((ROOT/'monitoring/producer-health.json').read_text(encoding='utf-8')))
+                        save(events/f'health-{publication}.json',read_json(health))
+                        save(events/f'producer-health-{publication}.json',read_json(ROOT/'monitoring/producer-health.json'))
                         view=json.loads(pinned.read_text(encoding='utf-8'))
-                        save(events/f'publication-{publication}.json',dict(published_at_utc=utc(),generated_at_utc=view['generated_at'],
-                            candle_view=view.get('candle_view'),gate_exit_code=last_gate,
+                        save(events/f'publication-{publication}.json',dict(published_at_utc=published,generated_at_utc=view['generated_at'],
+                            candle_view=view.get('candle_view'),gate_exit_code=last_gate,context=context.state,
                             rows={k:len((view.get(k) or {}).get('rows',[])) for k in ('candles','scores','alerts','forecasts','outcomes')},
+                            forecasts=(view.get('forecasts') or {}).get('rows',[]),
                             latest_live={k:{symbol:max([r.get('decision_time',r['open_time']) for r in (view.get(k) or {}).get('rows',[]) if r['symbol']==symbol and r['data_origin']=='live_stream'],default=None) for symbol in ('BTCUSDT','ETHUSDT')} for k in ('candles','scores','forecasts','outcomes')}))
                         if last_gate==0 and not (events/'first-passed-snapshot.json').exists():shutil.copyfile(pinned,events/'first-passed-snapshot.json')
-            if auxiliary is None and cycle_due(now,next_cycle,end,continuous,continuous and stop_file.exists()):
-                cycle+=1;auxiliary_log=(events/f'cycle-{cycle}.log').open('wb')
-                auxiliary=subprocess.Popen(compose('exec','-T','spark','bash','scripts/spark_batch.sh','scripts/run_live_cycle.py','--recovery-file',WORK+'/data/raw/recovery.jsonl','--artifact-tag','return-1pct-v1','--skip-forecast','--skip-export'),cwd=ROOT,stdout=auxiliary_log,stderr=subprocess.STDOUT)
-                save(events/f'cycle-{cycle}-process.json',dict(started_at_utc=utc(),launcher_pid=auxiliary.pid,argv=auxiliary.args,exit_code=None))
+            if now>=next_status:
+                next_status=time.monotonic()+60;show_status('running')
             if now>=next_stats:
-                result=capture(['docker','stats','--no-stream','--format','{{json .}}'])
-                with (events/'docker-stats.jsonl').open('a',encoding='utf-8') as out:out.write(json.dumps(dict(timestamp=utc(),containers=[json.loads(x) for x in result.splitlines()]))+'\n')
-                next_stats=time.monotonic()+30
+                next_stats=time.monotonic()+60
+                try:
+                    result=capture(['docker','stats','--no-stream','--format','{{json .}}'])
+                    with (events/'docker-stats.jsonl').open('a',encoding='utf-8') as out:out.write(json.dumps(dict(timestamp=utc(),containers=[json.loads(x) for x in result.splitlines()]))+'\n')
+                except (subprocess.CalledProcessError,OSError,ValueError) as error:print(utc(),'Resource sample skipped:',error,flush=True)
                 print(utc(),'Live observation remaining seconds:','continuous' if continuous else max(0,round(end-now)),flush=True)
-            time.sleep(5)
+            time.sleep(2)
         if producer.returncode:raise RuntimeError('WebSocket producer failed; inspect producer.log')
-        completed_cycle=auxiliary is not None
-        if auxiliary is not None:
-            auxiliary.wait(timeout=900)
-            if auxiliary.returncode:raise RuntimeError('Active live cycle failed; inspect cycle log')
-            auxiliary_log.close();auxiliary=None
         if continuous:
-            publish('continuous-last-publish')
+            # The display can never prevent a clean stop of Spark.
+            try:publish('continuous-last-publish')
+            except (RuntimeError,OSError,ValueError) as error:print(utc(),'PUBLICATION_DEGRADED final',error,flush=True)
             stop_gate=host('live-acceptance-continuous-final','tests/verify_live_acceptance.py','--snapshot',str(EVIDENCE/'publish-current-snapshot.json'),'--report',str(events/'post-collection-gate.json'),allow=True)
             stop_driver();driver.wait(timeout=60)
             save(EVIDENCE/'live-latest.json',dict(timestamp=utc(),operating_gate_exit_code=last_gate,post_collection_gate_exit_code=stop_gate,fully_compliant=False,evidence=str(events.relative_to(ROOT))))
             save(LOCAL/'live-session.json',dict(state='stopped',timestamp=utc(),controller_pid=os.getpid(),operating_gate_exit_code=last_gate,evidence=str(events.relative_to(ROOT))))
+            show_status('stopped')
             return 0
         # Build a real snapshot while the three queries are still active.
         if snapshot_path.exists() and snapshot_path.stat().st_mtime>=launched:publish('live-cycle-active')
@@ -262,19 +381,30 @@ def demo(args):
         print(json.dumps(summary,indent=2),flush=True)
         return 0 if gate==0 else 2
     finally:
+        # Every step is attempted: a slow producer must not leave Spark running.
+        context.close()
         if producer is not None and producer.poll() is None:
             # No broad process termination: request this owned Python producer only.
-            stop_file.touch();producer.wait(timeout=60)
-        if auxiliary is not None:
-            auxiliary.wait(timeout=900);auxiliary_log.close()
+            stop_file.touch()
+            try:producer.wait(timeout=120)
+            except subprocess.TimeoutExpired as error:print(utc(),'CLEANUP_INCOMPLETE producer',error,flush=True)
         # A closed docker exec launcher does not prove its Linux driver has stopped.
-        if continuous or driver.poll() is None:stop_driver();driver.wait(timeout=60)
+        if continuous or driver.poll() is None:
+            try:stop_driver();driver.wait(timeout=60)
+            except (RuntimeError,subprocess.TimeoutExpired) as error:print(utc(),'CLEANUP_INCOMPLETE driver',error,flush=True)
         save(events/'processes.json',dict(recorded_at=utc(),driver=dict(launcher_pid=driver.pid,argv=driver.args,exit_code=driver.returncode),producer=None if producer is None else dict(launcher_pid=producer.pid,argv=producer.args,exit_code=producer.returncode)))
         if continuous:
-            session=json.loads((LOCAL/'live-session.json').read_text())
+            session=read_json(LOCAL/'live-session.json') or {}
             if session.get('state')!='stopped':
-                session.update(state='failed',timestamp=utc());save(LOCAL/'live-session.json',session)
+                session.update(state='failed',timestamp=utc());save(LOCAL/'live-session.json',session);show_status('failed')
         driver_log.close();producer_log.close()
+
+def consolidate():
+    """Deferred canonical convergence and outcome matching, never alongside the live."""
+    dc('consolidate-services','up','-d','--wait','kafka','spark','market-db')
+    dc('assert-stream-idle','exec','-T','spark','python','streaming/scripts/request_phase6_stop.py','--require-idle')
+    recover('recovery-consolidation');refresh('consolidation',skip_forecast=True)
+    print('Deferred consolidation completed.',flush=True)
 
 def stop():
     running=capture(compose('ps','--services','--status','running')).splitlines()
@@ -283,7 +413,7 @@ def stop():
     print('Only this release project stopped; volumes, topics, data and checkpoints retained.',flush=True)
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['Install','Start','Live','StopLive','Demo','Stop','Resume','Verify','Status'])
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['Install','Start','Live','StopLive','Demo','Stop','Resume','Verify','Status','Consolidate'])
     p.add_argument('--project');p.add_argument('--port-base',type=int);p.add_argument('--seconds',type=int,default=600);p.add_argument('--package');args=p.parse_args()
     if not 180<=args.seconds<=3600:p.error('Observation must be 180–3600 seconds')
     global STATE;STATE=configure(args)
@@ -295,24 +425,18 @@ def main():
         if (LOCAL/'live-session.json').exists():print((LOCAL/'live-session.json').read_text(encoding='utf-8'))
         dc('status','ps')
         return 0
-    if args.action=='Stop' and (LOCAL/'live-session.json').exists():
-        if json.loads((LOCAL/'live-session.json').read_text(encoding='utf-8')).get('state') in ('starting','running'):
-            request_live_stop()
+    if args.action=='Stop' and (read_json(LOCAL/'live-session.json') or {}).get('state') in ('starting','running'):request_live_stop()
     # Cross-process lock, automatically released on exit; stale lock files are harmless.
-    import msvcrt
-    lock=(LOCAL/'controller.lock').open('a+b');lock.seek(0);lock.write(b'0');lock.flush();lock.seek(0)
     lock_deadline=time.monotonic()+(15 if args.action=='Stop' else 0)
-    while True:
-        try:
-            msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
-            break
-        except OSError:
-            if time.monotonic()>=lock_deadline:raise RuntimeError('Another release action is running; wait for it to finish')
-            time.sleep(0.2)
+    while (lock:=try_lock()) is None:
+        if time.monotonic()>=lock_deadline:raise RuntimeError('Another release action is running; wait for it to finish')
+        time.sleep(0.2)
     try:
         if args.action=='Install':install(args)
         elif args.action=='Start':start()
+        elif args.action=='Consolidate':consolidate()
         elif args.action=='Live':
+            reconcile()
             stop_file=LOCAL/'live-stop.request'
             if stop_file.exists():
                 stop_file.rename(LOCAL/('live-stop-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')+'.completed'))
