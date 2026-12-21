@@ -127,4 +127,4 @@ Verify juge la **dernière session** et ne peut pas tourner pendant Live. Codes 
 - Ne pas lancer deux Live en même temps.
 - Ne pas copier `.delivery/` d'une autre installation.
 
-Détails techniques : [rapport technique](../docs/RAPPORT_TECHNIQUE.md) et [limites](LIMITS.md).
+Détails techniques : [validation par clone neuf](../docs/validation_windows/20261221T030000Z-clean-clone/REPORT.md), [reprise de la pile historique](../docs/validation_windows/20261221T040345Z-reference-resume/REPORT.md) et [limites](LIMITS.md).
