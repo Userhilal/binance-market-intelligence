@@ -1,0 +1,4 @@
+publications 128 2026-12-20T19:38:05 -> 2026-12-20T21:55:58
+interval between publications s (median,p95,max) (62, 96, 147)
+BTCUSDT candle age at publication s (median,p95,max) (224, 279, 323) | time with candle >300s between publications 1494 s of 8273 | time without valid forecast 1494 s | publications without valid forecast 2 | lead at recording (min,median) (18, 106)
+ETHUSDT candle age at publication s (median,p95,max) (224, 279, 323) | time with candle >300s between publications 1494 s of 8273 | time without valid forecast 1494 s | publications without valid forecast 2 | lead at recording (min,median) (18, 106)

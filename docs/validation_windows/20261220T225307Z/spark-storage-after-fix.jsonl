@@ -1,0 +1,45 @@
+{"t": "22:55:20", "total": 12, "map_partitions": 1, "bytes": 1964660, "map_ids": [435]}
+{"t": "22:56:22", "total": 12, "map_partitions": 3, "bytes": 530349, "map_ids": [435, 597, 660]}
+{"t": "22:57:23", "total": 12, "map_partitions": 3, "bytes": 1566102, "map_ids": [905, 1071, 1146]}
+{"t": "22:58:24", "total": 14, "map_partitions": 2, "bytes": 2059660, "map_ids": [1361, 1501]}
+{"t": "22:59:26", "total": 11, "map_partitions": 0, "bytes": 2186634, "map_ids": []}
+{"t": "23:00:28", "total": 14, "map_partitions": 2, "bytes": 3544677, "map_ids": [2801, 2942]}
+{"t": "23:01:30", "total": 14, "map_partitions": 3, "bytes": 2219740, "map_ids": [2801, 2942, 3104]}
+{"t": "23:02:32", "total": 15, "map_partitions": 3, "bytes": 2357084, "map_ids": [3719, 3848, 3993]}
+{"t": "23:03:33", "total": 13, "map_partitions": 3, "bytes": 1899770, "map_ids": [4675, 4783, 4868]}
+{"t": "23:04:35", "total": 11, "map_partitions": 1, "bytes": 3247936, "map_ids": [5645]}
+{"t": "23:05:36", "total": 8, "map_partitions": 0, "bytes": 1560803, "map_ids": []}
+{"t": "23:06:37", "total": 12, "map_partitions": 4, "bytes": 1594822, "map_ids": [6411, 6573, 6660, 7132]}
+{"t": "23:07:38", "total": 12, "map_partitions": 3, "bytes": 3207578, "map_ids": [7589, 7703, 7829]}
+{"t": "23:08:39", "total": 11, "map_partitions": 2, "bytes": 1883786, "map_ids": [8410, 8593]}
+{"t": "23:09:40", "total": 11, "map_partitions": 1, "bytes": 3281807, "map_ids": [9307]}
+{"t": "23:10:41", "total": 9, "map_partitions": 0, "bytes": 1895926, "map_ids": []}
+{"t": "23:11:43", "total": 7, "map_partitions": 0, "bytes": 186484, "map_ids": []}
+{"t": "23:12:44", "total": 10, "map_partitions": 3, "bytes": 215598, "map_ids": [11131, 11281, 11381]}
+{"t": "23:13:46", "total": 12, "map_partitions": 2, "bytes": 2228615, "map_ids": [12277, 12440]}
+{"t": "23:14:48", "total": 8, "map_partitions": 0, "bytes": 200871, "map_ids": []}
+{"t": "23:15:49", "total": 13, "map_partitions": 3, "bytes": 1984583, "map_ids": [13254, 13412, 13562]}
+{"t": "23:16:50", "total": 10, "map_partitions": 3, "bytes": 191537, "map_ids": [14300, 14437, 14514]}
+{"t": "23:17:51", "total": 11, "map_partitions": 3, "bytes": 1919656, "map_ids": [15149, 15305, 15394]}
+{"t": "23:18:52", "total": 10, "map_partitions": 1, "bytes": 3331194, "map_ids": [16225]}
+{"t": "23:19:53", "total": 9, "map_partitions": 1, "bytes": 1898925, "map_ids": [17039]}
+{"t": "23:20:55", "total": 8, "map_partitions": 1, "bytes": 1606291, "map_ids": [17819]}
+{"t": "23:21:57", "total": 10, "map_partitions": 2, "bytes": 1902308, "map_ids": [18543, 18682]}
+{"t": "23:22:58", "total": 7, "map_partitions": 1, "bytes": 165018, "map_ids": [19387]}
+{"t": "23:24:00", "total": 10, "map_partitions": 4, "bytes": 194521, "map_ids": [19387, 19522, 19626, 20102]}
+{"t": "23:25:01", "total": 8, "map_partitions": 3, "bytes": 96287, "map_ids": [20495, 20621, 20732]}
+{"t": "23:26:02", "total": 13, "map_partitions": 3, "bytes": 2289086, "map_ids": [21367, 21530, 21610]}
+{"t": "23:27:04", "total": 11, "map_partitions": 2, "bytes": 1778485, "map_ids": [22375, 22495]}
+{"t": "23:28:05", "total": 9, "map_partitions": 3, "bytes": 194183, "map_ids": [23171, 23285, 23385]}
+{"t": "23:29:06", "total": 10, "map_partitions": 2, "bytes": 1928183, "map_ids": [24066, 24180]}
+{"t": "23:30:07", "total": 6, "map_partitions": 0, "bytes": 168495, "map_ids": []}
+{"t": "23:31:08", "total": 11, "map_partitions": 4, "bytes": 961626, "map_ids": [25181, 25263, 25367, 25870]}
+{"t": "23:32:10", "total": 8, "map_partitions": 0, "bytes": 1944113, "map_ids": []}
+{"t": "23:33:11", "total": 6, "map_partitions": 0, "bytes": 170243, "map_ids": []}
+{"t": "23:34:12", "total": 11, "map_partitions": 3, "bytes": 1979114, "map_ids": [27613, 27784, 27854]}
+{"t": "23:35:13", "total": 9, "map_partitions": 3, "bytes": 198516, "map_ids": [28490, 28644, 28757]}
+{"t": "23:36:14", "total": 9, "map_partitions": 3, "bytes": 200488, "map_ids": [29595, 29740, 29840]}
+{"t": "23:37:15", "total": 11, "map_partitions": 2, "bytes": 2305883, "map_ids": [30525, 30662]}
+{"t": "23:38:16", "total": 8, "map_partitions": 1, "bytes": 187126, "map_ids": [31464]}
+{"t": "23:39:17", "total": 13, "map_partitions": 4, "bytes": 2132349, "map_ids": [31464, 31571, 31723, 32197]}
+{"t": "23:40:18", "total": 11, "map_partitions": 4, "bytes": 203422, "map_ids": [32410, 32550, 32603, 32993]}
