@@ -54,6 +54,8 @@ monitoring/stream-health.json
 *.bak-*
 monitoring/.phase789.lock
 monitoring/convergence-recent.json
+monitoring/live-provenance.json
+monitoring/live-provenance.pending
 monitoring/live-outcomes.json
 monitoring/holdout-verification.json
 monitoring/superset/.env

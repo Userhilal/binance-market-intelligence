@@ -868,14 +868,39 @@ FORECAST_LEDGER_PATH = LAKE + "/gold/binance_volatility_forecast_ledger_return-1
 OUTCOMES_PATH = LAKE + "/gold/binance_volatility_outcomes_return-1pct-v1"
 OUTCOME_REPORT = str(ROOT / "monitoring/live-outcomes-return-1pct-v1.json")
 SNAPSHOT_OUTPUT = str(ROOT / "monitoring/snapshot.json")
+PROVENANCE_OUTPUT = str(ROOT / "monitoring/live-provenance.json")
+CANONICAL_AUDIT = ROOT / "monitoring/convergence-recent.json"
 
 
 def _isolate_outputs(root: str, files: str) -> None:
     """Redirect every forecast and dashboard write of this driver (experiments only)."""
-    global FORECAST_LIVE_PATH, FORECAST_LEDGER_PATH, OUTCOMES_PATH, OUTCOME_REPORT, SNAPSHOT_OUTPUT
+    global FORECAST_LIVE_PATH, FORECAST_LEDGER_PATH, OUTCOMES_PATH, OUTCOME_REPORT, SNAPSHOT_OUTPUT, PROVENANCE_OUTPUT
     root, files = root.rstrip("/"), (files or root).rstrip("/")
     FORECAST_LIVE_PATH, FORECAST_LEDGER_PATH, OUTCOMES_PATH = (root + "/forecast_live", root + "/forecast_ledger", root + "/outcomes")
     OUTCOME_REPORT, SNAPSHOT_OUTPUT = files + "/live-outcomes.json", files + "/snapshot.json"
+    PROVENANCE_OUTPUT = files + "/live-provenance.json"
+
+
+def _write_live_provenance(args) -> None:
+    """Record this driver's own source: replay is true only for an archive-replay driver.
+
+    The deferred canonical convergence audit, if one exists, is attached unchanged;
+    it is produced by Consolidate, never by the live driver.
+    """
+    canonical = CANONICAL_AUDIT
+    record = {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "mode": "inline_live_driver",
+        "replay_enabled": args.data_origin == "historical_replay",
+        "data_origin": args.data_origin,
+        "input_topic": args.input_topic,
+        "canonical_convergence": json.loads(canonical.read_text(encoding="utf-8")) if canonical.is_file() else None,
+    }
+    target = Path(PROVENANCE_OUTPUT)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    pending = target.with_suffix(".pending")
+    pending.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    pending.replace(target)
 
 
 def _issue_forecasts(spark, history, known, args) -> list[dict[str, Any]]:
@@ -924,11 +949,12 @@ def _evaluate_due_forecasts(spark, history, known, args) -> bool:
 def _prepare_live_view(spark, args) -> None:
     """Load the dashboard rows and unevaluated forecasts once, before the queries start."""
     from monitoring import export_snapshot as dashboard
+    _write_live_provenance(args)
     args._view_args = dashboard.parse([
         "--candles", args.gold_candles_path, "--scores", args.gold_scores_path, "--alerts", args.gold_alerts_path,
         "--candle-view", "trade_derived_gold", "--forward-predictions", FORECAST_LIVE_PATH, "--issued", FORECAST_LEDGER_PATH, "--outcomes", OUTCOMES_PATH,
         "--metrics", str(ROOT / "monitoring/forecast-metrics-return-1pct-v1.json"),
-        "--convergence-audit", str(ROOT / "monitoring/convergence-recent.json"),
+        "--convergence-audit", PROVENANCE_OUTPUT,
         "--live-outcome-report", OUTCOME_REPORT,
         "--output", SNAPSHOT_OUTPUT])
     args._live_view = dashboard.LiveView(dashboard.load_tables(args._view_args, spark))
