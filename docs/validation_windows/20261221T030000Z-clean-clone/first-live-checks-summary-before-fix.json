@@ -1,0 +1,35 @@
+{
+  "first_pass_utc": null,
+  "last": {
+    "kind": "final",
+    "phase": "startup",
+    "exit_code": 1,
+    "report": "post-collection-gate.json",
+    "observed_at_utc": "2026-12-21T03:19:58.671388+00:00"
+  },
+  "counts": {
+    "periodic/startup": {
+      "checks": 13,
+      "passed": 0,
+      "failed": 13
+    },
+    "publication/startup": {
+      "checks": 9,
+      "passed": 0,
+      "failed": 9
+    },
+    "final/startup": {
+      "checks": 1,
+      "passed": 0,
+      "failed": 1
+    }
+  },
+  "failure_causes": {
+    "startup": {
+      "[Errno 2] No such file or directory: 'C:\\\\IA-DEV\\\\validation clean\\\\bmi-clone-20261221\\\\.delivery\\\\evidence\\\\publish-current-snapshot.json'": 4,
+      "Live convergence provenance is not verified": 19,
+      "BTCUSDT: no matched actual outcome yet": 12,
+      "ETHUSDT: no matched actual outcome yet": 12
+    }
+  }
+}

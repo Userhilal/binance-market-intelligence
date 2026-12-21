@@ -2,6 +2,8 @@
 
 La candidate n’est pas déclarée entièrement conforme.
 
+Mise à jour du 21 décembre : un clone neuf de `429a623` a passé Install, Start, Live (30 min de régime établi, 61 contrôles sur 61 réussis), StopLive, reprise, Verify (code 0) et Stop, **sur ce PC uniquement**, avec des tables neuves ([rapport](../docs/validation_windows/20261221T030000Z-clean-clone/REPORT.md)). La pile de référence, plus volumineuse, reste sans prévision valide pendant 42 % du temps ; le watermark de 30 s n'est pas appliqué ([expérience](../docs/validation_windows/20261221T020800Z-watermark/REPORT.md)).
+
 - Le gate live précédent a échoué sur la fraîcheur, les prévisions et les résultats à horizon échu pour les deux paires. Une observation bornée ne suffit pas à lever cette réserve. Les résultats du clone propre doivent être lus séparément.
 - Les anciennes preuves comportent 54 bougies clôturées par paire, avec des lacunes ; elles ne démontrent pas 60 minutes continues. Une alerte naturelle a été observée, mais lors du rattrapage : ce n’est pas une preuve de faible latence.
 - Divergence de 7 groupes sur 8 des détecteurs : origine établie le 20 décembre 2026. Le fichier mensuel archivé vient d’un entraînement antérieur ; les modèles livrés concordent avec `model_comparison.csv`. Voir [le statut des références](../docs/anomaly_detection/REFERENCE_STATUS.md). L’entraînement d’origine n’est pas reproductible à l’identique (échantillonnage sans ordre). Pas d’accuracy/F1 d’anomalies sans labels fiables.

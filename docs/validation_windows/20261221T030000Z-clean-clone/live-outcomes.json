@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-12-21T03:52:58.862703+00:00",
+  "status": "observed_outcomes",
+  "ledger_rows": 74,
+  "outcome_rows": 64,
+  "groups": [
+    {
+      "model_uid": "PipelineModel_07478c8b4a6e",
+      "target_kind": "return-1pct",
+      "symbol": "BTCUSDT",
+      "rows": 32,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "brier": 1.4392453356749592e-06,
+      "mean_inference_delay_seconds": 169.332381606102,
+      "tn": 32,
+      "accuracy": 1.0,
+      "prevalence": 0.0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "model_uid": "PipelineModel_07478c8b4a6e",
+      "target_kind": "return-1pct",
+      "symbol": "ETHUSDT",
+      "rows": 32,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "brier": 1.9860289655972398e-05,
+      "mean_inference_delay_seconds": 169.332381606102,
+      "tn": 32,
+      "accuracy": 1.0,
+      "prevalence": 0.0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    }
+  ],
+  "note": "Missing, revised-input or incomplete windows are not labeled. Delayed inference is not full five-minute lead time."
+}

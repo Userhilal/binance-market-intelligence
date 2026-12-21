@@ -1,0 +1,98 @@
+{
+ "window": [
+  "2026-12-21T03:28:06.614689+00:00",
+  "2026-12-21T03:57:56.054127+00:00"
+ ],
+ "publications": 31,
+ "interval_between_publications_s": {
+  "n": 30,
+  "median": 59.7,
+  "p95": 68.7,
+  "max": 76.0
+ },
+ "BTCUSDT": {
+  "candle_age_at_publication_s": {
+   "n": 31,
+   "median": 180.2,
+   "p95": 186.6,
+   "max": 211.7
+  },
+  "candle_age_periodic_checks_s": {
+   "n": 30,
+   "median": 191.4,
+   "p95": 238.5,
+   "max": 240.5
+  },
+  "periodic_checks_with_candle_over_300s": 0,
+  "forecast_lead_at_recording_s": {
+   "n": 10,
+   "median": 129.5,
+   "p95": 133.0,
+   "max": 139.0
+  },
+  "periodic_checks_without_valid_forecast": "0 / 30",
+  "without_valid_forecast_at": [],
+  "exact_seconds_observed": 1789,
+  "exact_candle_over_300s": {
+   "periods": 0,
+   "seconds": 0,
+   "longest": 0
+  },
+  "exact_without_valid_forecast": {
+   "periods": 0,
+   "seconds": 0,
+   "longest": 0,
+   "list": []
+  }
+ },
+ "ETHUSDT": {
+  "candle_age_at_publication_s": {
+   "n": 31,
+   "median": 180.2,
+   "p95": 186.6,
+   "max": 211.7
+  },
+  "candle_age_periodic_checks_s": {
+   "n": 30,
+   "median": 191.4,
+   "p95": 238.5,
+   "max": 240.5
+  },
+  "periodic_checks_with_candle_over_300s": 0,
+  "forecast_lead_at_recording_s": {
+   "n": 10,
+   "median": 129.5,
+   "p95": 133.0,
+   "max": 139.0
+  },
+  "periodic_checks_without_valid_forecast": "0 / 30",
+  "without_valid_forecast_at": [],
+  "exact_seconds_observed": 1789,
+  "exact_candle_over_300s": {
+   "periods": 0,
+   "seconds": 0,
+   "longest": 0
+  },
+  "exact_without_valid_forecast": {
+   "periods": 0,
+   "seconds": 0,
+   "longest": 0,
+   "list": []
+  }
+ },
+ "checks": {
+  "periodic/established": {
+   "passed": 30,
+   "failed": 0
+  },
+  "publication/established": {
+   "passed": 31,
+   "failed": 0
+  },
+  "publication/startup": {
+   "passed": 1,
+   "failed": 0
+  }
+ },
+ "failure_causes": {}
+}
