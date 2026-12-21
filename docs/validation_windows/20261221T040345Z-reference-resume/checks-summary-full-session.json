@@ -1,0 +1,66 @@
+{
+  "first_pass_utc": "2026-12-21T04:45:09.157387+00:00",
+  "last": {
+    "kind": "final",
+    "phase": "established",
+    "exit_code": 1,
+    "report": "post-collection-gate.json",
+    "observed_at_utc": "2026-12-21T09:12:01.805154+00:00"
+  },
+  "counts": {
+    "periodic/startup": {
+      "checks": 38,
+      "passed": 0,
+      "failed": 38
+    },
+    "publication/startup": {
+      "checks": 36,
+      "passed": 1,
+      "failed": 35
+    },
+    "periodic/established": {
+      "checks": 119,
+      "passed": 109,
+      "failed": 10
+    },
+    "publication/established": {
+      "checks": 117,
+      "passed": 116,
+      "failed": 1
+    },
+    "final/established": {
+      "checks": 1,
+      "passed": 0,
+      "failed": 1
+    }
+  },
+  "failure_causes": {
+    "startup": {
+      "Snapshot is absent or stale": 1,
+      "BTCUSDT: no fresh trade-derived candle": 67,
+      "BTCUSDT: no fresh anomaly score": 67,
+      "BTCUSDT: invalid or expired prediction": 42,
+      "BTCUSDT: invalid or stale observed outcome": 20,
+      "ETHUSDT: no fresh trade-derived candle": 67,
+      "ETHUSDT: no fresh anomaly score": 67,
+      "ETHUSDT: invalid or expired prediction": 42,
+      "ETHUSDT: invalid or stale observed outcome": 20,
+      "BTCUSDT: no genuine forecast": 25,
+      "ETHUSDT: no genuine forecast": 25
+    },
+    "established": {
+      "BTCUSDT: no fresh trade-derived candle": 12,
+      "BTCUSDT: no fresh anomaly score": 12,
+      "BTCUSDT: invalid or expired prediction": 9,
+      "ETHUSDT: no fresh trade-derived candle": 12,
+      "ETHUSDT: no fresh anomaly score": 12,
+      "ETHUSDT: invalid or expired prediction": 9,
+      "Snapshot is absent or stale": 3,
+      "Spark heartbeat is stale": 1,
+      "BTCUSDT: invalid or stale observed outcome": 6,
+      "ETHUSDT: invalid or stale observed outcome": 6,
+      "BTCUSDT: no genuine forecast": 3,
+      "ETHUSDT: no genuine forecast": 3
+    }
+  }
+}

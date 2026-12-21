@@ -1,0 +1,34 @@
+{
+  "observed_at_utc": "2026-12-21T09:12:01.805154+00:00",
+  "passed": false,
+  "failures": [
+    "BTCUSDT: no fresh trade-derived candle",
+    "BTCUSDT: no fresh anomaly score",
+    "BTCUSDT: no genuine forecast",
+    "BTCUSDT: invalid or stale observed outcome",
+    "ETHUSDT: no fresh trade-derived candle",
+    "ETHUSDT: no fresh anomaly score",
+    "ETHUSDT: no genuine forecast",
+    "ETHUSDT: invalid or stale observed outcome"
+  ],
+  "kind": "final",
+  "phase": "established",
+  "measures": {
+    "snapshot_age_seconds": 73.3,
+    "heartbeat_age_seconds": 18.6,
+    "BTCUSDT": {
+      "candle_age_seconds": 9241.8,
+      "forecast_valid_now": false,
+      "forecast_seconds_to_due": null,
+      "forecast_lead_at_recording_seconds": null
+    },
+    "ETHUSDT": {
+      "candle_age_seconds": 9241.8,
+      "forecast_valid_now": false,
+      "forecast_seconds_to_due": null,
+      "forecast_lead_at_recording_seconds": null
+    }
+  },
+  "snapshot": "C:\\IA-DEV\\validation clean\\bmi-rc1\\.delivery\\evidence\\publish-current-snapshot.json",
+  "health": "C:\\IA-DEV\\validation clean\\bmi-rc1\\monitoring\\stream-health.json"
+}

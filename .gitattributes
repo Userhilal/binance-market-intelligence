@@ -9,3 +9,5 @@
 *.joblib binary
 *.parquet binary
 *.docx binary
+*.png binary
+*.pdf binary
