@@ -252,7 +252,7 @@ Le clone `git clone --no-hardlinks` de `aaeb999` puis `429a623` a été fait dan
 | Premier Live (`aaeb999`) | première publication avec prévision environ 8 min après la commande, premier résultat observé à 14 min ; mais **contrôle jamais réussi** : défaut bloquant, voir § 10 |
 | StopLive | 19 s, données conservées |
 | Reprise Live (`429a623`) | mêmes trois `query_id`, nouveaux `run_id` ; premier contrôle réussi environ 7 min après la commande |
-| Régime établi 03:28–03:58 (30 min) | 31 publications (intervalle médian 60 s) ; âge à la publication 180 s en médiane, 212 s au max ; préavis 130 s en médiane ; **0 s sans prévision valide** ; 61 contrôles sur 61 réussis, et le contrôle final aussi |
+| Régime établi 03:28–03:58 (30 min) | 31 publications (intervalle médian 60 s) ; âge à la publication 180 s en médiane, 212 s au max ; préavis 130 s en médiane ; **aucune absence de prévision valide détectée lors des contrôles** ; 61 contrôles sur 61 réussis, et le contrôle final aussi |
 | Résultats observés | 64 prévisions arrivées à échéance (32 par paire), toutes sans mouvement de 1 % : précision et rappel non mesurables |
 | Superset (vue `market.live_status`) | 🟢 ACTUELLE pour BTC et ETH à 03:31 |
 | Grafana | « Données actuelles », publication de 03:31:13 (capture `grafana-clone-20261221T0331Z.jpg`) |
@@ -288,7 +288,7 @@ Source : `latency-decomposition.json`.
 **Expérience isolée, watermark de 30 s** (`docs/validation_windows/20261221T020800Z-watermark/REPORT.md`) :
 
 - Sur les mêmes 140 522 trades, rejoués avec 2 min : 0 trade écarté, OHLC et nombre de trades identiques, alertes identiques, écarts flottants au plus de 5·10⁻¹³ en relatif.
-- En live, sur 15 min de régime établi : âge 96 s, aucune période sans prévision valide.
+- En live, sur 15 min de régime établi : âge 96 s, aucune absence de prévision valide détectée lors des contrôles.
 - Conclusion bornée : le changement **n'est pas appliqué**.
 
 ### 9.5 Arrêt et reprise mesurés

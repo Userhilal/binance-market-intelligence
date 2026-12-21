@@ -19,7 +19,7 @@ Le dossier neuf `C:\IA-DEV\validation clean\bmi-clone-20261221` a été créé p
 | Correctif | `429a623` : le driver écrit sa propre provenance ; le contrôle est inchangé ; 3 tests | — |
 | StopLive | 19 s | — |
 | Live 2 (`429a623`, reprise) | mêmes `query_id` | `*-started-health.json` |
-| Régime établi 03:28–03:58 | 31 publications ; âge médian 180 s, max 212 s ; 0 s sans prévision valide ; 61 contrôles sur 61 réussis ; contrôle final réussi | `resume-*.json` |
+| Régime établi 03:28–03:58 | 31 publications ; âge médian 180 s, max 212 s ; aucune absence de prévision valide détectée lors des contrôles ; 61 contrôles sur 61 réussis ; contrôle final réussi | `resume-*.json` |
 | Résultats observés | 64, dont 0 mouvement de 1 % | `live-outcomes.json` |
 | Superset (vue lue) | 🟢 ACTUELLE pour les deux paires à 03:31 | requête sur `market.live_status` |
 | Grafana | « Données actuelles », publication de 03:31:13 | `grafana-clone-20261221T0331Z.jpg` |
