@@ -1,0 +1,116 @@
+{
+ "candles": 32,
+ "age_at_publication": {
+  "median": 254.7,
+  "p95": 287.7,
+  "max": 295.1
+ },
+ "until_gold": {
+  "median": 77.4,
+  "p95": 107.4,
+  "max": 115.0
+ },
+ "gold_compute": {
+  "median": 54.3,
+  "p95": 61.0,
+  "max": 67.5
+ },
+ "publication": {
+  "median": 2.7,
+  "p95": 3.9,
+  "max": 4.4
+ },
+ "imposed_watermark_s": 120,
+ "gold_stage_seconds": {
+  "anomaly_features_and_inference": {
+   "median": 11.7,
+   "p95": 19.0,
+   "max": 20.0
+  },
+  "candle_delta_commit": {
+   "median": 3.5,
+   "p95": 12.7,
+   "max": 15.5
+  },
+  "context": {
+   "median": 0.3,
+   "p95": 8.5,
+   "max": 13.9
+  },
+  "coverage_and_quarantine": {
+   "median": 11.7,
+   "p95": 17.1,
+   "max": 18.9
+  },
+  "due_outcomes": {
+   "median": 19.9,
+   "p95": 23.8,
+   "max": 25.6
+  },
+  "inline_snapshot": {
+   "median": 0.2,
+   "p95": 0.5,
+   "max": 0.9
+  },
+  "prospective_rf": {
+   "median": 22.0,
+   "p95": 30.6,
+   "max": 40.3
+  },
+  "scores_alerts_delta_and_kafka": {
+   "median": 0.9,
+   "p95": 3.5,
+   "max": 10.6
+  }
+ },
+ "sample": [
+  {
+   "candle": "01:37",
+   "age_at_publication": 238.9,
+   "imposed": 120,
+   "until_gold": 61.9,
+   "gold_compute": 54.5,
+   "publication": 2.5
+  },
+  {
+   "candle": "01:38",
+   "age_at_publication": 239.6,
+   "imposed": 120,
+   "until_gold": 62.0,
+   "gold_compute": 54.1,
+   "publication": 3.5
+  },
+  {
+   "candle": "01:39",
+   "age_at_publication": 240.7,
+   "imposed": 120,
+   "until_gold": 63.7,
+   "gold_compute": 54.9,
+   "publication": 2.1
+  },
+  {
+   "candle": "01:40",
+   "age_at_publication": 250.6,
+   "imposed": 120,
+   "until_gold": 64.6,
+   "gold_compute": 62.4,
+   "publication": 3.6
+  },
+  {
+   "candle": "01:41",
+   "age_at_publication": 249.4,
+   "imposed": 120,
+   "until_gold": 78.1,
+   "gold_compute": 48.8,
+   "publication": 2.6
+  },
+  {
+   "candle": "01:42",
+   "age_at_publication": 282.7,
+   "imposed": 120,
+   "until_gold": 104.1,
+   "gold_compute": 55.6,
+   "publication": 3.0
+  }
+ ]
+}
