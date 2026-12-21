@@ -1,6 +1,6 @@
 # Binance Market Intelligence — rapport technique
 
-Version livrée : branche `main` du dépôt GitHub (fusion de `asmaa/release-v1`). Le code est celui du commit `429a623`, validé depuis un clone neuf (§ 9.3) ; les commits suivants ne modifient que la documentation. Heures en UTC. Tous les chiffres renvoient à une preuve du dépôt. Les résultats archivés (antérieurs à la version finale) sont signalés comme tels.
+Version livrée : branche `main` du dépôt GitHub (fusion de `asmaa/release-v1`). Le code est celui du commit `429a623`, validé depuis un clone neuf (§ 9.3) ; les commits suivants ne modifient que la documentation. Heures en UTC. Tous les chiffres renvoient à une preuve du dépôt. Les figures sont générées par `docs/rapport_figures/make_figures.py` à partir de ces preuves. Les résultats archivés (antérieurs à la version finale) sont signalés comme tels.
 
 ## Sommaire
 
@@ -59,6 +59,8 @@ Binance WebSocket (trades publics)          Binance REST (bougies clôturées)
           │  (TRUNCATE + \copy, transaction)                    │
        Superset 4.1 (vue market.live_status calculée à now())  Grafana
 ```
+
+![Figure 1 — Architecture implémentée (schéma tiré de la section 2 et du code ; pas une mesure).](rapport_figures/fig1-architecture.png)
 
 Trois choix structurent l'implémentation :
 
@@ -188,6 +190,8 @@ Résultats archivés du 19 décembre (test de 157 670 observations dont 387 posi
 | Aire sous la courbe PR (Spark `areaUnderPR`) | **0,02690** | **0,03361** |
 | ROC-AUC | 0,87194 | 0,84639 |
 
+![Figure 2 — RF et baseline sur le test archivé du 19/12 (source : docs/validation_windows/20261219T201814Z/RF_EVALUATION.md). Résultat archivé, antérieur à la version finale.](rapport_figures/fig6-rf-baseline.png)
+
 **Le RF n'est pas supérieur au baseline pour le classement** : son aire sous la courbe PR est plus faible. Seul son F1 au seuil retenu est meilleur.
 
 Sur une période indépendante (1er–19 décembre 2026, 601 positifs), avec une autre définition de métrique (précision moyenne de scikit-learn), le RF obtient 0,071 contre 0,104 pour la volatilité récente. Ces deux définitions ne se comparent pas entre elles (`docs/experiments/METRICS.md`).
@@ -214,7 +218,13 @@ Le modèle relu par `PipelineModel.load` et rejoué sur le holdout complet donne
   - ⚪ SANS SIGNAL, quand le heartbeat a plus de 3 min.
 - **Grafana** : « État des données » (état de la collecte, dernière publication) et « Marché en direct », via binance-exporter et Prometheus.
 - **Vérification du 20/12 à 22:48** : Superset affichait exactement `market.live_status` et la publication 40 (bougie 22:42, âge 6,5 min, EN RETARD, aucune prévision valide). Grafana montrait « En retard / heartbeat absent » et la même publication (22:47:30). Prometheus indiquait un producteur actif (`docs/validation_windows/20261220T225307Z/REPORT.md`).
-- **Capture réelle** : `docs/presentation/superset-v1-final.jpg`, export Superset du 20/12 à 20:49, état EN RETARD sans prévision valide. Aucune capture Grafana n'est livrée.
+- **Captures réelles** :
+  - Superset, archivée : `docs/presentation/superset-v1-final.jpg`, export du 20/12 à 20:49, état EN RETARD, sans prévision valide ;
+  - Grafana, version finale : capture du clone neuf, 21/12 à 03:31, « Données actuelles ».
+
+![Figure 3 — Superset, capture archivée du 20/12 à 20:49 (docs/presentation/superset-v1-final.jpg). État EN RETARD, aucune prévision valide : antérieure à la version finale.](presentation/superset-v1-final.jpg)
+
+![Figure 4 — Grafana sur le clone neuf, 21/12 à 03:31:13 (docs/validation_windows/20261221T030000Z-clean-clone/grafana-clone-20261221T0331Z.jpg). Version finale.](validation_windows/20261221T030000Z-clean-clone/grafana-clone-20261221T0331Z.jpg)
 
 ## 9. Tests, validation d'installation et mesures du live
 
@@ -258,7 +268,9 @@ Le clone `git clone --no-hardlinks` de `aaeb999` puis `429a623` a été fait dan
 | Grafana | « Données actuelles », publication de 03:31:13 (capture `grafana-clone-20261221T0331Z.jpg`) |
 | StopLive, Verify, Stop | 19 s ; Verify code 0 (session réussie) ; Stop en 14 s, volumes conservés |
 
-Ces chiffres de fraîcheur concernent des tables neuves et peu volumineuses. La pile de référence, plus ancienne, mesure 255 s et 42 % du temps sans prévision valide (§ 9.4). Le système ne doit donc pas être présenté comme toujours frais.
+![Figure 5 — Contrôles d'acceptation : clone neuf (resume-checks-summary.json) et reprise de la pile de référence (dossier 20261221T040345Z-reference-resume).](rapport_figures/fig5-controles.png)
+
+Ces chiffres de fraîcheur concernent des tables neuves et peu volumineuses. La pile de référence, plus ancienne, mesure 255 s et 42 % du temps sans prévision valide le 21/12 vers 01:30 (§ 9.4). Lors de sa reprise, elle met 42 min à redevenir fraîche (§ 10). Le système ne doit donc pas être présenté comme toujours frais.
 
 ### 9.4 Mesures du live (version finale, watermark 2 min)
 
@@ -285,6 +297,10 @@ Décomposition médiane de l'âge (255 s) :
 
 Source : `latency-decomposition.json`.
 
+![Figure 6 — Fraîcheur en régime établi pour quatre fenêtres du 21/12 (fichiers validation-summary des dossiers 20261221T005538Z, 20261221T040345Z-reference-resume, 20261221T030000Z-clean-clone et 20261221T020800Z-watermark). L'expérience à 30 s est isolée et n'est pas la configuration livrée.](rapport_figures/fig2-fraicheur.png)
+
+![Figure 7 — Décomposition médiane de l'âge à la publication (latency-decomposition.json et wm30s-latency-decomposition.json).](rapport_figures/fig3-decomposition.png)
+
 **Expérience isolée, watermark de 30 s** (`docs/validation_windows/20261221T020800Z-watermark/REPORT.md`) :
 
 - Sur les mêmes 140 522 trades, rejoués avec 2 min : 0 trade écarté, OHLC et nombre de trades identiques, alertes identiques, écarts flottants au plus de 5·10⁻¹³ en relatif.
@@ -309,7 +325,14 @@ Corrigés et vérifiés (commits `c6790ce`, `768792d`, `aaeb999`, `429a623`) :
 Défauts encore présents :
 
 - **Fraîcheur des prévisions** : aucune prévision n'est valide pendant 42 % du temps. Pour une validité continue, il faudrait publier chaque bougie en 240 s au plus ; la mesure donne 255 s, dont 120 s de watermark, avec un CPU proche de la saturation. Le watermark de 30 s supprime ce défaut sur 15 minutes, mais il n'est pas validé dans la durée.
-- **Reprise de la pile de référence (21/12, 04:03–04:40, `429a623`, watermark 2 min)** : après deux heures d'arrêt, 63 contrôles et **aucun réussi**. Les bougies ont 300 à 355 s à la publication, et les prévisions sont enregistrées 7 à 29 s avant d'expirer (`.delivery/evidence/20261221T040345Z`, non versionné). Le tableau de bord l'affiche « EN RETARD ». Aucune optimisation n'a été lancée.
+- **Reprise de la pile de référence (21/12, `429a623`, watermark 2 min)**, après deux heures d'arrêt, en trois phases (`docs/validation_windows/20261221T040345Z-reference-resume/REPORT.md`) :
+  - **démarrage non conforme, 04:03–04:45** : 74 contrôles, dont 1 seul réussi, celui de 04:45 ; bougies de 300 à 355 s à la publication jusqu'à 04:40 ; tableau de bord « EN RETARD » ;
+  - **régime établi, 04:46–06:41** : 225 contrôles réussis sur 231 ; âge à la publication de 232 s en médiane et 273 s au max ; 3,3 % du temps sans prévision valide ;
+  - **veille du PC, 06:41–09:08** : le live est interrompu et le contrôle final de 09:12 échoue.
+
+  La pile de référence n'est donc pas démontrée conforme dans la durée. Aucune optimisation n'a été lancée.
+
+  ![Figure 8 — Âge de la bougie à chaque contrôle lors de la reprise de la référence ; vert = contrôle réussi, rouge = échec (extrait docs/rapport_figures/fig4-reprise-reference-data.json des contrôles de .delivery/evidence/20261221T040345Z).](rapport_figures/fig4-reprise-reference.png)
 - **Durée et machine** : aucune validation sur une autre machine, ni sur plusieurs heures de live ; images Docker déjà en cache lors de l'essai du clone.
 - **Fraîcheur qui se dégrade avec le volume** : âge à la publication de 180 s sur des tables neuves, contre 255 s sur la pile de référence.
 - **Garanties de livraison** : alertes Kafka au moins une fois (dédoublonnage par `alert_id`), sans exactly-once de bout en bout.
