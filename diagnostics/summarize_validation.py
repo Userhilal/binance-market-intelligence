@@ -61,6 +61,19 @@ def main():
             for f in pub['forecasts']:
                 if f['symbol'] == symbol and f.get('recorded_at_utc'):
                     leads.append((when(f['outcome_due_at']) - when(f['recorded_at_utc'])).total_seconds())
+        # Exact intervals (second resolution) from the publication timeline: between two
+        # publications the dashboards show the earlier one. Display refresh (30 s) not included.
+        stale, missing = [], []
+        for cur, nxt in zip(pubs, pubs[1:]):
+            start, end = when(cur['published_at_utc']), when(nxt['published_at_utc'])
+            candle = cur['latest_live']['candles'][symbol]
+            limit = when(candle) + timedelta(minutes=6) if candle else start
+            if max(start, limit) < end:
+                stale.append((max(start, limit), end))
+            due = max([when(f['outcome_due_at']) for f in cur['forecasts'] if f['symbol'] == symbol], default=start)
+            if max(start, due) < end:
+                missing.append((max(start, due), end))
+        span = (when(pubs[-1]['published_at_utc']) - when(pubs[0]['published_at_utc'])).total_seconds() if pubs else 0
         periodic = [c for c in checks if c.get('kind') == 'periodic' and c.get('measures', {}).get(symbol)]
         ages = [c['measures'][symbol]['candle_age_seconds'] for c in periodic]
         invalid = [c for c in periodic if not c['measures'][symbol]['forecast_valid_now']]
@@ -69,7 +82,13 @@ def main():
                            periodic_checks_with_candle_over_300s=sum(1 for v in ages if v is not None and v > 300),
                            forecast_lead_at_recording_s=spread(sorted(set(leads))),
                            periodic_checks_without_valid_forecast=f'{len(invalid)} / {len(periodic)}',
-                           without_valid_forecast_at=[c['observed_at_utc'][11:19] for c in invalid])
+                           without_valid_forecast_at=[c['observed_at_utc'][11:19] for c in invalid],
+                           exact_seconds_observed=round(span),
+                           exact_candle_over_300s=dict(periods=len(stale), seconds=round(sum((e - b).total_seconds() for b, e in stale)),
+                                                       longest=round(max([(e - b).total_seconds() for b, e in stale], default=0))),
+                           exact_without_valid_forecast=dict(periods=len(missing), seconds=round(sum((e - b).total_seconds() for b, e in missing)),
+                                                             longest=round(max([(e - b).total_seconds() for b, e in missing], default=0)),
+                                                             list=[f"{b:%H:%M:%S}-{e:%H:%M:%S}" for b, e in missing]))
     tally = Counter((c.get('kind'), c.get('phase'), c['passed']) for c in checks)
     out['checks'] = {f'{k}/{ph}': dict(passed=tally[(k, ph, True)], failed=tally[(k, ph, False)])
                      for k, ph in sorted({(k, ph) for k, ph, _ in tally}, key=str)}

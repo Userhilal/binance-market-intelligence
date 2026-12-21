@@ -7,10 +7,14 @@ test -f "$runtime/delta/tables.py"
 export PYTHONPATH="/usr/local/spark/python/lib/pyspark.zip:/usr/local/spark/python/lib/py4j-0.10.9.9-src.zip:$runtime:/home/jovyan/work"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 packages=io.delta:delta-spark_2.13:4.0.0
+master='local[2]'
 if [[ $1 == streaming/spark/0[34]* ]]; then
     packages+=,org.apache.spark:spark-sql-kafka-0-10_2.13:4.0.0
 fi
-exec /usr/local/spark/bin/spark-submit --master 'local[2]' --driver-memory 1536m \
+# The live driver runs Bronze, Silver and Gold queries together: measured at 200 % CPU
+# with local[2] (two task slots saturated) while the container is allowed 3 CPUs.
+if [[ $1 == streaming/spark/03_run_phase6_pipeline.py ]]; then master='local[3]'; fi
+exec /usr/local/spark/bin/spark-submit --master "$master" --driver-memory 1536m \
     --packages "$packages" --conf spark.jars.ivy=/home/jovyan/.ivy2 \
     --conf spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension \
     --conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog \
