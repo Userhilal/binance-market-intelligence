@@ -1,6 +1,6 @@
-> État actuel : version locale prête pour revue sur la branche `asmaa/release-v1`, pas encore publiée. Le transfert à Hind n'est pas encore effectué. Usage : [utilisation locale continue, arrêt et reprise](delivery/LOCAL_USAGE.md). Dernières preuves : [live du 20 décembre](docs/validation_windows/20261220T190000Z/LIVE_1928_2027.md), [présentation Superset](docs/presentation/SUPERSET.md). La validation sur une autre machine reste à faire.
+> **Démarrer : [delivery/DEMARRAGE.md](delivery/DEMARRAGE.md)** (guide unique). **Rapport : [docs/RAPPORT_TECHNIQUE.md](docs/RAPPORT_TECHNIQUE.md).** État : la PR #2 a été fusionnée dans `main` (`443e31d`) le 20 décembre ; les corrections du 21 décembre (dont la validation par clone neuf) y ont été fusionnées ensuite ; `main` est la version livrée. Une installation depuis un clone neuf a été validée sur le PC de développement le 21 décembre ; aucune autre machine n'a été testée. Preuves récentes : [expérience du watermark](docs/validation_windows/20261221T020800Z-watermark/REPORT.md), [retard des prévisions](docs/validation_windows/20261221T005538Z/REPORT.md). Référence détaillée : [GUIDE.md](delivery/GUIDE.md) ; [usage continu](delivery/LOCAL_USAGE.md).
 
-> Candidate finale Windows : consulter [la procédure unique RC1](delivery/GUIDE.md), [la checklist Hind](delivery/HIND_CHECKLIST.md) et [les limites explicites](delivery/LIMITS.md). Les anciens guides ci-dessous décrivent les étapes historiques.
+> Les anciens guides ci-dessous décrivent les étapes historiques ; seul [DEMARRAGE.md](delivery/DEMARRAGE.md) fait foi pour lancer le projet. Limites : [LIMITS.md](delivery/LIMITS.md).
 
 # Binance Market Intelligence — version consolidée
 

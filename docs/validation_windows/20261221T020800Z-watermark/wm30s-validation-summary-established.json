@@ -1,0 +1,137 @@
+{
+ "window": [
+  "2026-12-21T02:18:41.881301+00:00",
+  "2026-12-21T02:33:36.314270+00:00"
+ ],
+ "publications": 16,
+ "interval_between_publications_s": {
+  "n": 15,
+  "median": 57.2,
+  "p95": 69.5,
+  "max": 86.8
+ },
+ "BTCUSDT": {
+  "candle_age_at_publication_s": {
+   "n": 16,
+   "median": 96.4,
+   "p95": 101.9,
+   "max": 102.4
+  },
+  "candle_age_periodic_checks_s": {
+   "n": 16,
+   "median": 118.8,
+   "p95": 124.5,
+   "max": 124.9
+  },
+  "periodic_checks_with_candle_over_300s": 0,
+  "forecast_lead_at_recording_s": {
+   "n": 8,
+   "median": 217.0,
+   "p95": 222.0,
+   "max": 236.0
+  },
+  "periodic_checks_without_valid_forecast": "0 / 16",
+  "without_valid_forecast_at": [],
+  "exact_seconds_observed": 894,
+  "exact_candle_over_300s": {
+   "periods": 0,
+   "seconds": 0,
+   "longest": 0
+  },
+  "exact_without_valid_forecast": {
+   "periods": 0,
+   "seconds": 0,
+   "longest": 0,
+   "list": []
+  }
+ },
+ "ETHUSDT": {
+  "candle_age_at_publication_s": {
+   "n": 16,
+   "median": 96.4,
+   "p95": 101.9,
+   "max": 102.4
+  },
+  "candle_age_periodic_checks_s": {
+   "n": 16,
+   "median": 118.8,
+   "p95": 124.5,
+   "max": 124.9
+  },
+  "periodic_checks_with_candle_over_300s": 0,
+  "forecast_lead_at_recording_s": {
+   "n": 8,
+   "median": 217.0,
+   "p95": 222.0,
+   "max": 236.0
+  },
+  "periodic_checks_without_valid_forecast": "0 / 16",
+  "without_valid_forecast_at": [],
+  "exact_seconds_observed": 894,
+  "exact_candle_over_300s": {
+   "periods": 0,
+   "seconds": 0,
+   "longest": 0
+  },
+  "exact_without_valid_forecast": {
+   "periods": 0,
+   "seconds": 0,
+   "longest": 0,
+   "list": []
+  }
+ },
+ "checks": {
+  "periodic/established": {
+   "passed": 16,
+   "failed": 0
+  },
+  "publication/established": {
+   "passed": 16,
+   "failed": 0
+  }
+ },
+ "failure_causes": {},
+ "spark_persisted": {
+  "samples": 24,
+  "first": "02:09:53",
+  "last": "02:33:13",
+  "map_partitions": [
+   0,
+   0,
+   0,
+   0,
+   4,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "total": {
+   "n": 24,
+   "median": 7.0,
+   "p95": 10,
+   "max": 12
+  },
+  "bytes": {
+   "n": 24,
+   "median": 59471.0,
+   "p95": 151679,
+   "max": 282826
+  }
+ }
+}

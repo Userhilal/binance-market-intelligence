@@ -2,7 +2,7 @@
 import argparse, json, os, re, secrets, shutil, socket, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
-import assets
+import assets, session_evidence
 ROOT=Path(__file__).resolve().parents[1]
 LOCAL=ROOT/'.delivery'; EVIDENCE=LOCAL/'evidence'
 LAKE='/home/jovyan/lakehouse'; WORK='/home/jovyan/work'
@@ -314,6 +314,21 @@ def demo(args):
         save(events/'processes.json',dict(recorded_at=utc(),driver=dict(launcher_pid=driver.pid,argv=driver.args),producer=dict(launcher_pid=producer.pid,argv=producer.args)))
         if continuous:save(LOCAL/'live-session.json',dict(state='running',timestamp=utc(),controller_pid=os.getpid(),evidence=str(events.relative_to(ROOT))))
         last_gate=None;last_published_mtime=None;publication=0;publish_failures=0;retry_publish=0
+        # Acceptance is checked after each publication AND every 60 s, so a publication that
+        # stops arriving is detected. A failed check never stops the collection; all are kept.
+        checks=dict(first_pass_utc=None,last=None,counts={},failure_causes={});periodic=0;next_check=time.monotonic()+60
+        def check(kind,report):
+            phase='established' if checks['first_pass_utc'] else 'startup'
+            code=host('live-acceptance-'+kind,'tests/verify_live_acceptance.py','--snapshot',str(EVIDENCE/'publish-current-snapshot.json'),'--report',str(report),'--kind',kind,'--phase',phase,allow=True)
+            result=read_json(report) or {}
+            slot=checks['counts'].setdefault(f'{kind}/{phase}',dict(checks=0,passed=0,failed=0))
+            slot['checks']+=1;slot['passed' if code==0 else 'failed']+=1
+            for cause in result.get('failures',[]) if code else []:
+                causes=checks['failure_causes'].setdefault(phase,{});causes[cause]=causes.get(cause,0)+1
+            if code==0 and not checks['first_pass_utc']:checks['first_pass_utc']=result.get('observed_at_utc') or utc()
+            checks['last']=dict(kind=kind,phase=phase,exit_code=code,report=report.name,observed_at_utc=result.get('observed_at_utc'))
+            save(events/'checks-summary.json',checks)
+            return code
         snapshot_path=ROOT/'monitoring/snapshot.json'
         end=float('inf') if continuous else time.monotonic()+args.seconds;next_stats=0;next_status=0
         # One Spark application only: canonical convergence is deferred to the Consolidate action.
@@ -324,24 +339,31 @@ def demo(args):
             if now>=retry_publish and snapshot_path.exists():
                 modified=snapshot_path.stat()
                 if modified.st_mtime>=launched and modified.st_mtime_ns!=last_published_mtime:
+                    pinned=None
                     try:pinned=publish('live-gold-publication')
                     except (RuntimeError,OSError,ValueError) as error:
                         # Delta keeps the results; only the display is late. Retry without stopping the collection.
+                        # No 'continue': the periodic freshness check below must still run.
                         publish_failures+=1;retry_publish=now+min(120,10*2**min(publish_failures,4))
                         print(utc(),'PUBLICATION_DEGRADED',publish_failures,error,flush=True)
-                        continue
-                    published=utc();last_published_mtime=modified.st_mtime_ns;publication+=1;publish_failures=0;next_status=time.monotonic()+60
-                    if producer.poll() is None and not stop_file.exists() and time.monotonic()<end:
-                        last_gate=host('live-acceptance-periodic','tests/verify_live_acceptance.py','--snapshot',str(pinned),'--report',str(events/f'gate-{publication}.json'),allow=True)
-                        save(events/f'health-{publication}.json',read_json(health))
-                        save(events/f'producer-health-{publication}.json',read_json(ROOT/'monitoring/producer-health.json'))
-                        view=json.loads(pinned.read_text(encoding='utf-8'))
-                        save(events/f'publication-{publication}.json',dict(published_at_utc=published,generated_at_utc=view['generated_at'],
-                            candle_view=view.get('candle_view'),gate_exit_code=last_gate,context=context.state,
-                            rows={k:len((view.get(k) or {}).get('rows',[])) for k in ('candles','scores','alerts','forecasts','outcomes')},
-                            forecasts=(view.get('forecasts') or {}).get('rows',[]),
-                            latest_live={k:{symbol:max([r.get('decision_time',r['open_time']) for r in (view.get(k) or {}).get('rows',[]) if r['symbol']==symbol and r['data_origin']=='live_stream'],default=None) for symbol in ('BTCUSDT','ETHUSDT')} for k in ('candles','scores','forecasts','outcomes')}))
-                        if last_gate==0 and not (events/'first-passed-snapshot.json').exists():shutil.copyfile(pinned,events/'first-passed-snapshot.json')
+                        pinned=None
+                    if pinned is not None:
+                        published=utc();last_published_mtime=modified.st_mtime_ns;publication+=1;publish_failures=0;next_status=time.monotonic()+60
+                        if producer.poll() is None and not stop_file.exists() and time.monotonic()<end:
+                            last_gate=check('publication',events/f'gate-{publication}.json')
+                            save(events/f'health-{publication}.json',read_json(health))
+                            save(events/f'producer-health-{publication}.json',read_json(ROOT/'monitoring/producer-health.json'))
+                            view=json.loads(pinned.read_text(encoding='utf-8'))
+                            save(events/f'publication-{publication}.json',dict(published_at_utc=published,generated_at_utc=view['generated_at'],
+                                candle_view=view.get('candle_view'),gate_exit_code=last_gate,context=context.state,
+                                rows={k:len((view.get(k) or {}).get('rows',[])) for k in ('candles','scores','alerts','forecasts','outcomes')},
+                                forecasts=(view.get('forecasts') or {}).get('rows',[]),
+                                latest_live={k:{symbol:max([r.get('decision_time',r['open_time']) for r in (view.get(k) or {}).get('rows',[]) if r['symbol']==symbol and r['data_origin']=='live_stream'],default=None) for symbol in ('BTCUSDT','ETHUSDT')} for k in ('candles','scores','forecasts','outcomes')}))
+                            if last_gate==0 and not (events/'first-passed-snapshot.json').exists():shutil.copyfile(pinned,events/'first-passed-snapshot.json')
+            if time.monotonic()>=next_check:
+                next_check=time.monotonic()+60
+                if producer.poll() is None and not stop_file.exists() and time.monotonic()<end:
+                    periodic+=1;last_gate=check('periodic',events/f'check-{periodic}.json')
             if now>=next_status:
                 next_status=time.monotonic()+60;show_status('running')
             if now>=next_stats:
@@ -357,9 +379,9 @@ def demo(args):
             # The display can never prevent a clean stop of Spark.
             try:publish('continuous-last-publish')
             except (RuntimeError,OSError,ValueError) as error:print(utc(),'PUBLICATION_DEGRADED final',error,flush=True)
-            stop_gate=host('live-acceptance-continuous-final','tests/verify_live_acceptance.py','--snapshot',str(EVIDENCE/'publish-current-snapshot.json'),'--report',str(events/'post-collection-gate.json'),allow=True)
+            stop_gate=check('final',events/'post-collection-gate.json')
             stop_driver();driver.wait(timeout=60)
-            save(EVIDENCE/'live-latest.json',dict(timestamp=utc(),operating_gate_exit_code=last_gate,post_collection_gate_exit_code=stop_gate,fully_compliant=False,evidence=str(events.relative_to(ROOT))))
+            save(EVIDENCE/'live-latest.json',dict(timestamp=utc(),operating_gate_exit_code=last_gate,post_collection_gate_exit_code=stop_gate,gate_counts=checks,fully_compliant=False,evidence=str(events.relative_to(ROOT))))
             save(LOCAL/'live-session.json',dict(state='stopped',timestamp=utc(),controller_pid=os.getpid(),operating_gate_exit_code=last_gate,evidence=str(events.relative_to(ROOT))))
             show_status('stopped')
             return 0
@@ -451,9 +473,16 @@ def main():
         elif args.action=='Resume':start();return demo(args)
         elif args.action=='Stop':stop()
         elif args.action=='Verify':
+            # The most recent Demo or Live session is judged; an older success is never reused.
+            session=session_evidence.latest_session(read_json(EVIDENCE/'demo-latest.json'),read_json(EVIDENCE/'live-latest.json'),read_json(LOCAL/'live-session.json'))
             assets.verify(ROOT/'delivery/artifacts/bmi-rc1-data-models.zip',ROOT/'delivery/package-manifest.json')
+            # Persisted tables only (raises on failure): says nothing about a live collection now.
             spark('persisted-verifier','streaming/spark/04_verify_phase6_pipeline.py',*paths(),'--kafka-bootstrap-servers','kafka:19092','--recovery-file',WORK+'/data/raw/recovery.jsonl')
-            latest=json.loads((EVIDENCE/'demo-latest.json').read_text());print(json.dumps(latest,indent=2));return 0 if latest.get('live_snapshot_gate_passed',latest['gate_exit_code']==0) else 2
+            report=dict(verified_at_utc=utc(),package='verified',persisted_data='verified (Kafka, Delta, recovery file)',
+                live_now='no collection running: Verify cannot run while Live holds the controller lock',
+                verified_session=session)
+            save(EVIDENCE/'verify-latest.json',report);print(json.dumps(report,indent=2,ensure_ascii=False))
+            return 0 if session['passed'] else 2
         else:
             print(json.dumps({k:v for k,v in STATE.items() if k!='secrets'},indent=2));dc('status','ps')
         return 0

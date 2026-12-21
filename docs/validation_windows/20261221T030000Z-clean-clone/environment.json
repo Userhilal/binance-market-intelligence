@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-12-21T02:50:29.124875+00:00",
+  "commit": "aaeb999f5dad39b39a7b470d9dcde984cadf54e9",
+  "branch": "",
+  "root": "C:\\IA-DEV\\validation clean\\bmi-clone-20261221",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "docker": {
+    "version": "29.6.1",
+    "cpus": 3,
+    "memory_bytes": 8330698752
+  },
+  "compose": "Docker Compose version v5.2.0",
+  "project": "bmi-rc1-clone-20261221",
+  "ports": {
+    "KAFKA": 21092,
+    "NOTEBOOK": 21093,
+    "SPARK_UI": 21094,
+    "GRAFANA": 21095,
+    "SUPERSET": 21096
+  },
+  "free_disk_bytes": 368037597184
+}

@@ -8,3 +8,4 @@
 *.jpg binary
 *.joblib binary
 *.parquet binary
+*.docx binary
