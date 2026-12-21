@@ -1,6 +1,6 @@
 # Binance Market Intelligence — rapport technique
 
-Version livrée : branche `asmaa/release-v1`, code au commit `429a623` (validé depuis un clone neuf, § 9.3), documentation dans le commit suivant. Heures en UTC. Tous les chiffres renvoient à une preuve du dépôt. Les résultats archivés (antérieurs à la version finale) sont signalés comme tels.
+Version livrée : branche `main` du dépôt GitHub (fusion de `asmaa/release-v1`). Le code est celui du commit `429a623`, validé depuis un clone neuf (§ 9.3) ; les commits suivants ne modifient que la documentation. Heures en UTC. Tous les chiffres renvoient à une preuve du dépôt. Les résultats archivés (antérieurs à la version finale) sont signalés comme tels.
 
 ## Sommaire
 

@@ -19,12 +19,12 @@ Aucun compte ni aucune clé Binance n'est nécessaire.
 ## 2. Récupérer le projet
 
 ```powershell
-git clone --branch asmaa/release-v1 https://github.com/Userhilal/binance-market-intelligence.git
+git clone https://github.com/Userhilal/binance-market-intelligence.git
 cd binance-market-intelligence
 Get-FileHash .\delivery\artifacts\bmi-rc1-data-models.zip -Algorithm SHA256
 ```
 
-Tant que la pull request n'est pas fusionnée, la version livrée est sur la branche `asmaa/release-v1` : utilisez la commande ci-dessus telle quelle. Après la fusion dans `main`, `git clone https://github.com/Userhilal/binance-market-intelligence.git` (sans `--branch`) donne la même version.
+La version livrée est sur la branche `main`, que cette commande récupère par défaut.
 
 Empreinte attendue : `E6B2673EFDBECFC92174CC70990F0B21AB86B47EECAD49CBC2AC79787CD4653F`.
 
