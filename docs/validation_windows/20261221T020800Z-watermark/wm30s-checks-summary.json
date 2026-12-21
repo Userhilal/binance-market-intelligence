@@ -1,0 +1,31 @@
+{
+  "first_pass_utc": "2026-12-21T02:17:36.284062+00:00",
+  "counts": {
+    "publication/startup": {
+      "checks": 7,
+      "passed": 1,
+      "failed": 6
+    },
+    "periodic/startup": {
+      "checks": 6,
+      "passed": 0,
+      "failed": 6
+    },
+    "periodic/established": {
+      "checks": 16,
+      "passed": 16,
+      "failed": 0
+    },
+    "publication/established": {
+      "checks": 16,
+      "passed": 16,
+      "failed": 0
+    }
+  },
+  "failure_causes": {
+    "startup": {
+      "BTCUSDT: no matched actual outcome yet": 12,
+      "ETHUSDT: no matched actual outcome yet": 12
+    }
+  }
+}
