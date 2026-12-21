@@ -1,0 +1,66 @@
+{
+  "verified_at_utc": "2026-12-21T04:00:17.422366+00:00",
+  "package": "verified",
+  "persisted_data": "verified (Kafka, Delta, recovery file)",
+  "live_now": "no collection running: Verify cannot run while Live holds the controller lock",
+  "verified_session": {
+    "mode": "Live",
+    "timestamp": "2026-12-21T03:58:26.860346+00:00",
+    "evidence": ".delivery\\evidence\\20261221T032118Z",
+    "outcome": "passed",
+    "session_state": "stopped",
+    "gate_exit_code": 0,
+    "basis": "last check while running and check at stop; every check is listed in gate_counts and the session folder",
+    "post_collection_gate_exit_code": 0,
+    "gate_counts": {
+      "first_pass_utc": "2026-12-21T03:27:12.771089+00:00",
+      "last": {
+        "kind": "final",
+        "phase": "established",
+        "exit_code": 0,
+        "report": "post-collection-gate.json",
+        "observed_at_utc": "2026-12-21T03:58:17.925413+00:00"
+      },
+      "counts": {
+        "publication/startup": {
+          "checks": 3,
+          "passed": 1,
+          "failed": 2
+        },
+        "periodic/startup": {
+          "checks": 4,
+          "passed": 0,
+          "failed": 4
+        },
+        "periodic/established": {
+          "checks": 30,
+          "passed": 30,
+          "failed": 0
+        },
+        "publication/established": {
+          "checks": 31,
+          "passed": 31,
+          "failed": 0
+        },
+        "final/established": {
+          "checks": 1,
+          "passed": 1,
+          "failed": 0
+        }
+      },
+      "failure_causes": {
+        "startup": {
+          "BTCUSDT: no fresh trade-derived candle": 6,
+          "BTCUSDT: no fresh anomaly score": 6,
+          "BTCUSDT: no genuine forecast": 6,
+          "ETHUSDT: no fresh trade-derived candle": 6,
+          "ETHUSDT: no fresh anomaly score": 6,
+          "ETHUSDT: no genuine forecast": 6
+        }
+      }
+    },
+    "result": "r\u00e9ussie",
+    "passed": true,
+    "older_sessions_ignored": []
+  }
+}

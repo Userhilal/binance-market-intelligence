@@ -1,0 +1,47 @@
+{
+  "first_pass_utc": "2026-12-21T03:27:12.771089+00:00",
+  "last": {
+    "kind": "final",
+    "phase": "established",
+    "exit_code": 0,
+    "report": "post-collection-gate.json",
+    "observed_at_utc": "2026-12-21T03:58:17.925413+00:00"
+  },
+  "counts": {
+    "publication/startup": {
+      "checks": 3,
+      "passed": 1,
+      "failed": 2
+    },
+    "periodic/startup": {
+      "checks": 4,
+      "passed": 0,
+      "failed": 4
+    },
+    "periodic/established": {
+      "checks": 30,
+      "passed": 30,
+      "failed": 0
+    },
+    "publication/established": {
+      "checks": 31,
+      "passed": 31,
+      "failed": 0
+    },
+    "final/established": {
+      "checks": 1,
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  "failure_causes": {
+    "startup": {
+      "BTCUSDT: no fresh trade-derived candle": 6,
+      "BTCUSDT: no fresh anomaly score": 6,
+      "BTCUSDT: no genuine forecast": 6,
+      "ETHUSDT: no fresh trade-derived candle": 6,
+      "ETHUSDT: no fresh anomaly score": 6,
+      "ETHUSDT: no genuine forecast": 6
+    }
+  }
+}

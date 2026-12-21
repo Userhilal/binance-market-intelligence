@@ -1,4 +1,6 @@
-# Candidate de livraison RC1 — procédure unique Windows
+# Candidate de livraison RC1 — référence détaillée
+
+> Pour démarrer, suivre [DEMARRAGE.md](DEMARRAGE.md), le guide unique. Ce document détaille chaque action.
 
 État Git constaté le 20 décembre 2026 : PR #2 (`asmaa/release-v1`) publiée puis fusionnée dans `main` (commit de fusion `443e31d`), **avant** la validation de Hind, qui reste à faire. Des corrections locales postérieures ne sont pas encore publiées. Ce guide est la **procédure de référence** ; les autres guides du dépôt sont historiques. Pas d’étiquette finale avant l’acceptation de Hind. Voir [limites](LIMITS.md), [checklist](HIND_CHECKLIST.md), [preuves du live corrigé](../docs/validation_windows/20261220T190000Z/REPORT.md) et [usage continu](LOCAL_USAGE.md).
 
