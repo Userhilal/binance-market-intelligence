@@ -5,7 +5,7 @@ import json
 import sys
 import time
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from delta.tables import DeltaTable
 
@@ -16,6 +16,19 @@ from pyspark.sql import SparkSession, functions as F
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from machine_learning.forecast.volatility import FEATURES, add_features, valid_features
 from machine_learning.forecast.contract import DEFAULT_TARGET, TARGETS, RETURN_TARGET
+
+
+def release_checkpoint(frame):
+    """Free a localCheckpoint after its last use.
+
+    DataFrame.unpersist() leaves the checkpointed RDD persisted (measured on
+    Spark 4.0: it is freed only when the JVM later collects it). Unpersist the
+    RDD behind the plan instead; fall back to unpersist() if that is unavailable.
+    """
+    try:
+        frame._jdf.queryExecution().analyzed().rdd().unpersist(False)
+    except Exception:  # internal API: never let a release break a batch
+        frame.unpersist()
 
 
 def empty_snapshot(spark, path):
@@ -53,6 +66,7 @@ def main(argv=None, session=None, candles_frame=None, model_instance=None, model
         .getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     cached = None
+    eligible = None
     stage_clock = time.monotonic()
     def measured(stage):
         nonlocal stage_clock
@@ -102,7 +116,8 @@ def main(argv=None, session=None, candles_frame=None, model_instance=None, model
             # Materialize predictions first, so the timestamp cannot predate model computation.
             cached = scored.where(F.col("outcome_due_at") > F.current_timestamp()).persist()
             available = cached.agg(F.count("*").alias("rows"),
-                F.max(F.col("outcome_due_at").cast("double")).alias("last_due_epoch")).first()
+                F.max(F.col("outcome_due_at").cast("double")).alias("last_due_epoch"),
+                F.min("open_time").alias("first_open")).first()
             measured("inference_materialized")
             scored = cached
             # This is inference completion, not the time the dashboard receives it.
@@ -120,8 +135,12 @@ def main(argv=None, session=None, candles_frame=None, model_instance=None, model
                 if not DeltaTable.isDeltaTable(spark, args.ledger_path):
                     scored.write.format("delta").mode("errorifexists").save(args.ledger_path)
                 else:
+                    # A matching ledger row has the same open_time, hence >= the batch minimum:
+                    # the extra bound only lets Delta skip older files (statistics on open_time).
+                    first_open = available.first_open.strftime("%Y-%m-%d %H:%M:%S")
                     (DeltaTable.forPath(spark, args.ledger_path).alias("t").merge(scored.alias("s"),
-                     "t.symbol=s.symbol AND t.open_time=s.open_time AND t.model_uid=s.model_uid AND t.target_kind=s.target_kind")
+                     "t.symbol=s.symbol AND t.open_time=s.open_time AND t.model_uid=s.model_uid AND t.target_kind=s.target_kind"
+                     f" AND t.open_time >= TIMESTAMP '{first_open}'")
                      .whenNotMatchedInsertAll().execute())
                 # Finalize a conservative durable-recording timestamp only after the
                 # insert commit. Interrupted writes cannot be backdated on restart.
@@ -131,7 +150,10 @@ def main(argv=None, session=None, candles_frame=None, model_instance=None, model
                 delta_ledger.update(F.col("recorded_at_utc").isNull(), {"recorded_at_utc": F.lit(recorded)})
                 measured("ledger_recording_committed")
                 # The earliest recorded issue is authoritative on retries. Read it back.
+                # outcome_due_at = open_time + 6 min, so an unexpired row has open_time > recorded - 6 min.
+                # The wider 7-minute bound is redundant with the filters below; it only prunes old files.
                 scored = (spark.read.format("delta").load(args.ledger_path)
+                          .where(F.col("open_time") > F.lit(recorded - timedelta(minutes=7)))
                           .where((F.col("model_uid")==model.uid) & (F.col("target_kind")==kind)
                                  & (F.col("recorded_at_utc") < F.col("outcome_due_at"))
                                  & (F.col("outcome_due_at") > F.lit(recorded))))
@@ -153,6 +175,10 @@ def main(argv=None, session=None, candles_frame=None, model_instance=None, model
         print("BINANCE_FORECAST_SNAPSHOT",count,args.origin)
         return count
     finally:
+        # The reused live session keeps a local checkpoint until it is released:
+        # free both after their last use (rows already collected), even on error.
+        if eligible is not None:
+            release_checkpoint(eligible)
         if cached is not None:
             cached.unpersist()
         if session is None:

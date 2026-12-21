@@ -1,0 +1,116 @@
+{
+ "candles": 91,
+ "age_at_publication": {
+  "median": 260.4,
+  "p95": 296.1,
+  "max": 371.5
+ },
+ "until_gold": {
+  "median": 87.5,
+  "p95": 111.7,
+  "max": 138.3
+ },
+ "gold_compute": {
+  "median": 51.3,
+  "p95": 70.7,
+  "max": 120.1
+ },
+ "publication": {
+  "median": 2.9,
+  "p95": 4.2,
+  "max": 4.6
+ },
+ "imposed_watermark_s": 120,
+ "gold_stage_seconds": {
+  "anomaly_features_and_inference": {
+   "median": 7.1,
+   "p95": 15.6,
+   "max": 51.1
+  },
+  "candle_delta_commit": {
+   "median": 4.2,
+   "p95": 13.6,
+   "max": 49.7
+  },
+  "context": {
+   "median": 0.3,
+   "p95": 6.7,
+   "max": 12.7
+  },
+  "coverage_and_quarantine": {
+   "median": 7.3,
+   "p95": 16.5,
+   "max": 21.8
+  },
+  "due_outcomes": {
+   "median": 20.4,
+   "p95": 27.4,
+   "max": 33.6
+  },
+  "inline_snapshot": {
+   "median": 0.2,
+   "p95": 0.4,
+   "max": 1.3
+  },
+  "prospective_rf": {
+   "median": 26.6,
+   "p95": 38.0,
+   "max": 52.1
+  },
+  "scores_alerts_delta_and_kafka": {
+   "median": 1.2,
+   "p95": 8.7,
+   "max": 12.8
+  }
+ },
+ "sample": [
+  {
+   "candle": "00:35",
+   "age_at_publication": 262.5,
+   "imposed": 120,
+   "until_gold": 77.8,
+   "gold_compute": 62.1,
+   "publication": 2.6
+  },
+  {
+   "candle": "00:37",
+   "age_at_publication": 251.3,
+   "imposed": 120,
+   "until_gold": 62.9,
+   "gold_compute": 65.6,
+   "publication": 2.7
+  },
+  {
+   "candle": "00:38",
+   "age_at_publication": 259.0,
+   "imposed": 120,
+   "until_gold": 76.6,
+   "gold_compute": 60.6,
+   "publication": 1.9
+  },
+  {
+   "candle": "00:39",
+   "age_at_publication": 306.9,
+   "imposed": 120,
+   "until_gold": 85.4,
+   "gold_compute": 97.1,
+   "publication": 4.4
+  },
+  {
+   "candle": "00:40",
+   "age_at_publication": 328.1,
+   "imposed": 120,
+   "until_gold": 138.3,
+   "gold_compute": 65.4,
+   "publication": 4.4
+  },
+  {
+   "candle": "00:42",
+   "age_at_publication": 371.5,
+   "imposed": 120,
+   "until_gold": 127.1,
+   "gold_compute": 120.1,
+   "publication": 4.3
+  }
+ ]
+}

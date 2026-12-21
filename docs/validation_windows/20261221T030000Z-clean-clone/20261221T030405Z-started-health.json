@@ -1,0 +1,52 @@
+{
+  "state": "running",
+  "stop_protocol": "signal-flag-v1",
+  "timestamp": "2026-12-21T03:06:07.958356+00:00",
+  "queries": {
+    "binance_phase6_silver_to_gold_ml": {
+      "active": true,
+      "query_id": "9348fcc8-d19c-4d94-b95e-b875d0536a40",
+      "run_id": "dce90cca-2e2e-4b14-abf5-79ae5f929b6d",
+      "batch_id": null,
+      "input_rows": null,
+      "processed_rows_per_second": null,
+      "watermark": null,
+      "max_event_time": null,
+      "rows_per_second": null,
+      "batch_ms": null,
+      "durations_ms": {},
+      "sources": [],
+      "late_rows": null
+    },
+    "binance_phase6_bronze_to_silver": {
+      "active": true,
+      "query_id": "f8685caa-5023-4b2e-b294-8f442a561493",
+      "run_id": "fb315eec-aaa6-497c-b409-9e2ad2c39a90",
+      "batch_id": null,
+      "input_rows": null,
+      "processed_rows_per_second": null,
+      "watermark": null,
+      "max_event_time": null,
+      "rows_per_second": null,
+      "batch_ms": null,
+      "durations_ms": {},
+      "sources": [],
+      "late_rows": null
+    },
+    "binance_phase6_kafka_to_bronze": {
+      "active": true,
+      "query_id": "7189677c-79d0-405c-bf2a-978557a9ed20",
+      "run_id": "4eac00b3-3bd1-4951-a582-9c7ff5e92e4e",
+      "batch_id": null,
+      "input_rows": null,
+      "processed_rows_per_second": null,
+      "watermark": null,
+      "max_event_time": null,
+      "rows_per_second": null,
+      "batch_ms": null,
+      "durations_ms": {},
+      "sources": [],
+      "late_rows": null
+    }
+  }
+}

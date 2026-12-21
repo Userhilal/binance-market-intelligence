@@ -44,21 +44,46 @@ def verify(snapshot, health, now):
     return failures
 
 
+def measures(snapshot, health, now):
+    """Observed values only, for evidence; they never change the verdict above."""
+    def age(stamp, offset=0):
+        try: return round(now-(utc(stamp)+offset),1)
+        except (TypeError, ValueError, AttributeError): return None
+    def latest(table,symbol,field):
+        rows=[r for r in (snapshot.get(table) or {}).get('rows',[]) if r.get('symbol')==symbol and r.get('data_origin')=='live_stream']
+        return max(rows,key=lambda r:utc(r[field]),default=None)
+    out=dict(snapshot_age_seconds=age(snapshot.get('generated_at')),heartbeat_age_seconds=age(health.get('timestamp')))
+    for symbol in SYMBOLS:
+        c=latest('candles',symbol,'open_time'); f=latest('forecasts',symbol,'decision_time')
+        due=utc(f['outcome_due_at']) if f else None
+        out[symbol]=dict(candle_age_seconds=age(c['open_time'],60) if c else None,
+            forecast_valid_now=bool(f) and due>now, forecast_seconds_to_due=round(due-now,1) if f else None,
+            forecast_lead_at_recording_seconds=round(due-utc(f['recorded_at_utc']),1) if f and f.get('recorded_at_utc') else None)
+    return out
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--snapshot',type=Path,default=ROOT/'monitoring/snapshot.json')
     p.add_argument('--health',type=Path,default=ROOT/'monitoring/stream-health.json')
     p.add_argument('--report',type=Path,help='Write the current gate result, without reusing previous logs')
+    p.add_argument('--kind',choices=('publication','periodic','final'),help='Why this check ran (recorded only)')
+    p.add_argument('--phase',choices=('startup','established'),help='Before or after the first passed check (recorded only)')
     args=p.parse_args()
+    observed={}
     try:
         snapshot=json.loads(args.snapshot.read_text(encoding='utf-8')); health=json.loads(args.health.read_text(encoding='utf-8'))
-        errors=verify(snapshot,health,datetime.now(timezone.utc).timestamp())
+        now=datetime.now(timezone.utc).timestamp()
+        errors=verify(snapshot,health,now)
+        try: observed=measures(snapshot,health,now)
+        except (ValueError, KeyError, TypeError) as e: observed=dict(error=str(e))
     except (OSError, ValueError, KeyError, TypeError) as e:
         errors=[str(e)]
     if args.report:
         args.report.parent.mkdir(parents=True,exist_ok=True)
         args.report.write_text(json.dumps(dict(observed_at_utc=datetime.now(timezone.utc).isoformat(),
-            passed=not errors,failures=errors,snapshot=str(args.snapshot),health=str(args.health)),indent=2)+'\n',encoding='utf-8')
+            passed=not errors,failures=errors,kind=args.kind,phase=args.phase,measures=observed,
+            snapshot=str(args.snapshot),health=str(args.health)),indent=2)+'\n',encoding='utf-8')
     if errors:
         print('LIVE_ACCEPTANCE_NOT_PASSED')
         for e in errors: print('-',e)
