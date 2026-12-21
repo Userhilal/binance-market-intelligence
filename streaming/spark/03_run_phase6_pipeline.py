@@ -38,6 +38,7 @@ from pyspark.sql.types import (
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from machine_learning.forecast.score import release_checkpoint  # noqa: E402
 from streaming.common.phase6_contract import (  # noqa: E402
     BASE_FEATURES,
     ML_FEATURES,
@@ -629,7 +630,7 @@ def _publish_alerts(alerts: DataFrame, kafka_bootstrap_servers: str, topic: str)
 def _pin_batch_frame(frame, cleanup):
     """Freeze this batch's values independently of concurrent Delta cache refreshes."""
     pinned = frame.localCheckpoint(eager=True)
-    cleanup.callback(pinned.unpersist)
+    cleanup.callback(release_checkpoint, pinned)
     return pinned
 
 
@@ -645,7 +646,7 @@ def _process_gold_batch(
         # Delta writes invalidate SQL caches. Detach the fully consumed batch
         # first so later actions cannot re-evaluate its stateful input plan.
         materialized = batch.localCheckpoint(eager=True)
-        cleanup.callback(materialized.unpersist)
+        cleanup.callback(release_checkpoint, materialized)
         if not materialized.isEmpty():
             _write_gold(spark, materialized, batch_id, args, config, model_broadcasts, cleanup)
 

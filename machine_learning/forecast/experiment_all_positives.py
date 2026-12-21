@@ -8,7 +8,10 @@ depth, seed, target, cut dates and threshold rule are unchanged.
 
 The delivered test period was already consulted: it is reported for comparison
 only. The decision uses December 2026, never used for any fit or setting.
-Decision rule: recommend the candidate only if its December PR-AUC beats both
+Metric: scikit-learn average precision (step-wise), NOT Spark areaUnderPR used by
+train.py; the two are never compared. Reports written on 2026-12-20 stored it
+under the key "pr_auc" (see docs/experiments/METRICS.md).
+Decision rule: recommend the candidate only if its December average precision beats both
 the delivered model and the volatility baseline, with the lower bound of the
 paired day-bootstrap 95% interval above zero in both cases.
 
@@ -55,7 +58,7 @@ def describe(label, score, threshold):
     hit = score >= threshold
     counts = dict(rows=len(label), positives=int(label.sum()), tp=int((hit & label).sum()),
                   fp=int((hit & ~label).sum()), fn=int((~hit & label).sum()))
-    return classification_metrics(counts) | dict(threshold=threshold, pr_auc=float(average_precision_score(label, score)),
+    return classification_metrics(counts) | dict(threshold=threshold, average_precision=float(average_precision_score(label, score)),
                                                  roc_auc=float(roc_auc_score(label, score)))
 
 
@@ -65,7 +68,7 @@ def compare(rows, thresholds, seed=42, rounds=1000):
     out = {name: describe(label, data[name].to_numpy(), cut) for name, cut in thresholds.items()}
     for name in ("delivered", "candidate"):
         out[name]["brier"] = float(np.mean((data[name] - label) ** 2))
-    out["by_symbol_pr_auc"] = {s: {n: float(average_precision_score(label[k], data[n].to_numpy()[k])) for n in thresholds}
+    out["by_symbol_average_precision"] = {s: {n: float(average_precision_score(label[k], data[n].to_numpy()[k])) for n in thresholds}
                                for s in sorted(data["symbol"].unique()) for k in [(data["symbol"] == s).to_numpy()]}
     # Moves cluster in time: resample whole days, not minutes.
     days = data["open_time"].dt.floor("D").to_numpy()
@@ -77,7 +80,7 @@ def compare(rows, thresholds, seed=42, rounds=1000):
             best = average_precision_score(label[pick], data["candidate"].to_numpy()[pick])
             for other in gaps:
                 gaps[other].append(best - average_precision_score(label[pick], data[other].to_numpy()[pick]))
-    out["candidate_pr_auc_gain_ci95"] = {k: [float(x) for x in np.quantile(v, [0.025, 0.975])] for k, v in gaps.items()}
+    out["candidate_average_precision_gain_ci95"] = {k: [float(x) for x in np.quantile(v, [0.025, 0.975])] for k, v in gaps.items()}
     out["days"] = len(groups)
     return out
 
@@ -136,7 +139,7 @@ def main():
         result = compare(scored(independent), thresholds)
         score_seconds = time.monotonic() - tick
         seen = compare(scored(rows.filter(F.col("open_time") >= b)), thresholds)
-        gain = result["candidate_pr_auc_gain_ci95"]
+        gain = result["candidate_average_precision_gain_ci95"]
         accepted = min(gain["delivered"][0], gain["baseline"][0]) > 0
         bounds = independent.agg(F.min("open_time"), F.max("open_time")).first()
         report = dict(generated_at=datetime.now(timezone.utc).isoformat(), protocol=__doc__, target=TARGETS[RETURN_TARGET],

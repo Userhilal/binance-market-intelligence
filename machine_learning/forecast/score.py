@@ -18,6 +18,19 @@ from machine_learning.forecast.volatility import FEATURES, add_features, valid_f
 from machine_learning.forecast.contract import DEFAULT_TARGET, TARGETS, RETURN_TARGET
 
 
+def release_checkpoint(frame):
+    """Free a localCheckpoint after its last use.
+
+    DataFrame.unpersist() leaves the checkpointed RDD persisted (measured on
+    Spark 4.0: it is freed only when the JVM later collects it). Unpersist the
+    RDD behind the plan instead; fall back to unpersist() if that is unavailable.
+    """
+    try:
+        frame._jdf.queryExecution().analyzed().rdd().unpersist(False)
+    except Exception:  # internal API: never let a release break a batch
+        frame.unpersist()
+
+
 def empty_snapshot(spark, path):
     schema = ("symbol string, open_time timestamp, decision_time timestamp, "
         "target_end_time timestamp, outcome_due_at timestamp, data_origin string, close double, "
@@ -53,6 +66,7 @@ def main(argv=None, session=None, candles_frame=None, model_instance=None, model
         .getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     cached = None
+    eligible = None
     stage_clock = time.monotonic()
     def measured(stage):
         nonlocal stage_clock
@@ -153,6 +167,10 @@ def main(argv=None, session=None, candles_frame=None, model_instance=None, model
         print("BINANCE_FORECAST_SNAPSHOT",count,args.origin)
         return count
     finally:
+        # The reused live session keeps a local checkpoint until it is released:
+        # free both after their last use (rows already collected), even on error.
+        if eligible is not None:
+            release_checkpoint(eligible)
         if cached is not None:
             cached.unpersist()
         if session is None:
