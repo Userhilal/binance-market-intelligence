@@ -134,6 +134,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--outcome-interval-seconds", type=int, default=300, help="Minimum delay between two evaluations of due forecasts, after publication (0 = deferred evaluation only)")
     parser.add_argument("--max-offsets-per-trigger", type=int, default=0)
     parser.add_argument("--starting-offsets", choices=("earliest", "latest"), default="earliest")
+    parser.add_argument("--isolated-output-root", default="",
+                        help="Experiment only: write forecast, ledger and outcome tables under this folder (live paths untouched)")
+    parser.add_argument("--isolated-files-dir", default="",
+                        help="Experiment only, with --isolated-output-root: folder for the outcome report and dashboard snapshot")
     parser.add_argument("--data-origin", choices=("live_stream", "historical_replay"), default="live_stream",
                         help="Label this isolated run; archived trades are not live observations.")
     parser.add_argument("--available-now", action="store_true",
@@ -862,6 +866,16 @@ RF_MODEL_PATH = LAKE + "/models/volatility-rf-return-1pct-v1"
 FORECAST_LIVE_PATH = LAKE + "/gold/binance_volatility_forecast_live_return-1pct-v1"
 FORECAST_LEDGER_PATH = LAKE + "/gold/binance_volatility_forecast_ledger_return-1pct-v1"
 OUTCOMES_PATH = LAKE + "/gold/binance_volatility_outcomes_return-1pct-v1"
+OUTCOME_REPORT = str(ROOT / "monitoring/live-outcomes-return-1pct-v1.json")
+SNAPSHOT_OUTPUT = str(ROOT / "monitoring/snapshot.json")
+
+
+def _isolate_outputs(root: str, files: str) -> None:
+    """Redirect every forecast and dashboard write of this driver (experiments only)."""
+    global FORECAST_LIVE_PATH, FORECAST_LEDGER_PATH, OUTCOMES_PATH, OUTCOME_REPORT, SNAPSHOT_OUTPUT
+    root, files = root.rstrip("/"), (files or root).rstrip("/")
+    FORECAST_LIVE_PATH, FORECAST_LEDGER_PATH, OUTCOMES_PATH = (root + "/forecast_live", root + "/forecast_ledger", root + "/outcomes")
+    OUTCOME_REPORT, SNAPSHOT_OUTPUT = files + "/live-outcomes.json", files + "/snapshot.json"
 
 
 def _issue_forecasts(spark, history, known, args) -> list[dict[str, Any]]:
@@ -898,7 +912,7 @@ def _evaluate_due_forecasts(spark, history, known, args) -> bool:
     from machine_learning.forecast import evaluate_live
     from monitoring import export_snapshot as dashboard
     evaluate_live.main(["--candles-path", args.gold_candles_path, "--ledger-path", FORECAST_LEDGER_PATH,
-        "--output-path", OUTCOMES_PATH, "--report", str(ROOT / "monitoring/live-outcomes-return-1pct-v1.json")],
+        "--output-path", OUTCOMES_PATH, "--report", OUTCOME_REPORT],
         session=spark, candles_frame=history)
     args._pending_outcomes -= ready
     args._live_view.base["outcomes"] = dashboard.load_tables(args._view_args, spark, only=("outcomes",))["outcomes"]
@@ -915,8 +929,8 @@ def _prepare_live_view(spark, args) -> None:
         "--candle-view", "trade_derived_gold", "--forward-predictions", FORECAST_LIVE_PATH, "--issued", FORECAST_LEDGER_PATH, "--outcomes", OUTCOMES_PATH,
         "--metrics", str(ROOT / "monitoring/forecast-metrics-return-1pct-v1.json"),
         "--convergence-audit", str(ROOT / "monitoring/convergence-recent.json"),
-        "--live-outcome-report", str(ROOT / "monitoring/live-outcomes-return-1pct-v1.json"),
-        "--output", str(ROOT / "monitoring/snapshot.json")])
+        "--live-outcome-report", OUTCOME_REPORT,
+        "--output", SNAPSHOT_OUTPUT])
     args._live_view = dashboard.LiveView(dashboard.load_tables(args._view_args, spark))
     args._pending_outcomes = set()
     args._next_outcomes = 0.0
@@ -1009,6 +1023,8 @@ def report_status(path, queries, state):
 
 def main() -> None:
     args = parse_args()
+    if args.isolated_output_root:
+        _isolate_outputs(args.isolated_output_root, args.isolated_files_dir)
     if args.data_origin == "historical_replay":
         if args.input_topic == "binance.trades.realtime.v1" or args.alert_topic == "binance.anomalies.realtime.v1":
             raise ValueError("Replay requires isolated input and alert topics")
