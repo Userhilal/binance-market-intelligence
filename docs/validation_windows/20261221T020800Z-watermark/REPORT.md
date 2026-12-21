@@ -31,7 +31,7 @@ Au départ, on ne pouvait mesurer de trades tardifs que par l'effet du watermark
 | Âge à la publication (médiane / max) | 255 / 295 s | 96 / 102 s |
 | Intervalle entre publications (médiane / max) | 66 / 93 s | 57 / 87 s |
 | Préavis à l'enregistrement (médiane) | 72 s | 217 s |
-| Sans prévision valide, à la seconde | 892 s sur 2 128 (42 %), 28 périodes | 0 s sur 894 |
+| Sans prévision valide, à la seconde | 892 s sur 2 128 (42 %), 28 périodes | aucune absence détectée lors des contrôles (0 s sur 894) |
 | Contrôles périodiques réussis | 17 / 35 | 16 / 16 |
 | Contrôles après publication réussis | 31 / 31 | 16 / 16 |
 | Calcul du lot Gold (médiane) | 54 s | 24 s |

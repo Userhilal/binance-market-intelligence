@@ -24,6 +24,8 @@ cd binance-market-intelligence
 Get-FileHash .\delivery\artifacts\bmi-rc1-data-models.zip -Algorithm SHA256
 ```
 
+Tant que la pull request n'est pas fusionnée, la version livrée est sur la branche `asmaa/release-v1` : utilisez la commande ci-dessus telle quelle. Après la fusion dans `main`, `git clone https://github.com/Userhilal/binance-market-intelligence.git` (sans `--branch`) donne la même version.
+
 Empreinte attendue : `E6B2673EFDBECFC92174CC70990F0B21AB86B47EECAD49CBC2AC79787CD4653F`.
 
 ## 3. Installer (une seule fois)
@@ -86,7 +88,7 @@ Live collecte les trades BTCUSDT et ETHUSDT sans limite de durée. Délais obser
 
 Le contrôle d'acceptation s'exécute après chaque publication et toutes les 60 s. Ses résultats sont dans `.delivery/evidence/<session>/checks-summary.json`.
 
-Limite connue : sur l'installation neuve, la dernière bougie avait 3 min d'âge à sa publication, sans aucune période sans prévision valide sur 30 min. Sur la pile de référence, plus volumineuse, cet âge atteint 4 min 15 s et aucune prévision n'est valide pendant 42 % du temps. Le tableau de bord les affiche honnêtement comme « EN RETARD ».
+Limite connue : sur l'installation neuve, la dernière bougie avait 3 min d'âge à sa publication, et aucune absence de prévision valide n'a été détectée lors des contrôles sur 30 min. Sur la pile de référence, plus volumineuse, cet âge atteint 4 min 15 s et aucune prévision n'est valide pendant 42 % du temps. Le tableau de bord les affiche honnêtement comme « EN RETARD ».
 
 ## 6. Arrêter proprement
 
