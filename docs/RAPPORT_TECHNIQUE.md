@@ -309,6 +309,7 @@ Corrigés et vérifiés (commits `c6790ce`, `768792d`, `aaeb999`, `429a623`) :
 Défauts encore présents :
 
 - **Fraîcheur des prévisions** : aucune prévision n'est valide pendant 42 % du temps. Pour une validité continue, il faudrait publier chaque bougie en 240 s au plus ; la mesure donne 255 s, dont 120 s de watermark, avec un CPU proche de la saturation. Le watermark de 30 s supprime ce défaut sur 15 minutes, mais il n'est pas validé dans la durée.
+- **Reprise de la pile de référence (21/12, 04:03–04:40, `429a623`, watermark 2 min)** : après deux heures d'arrêt, 63 contrôles et **aucun réussi**. Les bougies ont 300 à 355 s à la publication, et les prévisions sont enregistrées 7 à 29 s avant d'expirer (`.delivery/evidence/20261221T040345Z`, non versionné). Le tableau de bord l'affiche « EN RETARD ». Aucune optimisation n'a été lancée.
 - **Durée et machine** : aucune validation sur une autre machine, ni sur plusieurs heures de live ; images Docker déjà en cache lors de l'essai du clone.
 - **Fraîcheur qui se dégrade avec le volume** : âge à la publication de 180 s sur des tables neuves, contre 255 s sur la pile de référence.
 - **Garanties de livraison** : alertes Kafka au moins une fois (dédoublonnage par `alert_id`), sans exactly-once de bout en bout.
