@@ -1,0 +1,32 @@
+[
+    {
+        "time_local":  "2026-12-21T09:08:44",
+        "Id":  1,
+        "ProviderName":  "Microsoft-Windows-Power-Troubleshooter"
+    },
+    {
+        "time_local":  "2026-12-21T09:08:41",
+        "Id":  130,
+        "ProviderName":  "Microsoft-Windows-Kernel-Power"
+    },
+    {
+        "time_local":  "2026-12-21T09:08:41",
+        "Id":  131,
+        "ProviderName":  "Microsoft-Windows-Kernel-Power"
+    },
+    {
+        "time_local":  "2026-12-21T06:41:11",
+        "Id":  107,
+        "ProviderName":  "Microsoft-Windows-Kernel-Power"
+    },
+    {
+        "time_local":  "2026-12-21T06:41:10",
+        "Id":  42,
+        "ProviderName":  "Microsoft-Windows-Kernel-Power"
+    },
+    {
+        "time_local":  "2026-12-21T06:40:52",
+        "Id":  105,
+        "ProviderName":  "Microsoft-Windows-Kernel-Power"
+    }
+]
