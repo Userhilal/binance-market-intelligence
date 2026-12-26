@@ -62,11 +62,10 @@ def recover(client, minutes, destination):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--minutes", type=int, default=1200)
-    parser.add_argument("--output", type=Path, default=DEST)
     args = parser.parse_args()
     if not 1 <= args.minutes <= 1440 * 7:
         parser.error("Use a bounded window between one minute and one week.")
     with requests.Session() as session:
         session.mount("https://", HTTPAdapter(max_retries=Retry(
             total=3, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504])))
-        recover(session, args.minutes, args.output)
+        recover(session, args.minutes, DEST)

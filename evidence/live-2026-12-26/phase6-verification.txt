@@ -1,0 +1,13 @@
+Extrait de streaming/scripts/verify_phase6_pipeline.ps1, exécuté le 2026-12-26 à 19:50-19:53 UTC.
+Bronze rows:       735,932 (valid=735,932)
+Bronze rejected:   0
+Silver rows:       735,943
+Gold 1m candles:   429
+Gold scored rows:  12
+Gold alert rows:   0
+  Silver (symbol, trade_id):       0
+  Gold candles (symbol, open_time): 0
+  Gold scores (symbol, open_time):  0
+Kafka topic readable; no Delta alerts crossed the thresholds, so alert delivery was not exercised.
+PHASE6_BRONZE_SILVER_GOLD_ML_VERIFICATION_PASSED
+Checking anomaly alert Kafka topic...

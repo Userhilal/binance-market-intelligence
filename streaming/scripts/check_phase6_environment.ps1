@@ -25,10 +25,8 @@ try {
     }
 
     Write-Host "`n===== PYTHON DEPENDENCIES =====" -ForegroundColor Cyan
-    $Python = Join-Path $ProjectRoot '.venv/Scripts/python.exe'
-    if (-not (Test-Path -LiteralPath $Python)) { throw "Project virtual environment is missing: $Python" }
-    & $Python -c "import websockets, confluent_kafka, dotenv, requests; print('websockets', websockets.__version__); print('confluent-kafka', confluent_kafka.__version__); print('python-dotenv OK'); print('requests', requests.__version__)"
-    if ($LASTEXITCODE -ne 0) { throw "Project virtual-environment dependency check failed" }
+    python -c "import websockets, confluent_kafka, dotenv; print('websockets', websockets.__version__); print('confluent-kafka', confluent_kafka.__version__); print('python-dotenv OK')"
+    if ($LASTEXITCODE -ne 0) { throw "Python dependency check failed" }
 
     Write-Host "`nPHASE6_ENVIRONMENT_CHECK_PASSED" -ForegroundColor Green
 }

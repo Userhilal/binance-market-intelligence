@@ -7,6 +7,9 @@ from decimal import Decimal, InvalidOperation, localcontext
 from typing import Any
 
 SUPPORTED_SYMBOLS = frozenset({"BTCUSDT", "ETHUSDT"})
+WEBSOCKET_SOURCE = "binance_spot_websocket"
+GAP_FILL_SOURCE = "binance_spot_rest_gapfill"
+LIVE_SOURCES = (WEBSOCKET_SOURCE, GAP_FILL_SOURCE)
 
 
 def _positive_decimal_text(value: Any, field_name: str) -> str:
@@ -26,6 +29,16 @@ def _integer(value: Any) -> int:
     if type(value) is int or (isinstance(value, str) and value.isascii() and value.isdecimal()):
         return int(value)
     raise ValueError("Expected an integer or a decimal integer string")
+
+
+def normalize_rest_trade(symbol: str, row: dict[str, Any]) -> dict[str, Any]:
+    """Normalize one official historicalTrades row recovered after a disconnection."""
+    # REST rows carry no push time, so the trade time is used for both fields.
+    event = normalize_trade_event({"data": {
+        "e": "trade", "E": row["time"], "T": row["time"], "s": symbol, "t": row["id"],
+        "p": row["price"], "q": row["qty"], "m": row["isBuyerMaker"]}})
+    assert event is not None
+    return event | {"source": GAP_FILL_SOURCE, "stream": f"{symbol.lower()}@historicalTrades", "raw_event": row}
 
 
 def normalize_trade_event(
@@ -90,7 +103,7 @@ def normalize_trade_event(
 
     return {
         "schema_version": 1,
-        "source": "binance_spot_websocket",
+        "source": WEBSOCKET_SOURCE,
         "event_type": "trade",
         "symbol": symbol,
         "trade_id": trade_id,

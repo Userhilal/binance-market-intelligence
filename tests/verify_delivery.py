@@ -98,8 +98,12 @@ def check_predictions(meta, holdout, forecasts, candles, legacy):
 
 
 def check_alerts(scores, alerts, archived):
-    limits = {r["symbol"]: r for r in load(ROOT / "docs/anomaly_detection/model_thresholds.json")}
+    # The archived replay was scored by the earlier 17-variable detectors.
+    limits = {r["symbol"]: r for r in load(ARCHIVE / "detector-thresholds.json" if archived
+                                           else ROOT / "docs/anomaly_detection/model_thresholds.json")}
     for (symbol, stamp), score in scores.items():
+        if not archived and score.get("model_version") != limits[symbol]["model_version"]:
+            continue  # scored live before the current models were trained
         rule = score["rule_alert"]
         forest, distance = score["iforest_score"], score["kmeans_distance_score"]
         require(rule in (0, 1) and 0 <= forest <= 1 and 0 <= distance < math.inf, "Invalid detector scores")

@@ -1,6 +1,6 @@
 # Tableau de bord Apache Superset
 
-Le module produit un CSV local et peut créer un brouillon de huit graphiques dans une instance Superset existante. Le tableau de bord présente une colonne par marché et quatre lignes pour la clôture en USDT, le volume, les anomalies observées et la probabilité à cinq minutes.
+Le module produit un CSV local et peut créer un brouillon de dix graphiques dans une instance Superset existante. Le tableau de bord présente une colonne par marché et cinq lignes pour la clôture en USDT, le volume, les anomalies observées et la probabilité à cinq minutes.
 
 ## Exporter depuis la racine du projet
 
@@ -27,7 +27,24 @@ Pour les bougies et les anomalies, `event_utc` est l’ouverture de la minute ob
 
 La commande utilise les [API Superset](https://superset.apache.org/docs/api/) sur `127.0.0.1` et affiche le lien du brouillon. Chaque exécution crée un nouveau tableau de bord. Si l’exécution s’interrompt, vérifier les objets déjà créés avant de relancer. Pour actualiser un tableau existant, rafraîchir les données de sa table sans ajouter à nouveau les lignes du précédent instantané.
 
-Les graphiques utilisent `MAX(value)` à la minute, regroupé par `data_origin` et filtré par `symbol` et `measure`. Les mesures sont `close_usdt`, `base_volume`, `anomaly` et `probability_5m`. La mesure `risk_5m` est également disponible dans Explore. Sélectionner une période ou une origine pour examiner des fenêtres courtes. Les exports CSV et les requêtes de création ont été testés hors ligne. La création sur serveur dépend de la version et des autorisations de l’instance Superset.
+Les graphiques utilisent `MAX(value)` à la minute, regroupé par `data_origin` et filtré par `symbol` et `measure`. Les mesures sont `close_usdt`, `base_volume`, `anomaly`, `probability_5m` et `risk_5m`. Sélectionner une période ou une origine pour examiner des fenêtres courtes. Les exports CSV et les requêtes de création ont été testés hors ligne. La création sur serveur dépend de la version et des autorisations de l’instance Superset.
 
-## Version consolidée — données opérationnelles PostgreSQL
-Depuis la racine, `./setup_superset.ps1` configure un Compose local Superset/PostgreSQL, avec secrets générés localement. Voir `docs/delivery/START_HERE.md` pour connecter le dataset `market.observations` avec le compte `market_reader`. `./run_phase789.ps1 -Step Watch -PublishSuperset` actualise le CSV opérationnel puis remplace atomiquement le contenu PostgreSQL sans accumuler de doublons. Aucun fichier evidence n'est importé automatiquement. Le Compose et les requêtes doivent être validés sur Docker ; pas d'instance Superset exécutée durant cette consolidation.
+## Version en direct (PostgreSQL)
+
+Une seule fois, depuis la racine, avec le flux Binance et `Watch` actifs :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File setup_superset.ps1
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File publish_superset.ps1
+```
+
+`setup_superset.ps1` génère des mots de passe locaux dans `monitoring/superset/.env`, jamais versionné. `publish_superset.ps1` reste ouvert et remplace le contenu de `market.observations` à chaque nouvel instantané, en une transaction. Créer ensuite la connexion en lecture seule, le jeu de données et les dix graphiques, dans un autre terminal :
+
+```powershell
+Get-Content monitoring/superset/.env | ForEach-Object { $k, $v = $_.Split('=', 2); Set-Item "env:$k" $v }; .venv/Scripts/python.exe monitoring/superset/market.py setup
+```
+
+La commande `setup` peut être relancée : elle réutilise ce qui existe. Les graphiques couvrent les 12 dernières heures. Ensuite, `start_binance.ps1 -Superset` suffit.

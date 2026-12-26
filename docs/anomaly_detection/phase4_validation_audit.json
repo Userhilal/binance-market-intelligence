@@ -1,6 +1,6 @@
 {
   "phase": "Phase 4 \u2014 anomaly detection preparation",
-  "dataset_path": "/home/jovyan/lakehouse/silver/market_features",
+  "dataset_path": "/home/jovyan/lakehouse/gold/market_features",
   "total_rows": 1051200,
   "symbols": [
     {
@@ -40,8 +40,8 @@
       "stored_log_return_1m": -0.0018842409020320653,
       "recomputed_log_return_1m": -0.0018842409020320653,
       "stored_zscores": {
-        "return_zscore_5m": -23859.032210065874,
-        "return_zscore_15m": -22318.08102751765,
+        "return_zscore_5m": -1884.2409020320797,
+        "return_zscore_15m": -1884.2409020320845,
         "return_zscore_60m": -62.54468279814729,
         "volume_zscore_5m": 58.86542040217181,
         "volume_zscore_15m": 72.74268238676225,
@@ -51,8 +51,8 @@
         "trades_zscore_60m": 24.391458553742858
       },
       "recomputed_zscores": {
-        "return_zscore_5m": -23859.032210065874,
-        "return_zscore_15m": -22318.08102751765,
+        "return_zscore_5m": -1884.2409020320797,
+        "return_zscore_15m": -1884.2409020320845,
         "return_zscore_60m": -62.54468279814729,
         "volume_zscore_5m": 58.86542040217181,
         "volume_zscore_15m": 72.74268238676225,
@@ -218,7 +218,7 @@
       "stored_log_return_1m": 0.001054662970343069,
       "recomputed_log_return_1m": 0.001054662970343069,
       "stored_zscores": {
-        "return_zscore_5m": 21392.80625861663,
+        "return_zscore_5m": 1054.6850183845224,
         "return_zscore_15m": 11.381212144135487,
         "return_zscore_60m": 6.568277425244999,
         "volume_zscore_5m": 62.202340794735754,
@@ -229,7 +229,7 @@
         "trades_zscore_60m": 3.8713541872772383
       },
       "recomputed_zscores": {
-        "return_zscore_5m": 21392.80625861663,
+        "return_zscore_5m": 1054.6850183845224,
         "return_zscore_15m": 11.381212144135487,
         "return_zscore_60m": 6.568277425244999,
         "volume_zscore_5m": 62.202340794735754,

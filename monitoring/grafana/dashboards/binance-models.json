@@ -1,0 +1,363 @@
+{
+  "title": "Binance · Suivi des modèles",
+  "uid": "binance-models",
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "utc",
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Lecture",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Résultats en direct des 24 dernières heures, recalculés toutes les 15 minutes. **Dérive (PSI)** : écart entre le direct et l’entraînement. Moins de 0,1 : stable ; plus de 0,25 : forte dérive. Taux d’alerte, dérive et performance : aucun chiffre avant 100 observations. [Marché](/d/binance-market) · [Technique](/d/binance-health)"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Score Isolation Forest",
+      "description": "Plus le score est haut, plus la minute est isolée.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "binance_live_iforest_score",
+          "legendFormat": "{{symbol}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Pas encore de mesure"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Distance MiniBatch K-Means",
+      "description": "Distance au groupe de minutes le plus proche.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "binance_live_kmeans_score",
+          "legendFormat": "{{symbol}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Pas encore de mesure"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Taux d’alerte par détecteur (24 h)",
+      "description": "Le seuil des deux modèles vise 0,5 % sur la calibration.",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "binance_model_alert_rate",
+          "legendFormat": "{{detector}} · {{symbol}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Pas encore de mesure",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Dérive des scores et du risque (PSI)",
+      "description": "Comparaison avec l’entraînement, ou avec le test final pour le risque.",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "binance_model_psi{variable=~\"iforest_score|kmeans_distance_score|probability_high_volatility\"}",
+          "legendFormat": "{{variable}} · {{symbol}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Pas encore de mesure",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.1
+              },
+              {
+                "color": "red",
+                "value": 0.25
+              }
+            ]
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic"
+      }
+    },
+    {
+      "id": 6,
+      "title": "Dérive des variables : les dix plus fortes (PSI)",
+      "description": "Parmi les 21 variables. L’heure n’est comparée qu’avec une journée complète.",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "expr": "topk(10, binance_model_psi{variable!~\"iforest_score|kmeans_distance_score|probability_high_volatility\"})",
+          "legendFormat": "{{variable}} · {{symbol}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Pas encore de mesure",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.1
+              },
+              {
+                "color": "red",
+                "value": 0.25
+              }
+            ]
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic"
+      }
+    },
+    {
+      "id": 7,
+      "title": "Risque à +5 min : performance réelle",
+      "description": "Prévisions émises avant l’échéance, comparées au mouvement observé. Affichée à partir de 100 prévisions vérifiées. Sans mouvement ≥ 1 %, le rappel et le F1 n’existent pas.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 16,
+        "h": 6
+      },
+      "targets": [
+        {
+          "expr": "binance_model_risk_performance{measure=~\"accuracy|precision|recall|f1\"}",
+          "legendFormat": "{{measure}} · {{symbol}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Pas encore de mesure"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 8,
+      "title": "Prévisions vérifiées et mouvements ≥ 1 %",
+      "description": "rows : prévisions vérifiées ; positives : mouvements réellement observés.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 30,
+        "w": 8,
+        "h": 6
+      },
+      "targets": [
+        {
+          "expr": "binance_model_risk_performance{measure=~\"rows|positives\"}",
+          "legendFormat": "{{measure}} · {{symbol}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Pas encore de mesure"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    }
+  ]
+}

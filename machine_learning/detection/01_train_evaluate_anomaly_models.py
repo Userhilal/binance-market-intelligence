@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
+import sys
 from pathlib import Path
 
 import joblib
@@ -19,16 +21,11 @@ from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import RobustScaler
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from machine_learning.common.metrics import classification_metrics  # noqa: E402
+from machine_learning.features.contract import ML_FEATURES  # noqa: E402
+
 CONFIG_PATH = ROOT / "config" / "anomaly_detection.json"
-BASE_FEATURES = [
-    "log_return_1m", "abs_log_return", "volume_change_1m",
-    "trades_change_1m", "taker_buy_ratio", "hour_sin", "hour_cos",
-    "volatility_5m", "volatility_15m", "volatility_60m",
-    "return_zscore_60m", "volume_zscore_5m", "volume_zscore_15m",
-    "volume_zscore_60m", "trades_zscore_5m", "trades_zscore_15m",
-    "trades_zscore_60m",
-]
-ML_FEATURES = [f"ml__{name}" for name in BASE_FEATURES]
 EVENTS = [
     {"label": "2026-01-24 13:59 UTC", "symbol": "BTCUSDT",
      "timestamp_us": 1769263140000000},
@@ -187,6 +184,10 @@ def fit_symbol_models(spark, prepared, symbol, config, model_dir):
         "random_seed": int(config["random_seed"]),
     }
 
+    # Stored with every live score, so that results of two trainings never mix.
+    identity = json.dumps([symbol, ML_FEATURES, fit_cut, bundle["iforest_threshold"], bundle["kmeans_threshold"]])
+    bundle["model_version"] = f"{len(ML_FEATURES)}v-" + hashlib.sha256(identity.encode()).hexdigest()[:8]
+
     model_dir.mkdir(parents=True, exist_ok=True)
     model_path = model_dir / f"{symbol.lower()}_anomaly_models.joblib"
     joblib.dump(bundle, model_path)
@@ -197,7 +198,7 @@ def fit_symbol_models(spark, prepared, symbol, config, model_dir):
         f"IF threshold={bundle['iforest_threshold']:.8f}, "
         f"KMeans threshold={bundle['kmeans_threshold']:.8f}"
     )
-    return bundle, str(model_path)
+    return bundle, model_path.relative_to(ROOT).as_posix()
 
 
 def score_all_symbols(spark, prepared, bundles, config, scored_path):
@@ -244,6 +245,44 @@ def score_all_symbols(spark, prepared, bundles, config, scored_path):
     for broadcast in broadcasts:
         broadcast.destroy()
     return spark.read.format("delta").load(scored_path)
+
+
+def evaluate_against_market_events(scored, quantile):
+    """Accuracy, precision, recall and F1 against an observable market reference.
+
+    No human labels exist. The reference is a real, exceptionally agitated minute:
+    its price range (high - low) / open reaches the given quantile of the TRAIN
+    split of its market. No detector receives high or low as an input. This
+    measures agreement with large observed moves, not a ground truth of anomalies.
+    """
+    amplitude = (F.col("high") - F.col("low")) / F.col("open")
+    limits = {
+        row["symbol"]: row["limit"]
+        for row in scored.filter(F.col("split") == "train").groupBy("symbol")
+        .agg(F.expr(f"percentile((high - low) / open, {quantile})").alias("limit")).collect()
+    }
+    reference = F.lit(False)
+    for symbol, limit in limits.items():
+        reference = reference | ((F.col("symbol") == symbol) & (amplitude >= limit))
+    rows = scored.filter(F.col("split") != "train").withColumn("_reference", reference)
+    detectors = {"zscore_rule": "rule_alert", "isolation_forest": "iforest_alert",
+                 "minibatch_kmeans": "kmeans_alert"}
+    totals = [F.count("*").alias("rows"), F.count_if("_reference").alias("positives")]
+    for name, column in detectors.items():
+        alert = F.col(column) == 1
+        totals += [F.count_if(alert & F.col("_reference")).alias(f"{name}_tp"),
+                   F.count_if(alert & ~F.col("_reference")).alias(f"{name}_fp")]
+    results = []
+    for row in rows.groupBy("symbol", "split").agg(*totals).orderBy("symbol", "split").collect():
+        for name in detectors:
+            tp = row[f"{name}_tp"]
+            counts = dict(rows=row["rows"], positives=row["positives"], tp=tp,
+                          fp=row[f"{name}_fp"], fn=row["positives"] - tp)
+            results.append({"symbol": row["symbol"], "split": row["split"], "model": name,
+                            **classification_metrics(counts)})
+    return {"reference": "(high - low) / open >= training quantile, per market",
+            "reference_quantile": quantile, "reference_limits": limits,
+            "human_labels": False, "results": results}
 
 
 def build_evaluation(scored, config, report_dir):
@@ -430,8 +469,8 @@ def build_evaluation(scored, config, report_dir):
 
 def main():
     config = load_config()
-    report_dir = Path(config["report_dir"])
-    model_dir = Path(config["model_dir"])
+    report_dir = ROOT / config["report_dir"]
+    model_dir = ROOT / config["model_dir"]
     report_dir.mkdir(parents=True, exist_ok=True)
     model_dir.mkdir(parents=True, exist_ok=True)
 
@@ -481,6 +520,7 @@ def main():
                 "fit_sample_rows": bundle["fit_sample_rows"],
                 "calibration_sample_rows": bundle["calibration_sample_rows"],
                 "fit_cutoff_us": bundle["fit_cutoff_us"],
+                "model_version": bundle["model_version"],
                 "model_artifact": model_path,
             })
 
@@ -503,6 +543,11 @@ def main():
         summary_rows, overlap_rows, event_rows, score_rows = build_evaluation(
             scored, config, report_dir
         )
+
+        reference = evaluate_against_market_events(
+            scored, float(config["model_threshold_quantile"])
+        )
+        write_csv(report_dir / "reference_evaluation.csv", reference["results"])
 
         report = {
             "phase": "Phase 5 — machine learning and evaluation",
@@ -528,6 +573,7 @@ def main():
                 "test_score_distributions": score_rows,
                 "real_event_case_studies": event_rows,
             },
+            "evaluation_against_market_reference": reference,
             "ground_truth_available": False,
             "known_event_case_studies_are_independent_test_cases": False,
             "known_event_case_study_note": (
@@ -537,16 +583,12 @@ def main():
                 "scored for retrospective case-study review. They are not "
                 "independent held-out test examples."
             ),
-            "metrics_not_reported": [
-                "accuracy", "precision", "recall", "F1", "ROC-AUC",
-            ],
             "interpretation": (
-                "This is an unsupervised study with no labelled anomaly "
-                "ground truth. Alert rates, score distributions, model "
-                "agreement, temporal holdout behaviour and the two manually "
-                "selected event case studies are reported. These do not "
-                "establish precision or recall. Review top-ranked events "
-                "before treating alerts as operational incidents."
+                "This is an unsupervised study without human anomaly labels. "
+                "Accuracy, precision, recall and F1 are measured against an "
+                "observable market reference (exceptional price range), not "
+                "against a ground truth. An alert outside the reference can "
+                "still be a real volume or activity anomaly."
             ),
         }
         with (report_dir / "phase5_evaluation_report.json").open(

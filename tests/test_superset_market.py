@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from monitoring.superset.market import HEADERS, create_dashboard, export, observations, utc
+from monitoring.superset.market import HEADERS, PANELS, create_dashboard, export, observations, utc
 
 EVIDENCE = Path(__file__).resolve().parents[1] / "evidence/dashboard-snapshot.json"
 
@@ -56,9 +56,29 @@ class SupersetMarketTests(unittest.TestCase):
             layout.update(json.loads(data["position_json"]))
 
         self.assertEqual(create_dashboard(request, 7), 13)
-        self.assertEqual(len(charts), 8)
-        self.assertEqual(len(layout["GRID_ID"]["children"]), 4)
+        self.assertEqual(len(charts), 10)
+        self.assertEqual(len(layout["GRID_ID"]["children"]), 5)
         for i, chart in enumerate(charts, 1):
             self.assertEqual(layout[f"CHART-{i}"]["meta"]["chartId"], i)
             self.assertEqual(chart["groupby"], ["data_origin"])
             self.assertEqual(chart["time_grain_sqla"], "PT1M")
+
+    def test_existing_dashboard_keeps_its_charts(self):
+        created, updated = [], []
+
+        def request(method, path, **data):
+            if method == "GET":
+                return {"result": {"columns": [{"column_name": c, "is_dttm": c == "event_utc"} for c in HEADERS]}}
+            if path == "chart/":
+                created.append(data["slice_name"])
+                return {"id": 99}
+            if path.startswith("chart/"):
+                updated.append(path)
+                return {}
+            self.assertEqual((method, path), ("PUT", "dashboard/1"))
+
+        known = {f"{s} · {p[1]}": 1 for s in ("BTCUSDT", "ETHUSDT") for p in PANELS[:-1]}
+        known = {name: i for i, name in enumerate(known, 1)}
+        self.assertEqual(create_dashboard(request, 7, dashboard=1, charts=known), 1)
+        self.assertEqual(sorted(updated), sorted(f"chart/{i}" for i in known.values()))
+        self.assertEqual(created, [f"{s} · {PANELS[-1][1]}" for s in ("BTCUSDT", "ETHUSDT")])

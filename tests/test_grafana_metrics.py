@@ -30,6 +30,16 @@ class GrafanaMetricsTests(unittest.TestCase):
                 "decision_time": "2026-12-14T14:19:00Z", "target_end_time": end,
                 "probability_high_volatility": 0.45, "predict_high_volatility": True}
 
+    def test_current_contract_uses_the_close_of_the_last_target_candle(self):
+        # As written by machine_learning/forecast/score.py for the 14:18 candle.
+        row = self.forecast("live_stream", "2026-12-14T14:23:00Z") | {
+            "outcome_due_at": "2026-12-14T14:24:00Z"}
+        horizon = datetime(2026, 12, 14, 14, 24, tzinfo=timezone.utc).timestamp()
+        self.assertIn(f'binance_live_forecast_target_timestamp_seconds{{symbol="BTCUSDT"}} {horizon}',
+                      self.metrics(forecasts=[row]))
+        with self.assertRaises(ValueError):
+            self.metrics(forecasts=[row | {"outcome_due_at": "2026-12-14T14:23:00Z"}])
+
     def test_no_file_and_no_live_data_make_no_forecast(self):
         self.assertEqual(text_metrics(self.path), "binance_snapshot_available 0\n")
         metrics = self.metrics(
@@ -50,19 +60,3 @@ class GrafanaMetricsTests(unittest.TestCase):
     def test_wrong_horizon_is_rejected(self):
         with self.assertRaises(ValueError):
             self.metrics(forecasts=[self.forecast("live_stream", "2026-12-14T14:25:00Z")])
-
-    def test_realized_forecast_clock_uses_outcome_due_at(self):
-        row = self.forecast("live_stream", "2026-12-14T14:23:00Z")
-        row["outcome_due_at"] = "2026-12-14T14:24:00Z"
-        metrics = self.metrics(forecasts=[row])
-        expected = datetime.fromisoformat("2026-12-14T14:24:00+00:00").timestamp()
-        self.assertIn(
-            f'binance_live_forecast_target_timestamp_seconds{{symbol="BTCUSDT"}} {expected}',
-            metrics,
-        )
-
-    def test_realized_forecast_rejects_wrong_observation_due_time(self):
-        row = self.forecast("live_stream", "2026-12-14T14:23:00Z")
-        row["outcome_due_at"] = "2026-12-14T14:25:00Z"
-        with self.assertRaises(ValueError):
-            self.metrics(forecasts=[row])
