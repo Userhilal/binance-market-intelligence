@@ -1,76 +1,59 @@
 param(
-    [ValidateSet("Converge","Train","VerifyHoldout","RestoreModel","Recover","Refresh","Watch")] [string]$Step = "Refresh",
-    [ValidateRange(15,3600)] [int]$PauseSeconds = 30,
-    [ValidateRange(62,10080)] [int]$RecoveryMinutes = 1200,
-    [switch]$PublishSuperset
+    [ValidateSet("Converge","Refresh","Watch")] [string]$Step = "Refresh",
+    # Watch refreshes on each new candle or score; this is only the longest wait.
+    [ValidateRange(15,3600)] [int]$PauseSeconds = 120,
+    # Converge rewrites the full 12-month Gold table (~75 MB per version).
+    # Watch therefore republishes it once per interval, not on every cycle.
+    [ValidateRange(5,1440)] [int]$ConvergeEveryMinutes = 360
 )
 $ErrorActionPreference = "Stop"
 Push-Location $PSScriptRoot
-$lock = $null
 try {
-    # Prevent concurrent writers of operational tables or the RF model.
-    $lock = [System.IO.File]::Open((Join-Path $PSScriptRoot 'monitoring/.phase789.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+    # No UI for these short jobs: port 4040 (published as 4042) belongs to the stream.
+    $Spark = "/usr/local/spark/bin/spark-submit --master 'local[3]' --driver-memory 2g --packages 'io.delta:delta-spark_2.13:4.0.0' --conf 'spark.sql.session.timeZone=UTC' --conf 'spark.databricks.delta.snapshotPartitions=4' --conf 'spark.ui.enabled=false' --conf 'spark.ui.showConsoleProgress=false' "
+    # Live scoring/export only read bounded tables; keep them small beside the 2g streaming driver.
+    $SparkLight = $Spark.Replace("local[3]", "local[2]").Replace("--driver-memory 2g", "--driver-memory 1g")
+    # The refresh runs for hours next to the stream in one memory-limited container.
+    $SparkLive = $SparkLight.Replace("--driver-memory 1g", "--driver-memory 640m --driver-java-options '-XX:+UseSerialGC' --conf 'spark.network.timeout=600s' --conf 'spark.executor.heartbeatInterval=30s'")
+    # The timeouts above matter: a stalled PC once made Spark drop its own local executor.
     $Root = "/home/jovyan/work"
-    $Lake = "/home/jovyan/lakehouse"
-    $Historical = "$Lake/silver/market_features"
-    $Stream = "$Lake/gold/binance_candles_1m_v3"
-    $Unified = "$Lake/gold/binance_unified_candles"
-    $Recent = "$Lake/gold/binance_unified_recent_v1"
-    $Metrics = "$Root/monitoring/forecast-metrics.json"
-    $Model = "$Lake/models/volatility-rf-v1"
-    $Holdout = "$Lake/gold/binance_volatility_holdout_v1"
-    $Forecast = "$Lake/gold/binance_volatility_forecast_live_v1"
-    $Ledger = "$Lake/gold/binance_volatility_forecast_ledger_v1"
-    $Outcomes = "$Lake/gold/binance_volatility_outcomes_v1"
-    $Audit = "$Root/monitoring/convergence-recent.json"
-    $Python = Join-Path $PSScriptRoot '.venv/Scripts/python.exe'
-    function SparkJob {
-        docker compose run --rm --no-deps -T spark bash scripts/spark_batch.sh @args
-        if ($LASTEXITCODE -ne 0) { throw "Spark job failed: $($args[0])" }
-    }
-    function Recover {
-        if (-not (Test-Path $Python)) { throw 'Create .venv and install requirements-phase6.txt first' }
-        & $Python ingestion/batch/recover_minutes.py --minutes $RecoveryMinutes
-        if ($LASTEXITCODE -ne 0) { throw 'Official exchange recovery failed. Previous actual file, if any, is preserved.' }
-    }
-    function Converge([switch]$Bounded) {
-        $out = $Unified; $auditPath = "$Root/monitoring/convergence-audit.json"
-        $extra = @()
-        if ($Bounded) { $out = $Recent; $auditPath = $Audit; $extra += @('--recent-minutes', "$RecoveryMinutes") }
-        if (Test-Path 'data/raw/recovery.jsonl') { $extra += @('--recovery-file', "$Root/data/raw/recovery.jsonl") }
-        SparkJob analytics/lakehouse/04_publish_unified_candles.py --historical-path $Historical --stream-path $Stream --output-path $out --audit-json $auditPath @extra
-    }
-    function Refresh {
-        try { Recover } catch { Write-Warning $_ }
-        if (-not (Test-Path 'monitoring/forecast-metrics.json')) { throw 'No active RF metadata. Train (preferred) or RestoreModel before Refresh.' }
-        $extra = @()
-        if (Test-Path 'data/raw/recovery.jsonl') { $extra += @('--recovery-file', "$Root/data/raw/recovery.jsonl") }
-        SparkJob scripts/run_live_cycle.py --recent-minutes $RecoveryMinutes @extra
-        & $Python monitoring/superset/market.py export monitoring/snapshot.json monitoring/superset/output/market.csv --allow-empty
-        if ($LASTEXITCODE -ne 0) { throw 'Superset CSV export failed' }
-        if ($PublishSuperset) {
-            docker compose --env-file monitoring/superset/.env -f monitoring/superset/compose.yml exec -T market-db psql -U binance_admin -d binance -f /scripts/publish.sql
-            if ($LASTEXITCODE -ne 0) { throw 'Superset PostgreSQL publication failed' }
-        }
-    }
-    switch ($Step) {
-        'Recover' { Recover }
-        'Converge' { Converge }
-        'Train' { SparkJob machine_learning/forecast/train.py --historical-only --candles-path $Historical --model-path $Model --predictions-path $Holdout --report $Metrics }
-        'VerifyHoldout' { SparkJob machine_learning/forecast/verify_holdout.py --historical-path $Historical --model-path $Model --predictions-path $Holdout --metrics $Metrics --report "$Root/monitoring/holdout-verification.json" }
-        'RestoreModel' {
-            docker compose exec -T spark python scripts/restore_archived_rf.py --model-path $Model --report $Metrics
-            if ($LASTEXITCODE -ne 0) { throw 'Archive restoration failed' }
-        }
-        'Refresh' { Refresh }
-        'Watch' {
-            while ($true) {
-                try { Refresh } catch { Write-Warning "Refresh failed: $_. Existing data are not relabeled or fabricated; retrying after pause." }
-                Start-Sleep -Seconds $PauseSeconds
+    $HomeDelta = "/home/jovyan/lakehouse"
+    $Historical = "$HomeDelta/gold/market_features"
+    $Stream = "$HomeDelta/gold/binance_candles_1m_v3"
+    $Unified = "$HomeDelta/gold/binance_unified_candles"
+    $Audit = "$Root/monitoring/convergence-audit.json"
+    $Metrics = "$Root/models/volatility_risk/metrics.json"
+    $Holdout = "$HomeDelta/gold/binance_risk_holdout"
+    $Forecast = "$HomeDelta/gold/binance_risk_predictions_v3"
+    $Converge = "$Spark $Root/analytics/lakehouse/04_publish_unified_candles.py --historical-path $Historical --stream-path $Stream --output-path $Unified --audit-json $Audit"
+    $Export = "$Spark $Root/monitoring/export_snapshot.py --candles $Unified --scores $HomeDelta/gold/binance_anomaly_scores_v3 --alerts $HomeDelta/gold/binance_anomaly_alerts_v3 --holdout-predictions $Holdout --forward-predictions $Forecast --metrics $Metrics --convergence-audit $Audit --output $Root/monitoring/snapshot.json"
+    # One warm Spark session exports the results that the stream writes, and follows the models.
+    $Live = "$SparkLive $Root/monitoring/live_refresh.py --candles $Stream --scores $HomeDelta/gold/binance_anomaly_scores_v3 --alerts $HomeDelta/gold/binance_anomaly_alerts_v3 --metrics $Metrics --forecast-path $Forecast --features $HomeDelta/gold/binance_features_1m_v3 --silver $HomeDelta/silver/binance_trades_realtime_v3 --drift-reference $Root/models/monitoring_reference.json --monitoring-output $Root/monitoring/model-monitoring.json --monitoring-history $HomeDelta/gold/binance_model_monitoring --holdout-predictions $Holdout --convergence-audit $Audit --output $Root/monitoring/snapshot.json --pause-seconds $PauseSeconds --run-minutes $ConvergeEveryMinutes"
+    $Refresh = "set -e; $Converge; $Export"
+    if ($Step -eq "Watch") {
+        # A single sequential worker; do not run a manual Refresh in parallel.
+        Write-Host "Grafana live refresh running. Press Ctrl+C to stop."
+        # Each cycle rebuilds the snapshot from Delta, so restarting loses nothing.
+        for ($failures = 0; ; ) {
+            $startedAt = Get-Date
+            docker compose exec -T spark bash -lc "set -e; $Live; $($Converge.Replace($Spark, $SparkLight))"
+            $code = $LASTEXITCODE
+            if ($code -in 130, 143) { break }
+            if ($code -eq 0 -or ((Get-Date) - $startedAt).TotalMinutes -ge 30) { $failures = 0 }
+            if ($code -ne 0) {
+                $failures++
+                if ($failures -gt 5) { throw "Grafana live refresh failed; inspect Spark output." }
+                Write-Host "LIVE_REFRESH_RESTART $failures/5 after exit code $code"
+                Start-Sleep -Seconds 10
             }
         }
     }
+    $Command = switch ($Step) {
+        "Converge" { $Converge }
+        "Refresh" { $Refresh }
+    }
+    docker compose exec -T spark bash -lc $Command
+    if ($LASTEXITCODE -ne 0) { throw "Binance data job failed: $Step" }
 } finally {
-    if ($null -ne $lock) { $lock.Dispose() }
     Pop-Location
 }

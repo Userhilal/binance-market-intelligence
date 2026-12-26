@@ -1,7 +1,7 @@
 {
   "policy_name": "binance_historical_anomaly_detection_policy",
-  "policy_version": "0.1-proposed",
-  "status": "proposed_for_next_iteration_not_applied_to_existing_artifacts",
+  "policy_version": "1.0",
+  "status": "applied_to_the_live_stream",
   "scope": {
     "symbols": [
       "BTCUSDT",
@@ -10,7 +10,8 @@
     "interval": "1m",
     "period": "2025-12_to_2026-11",
     "study_type": "unsupervised_anomaly_detection",
-    "ground_truth_available": false
+    "ground_truth_available": false,
+    "model_inputs": 21
   },
   "detectors": {
     "rule_baseline": {
@@ -23,25 +24,31 @@
       "role": "primary_candidate",
       "calibration_quantile": 0.995,
       "thresholds": {
-        "BTCUSDT": 0.6311584299177397,
-        "ETHUSDT": 0.6325693082132762
+        "BTCUSDT": 0.623470866282449,
+        "ETHUSDT": 0.6157896886735303
       },
       "fit_sample_rows_per_symbol": 50000,
-      "calibration_sample_rows_per_symbol": 25642
+      "calibration_sample_rows": {
+        "BTCUSDT": 25664,
+        "ETHUSDT": 25663
+      }
     },
     "minibatch_kmeans": {
       "role": "complementary_candidate",
       "calibration_quantile": 0.995,
       "thresholds": {
-        "BTCUSDT": 2.930198807594928,
-        "ETHUSDT": 2.897267069936673
+        "BTCUSDT": 3.429876267866637,
+        "ETHUSDT": 3.3250584507425893
       },
       "fit_sample_rows_per_symbol": 50000,
-      "calibration_sample_rows_per_symbol": 25642,
       "monitoring_required": [
         "score_distribution_drift",
         "alert_rate_drift"
-      ]
+      ],
+      "calibration_sample_rows": {
+        "BTCUSDT": 25664,
+        "ETHUSDT": 25663
+      }
     }
   },
   "triage": {
@@ -49,13 +56,7 @@
     "optional_field": "consensus_count",
     "consensus_count_definition": "number_of_detector_flags among rule, isolation_forest, minibatch_kmeans",
     "interpretation": "triage_signal_only_not_probability_or_ground_truth",
-    "do_not_claim": [
-      "accuracy",
-      "precision",
-      "recall",
-      "F1",
-      "ROC-AUC"
-    ]
+    "metrics_note": "Accuracy, precision, recall and F1 are measured against a market reference, not against human labels."
   },
   "feature_safety": {
     "return_zscore_columns": [
@@ -63,15 +64,13 @@
       "return_zscore_15m",
       "return_zscore_60m"
     ],
-    "status": "requires_stability_audit_before_operational_use",
-    "do_not_overwrite_original_silver_dataset": true,
-    "ablation_required_if_used_by_models": true
+    "status": "5m and 15m divisors are floored at 0.000001; the 60m score is unchanged"
   },
   "data_reconciliation": {
     "engineered_rows": 1051200,
     "prepared_scored_rows": 1051078,
     "difference_rows": 122,
-    "status": "investigate_and_document_filtering_before_phase_closure"
+    "status": "explained: 61 warm-up minutes per market"
   },
   "evaluation_protocol": {
     "chronological_split": "70/15/15_train_validation_test_per_symbol",

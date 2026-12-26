@@ -22,7 +22,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Binance Spot → Kafka → Spark / Delta → Prometheus. **En direct uniquement** : ni archives ni rejeu. Aucun chiffre avant la première mesure réelle. Les prévisions expirées sont masquées. [État du pipeline](/d/binance-health)."
+        "content": "Binance Spot → Kafka → Spark / Delta → Prometheus. **En direct uniquement** : ni archives ni rejeu. Aucun chiffre avant la première mesure réelle. Les prévisions expirées sont masquées. [Monitoring technique](/d/binance-health) · [Suivi des modèles](/d/binance-models)"
       }
     },
     {
@@ -42,7 +42,7 @@
       },
       "targets": [
         {
-          "expr": "binance_live_close_usdt and on(symbol) (binance_live_candle_age_seconds < 300)",
+          "expr": "binance_live_close_usdt and on(symbol) (binance_live_candle_age_seconds < 600)",
           "legendFormat": "{{symbol}}",
           "refId": "A",
           "instant": false,
@@ -51,10 +51,24 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
-          "noValue": "Pas de donnée récente"
+          "unit": "locale",
+          "noValue": "Pas de donnée récente",
+          "decimals": 1
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ETHUSDT"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
       },
       "options": {}
     },
@@ -75,7 +89,7 @@
       },
       "targets": [
         {
-          "expr": "binance_live_base_volume and on(symbol) (binance_live_candle_age_seconds < 300)",
+          "expr": "binance_live_base_volume and on(symbol) (binance_live_candle_age_seconds < 600)",
           "legendFormat": "{{symbol}}",
           "refId": "A",
           "instant": false,
@@ -108,7 +122,7 @@
       },
       "targets": [
         {
-          "expr": "binance_live_trade_count and on(symbol) (binance_live_candle_age_seconds < 300)",
+          "expr": "binance_live_trade_count and on(symbol) (binance_live_candle_age_seconds < 600)",
           "legendFormat": "{{symbol}}",
           "refId": "A",
           "instant": false,
@@ -141,7 +155,7 @@
       },
       "targets": [
         {
-          "expr": "binance_live_anomaly_flag and on(symbol) (binance_live_anomaly_age_seconds < 300)",
+          "expr": "binance_live_anomaly_flag and on(symbol) (binance_live_anomaly_age_seconds < 600)",
           "legendFormat": "{{symbol}}",
           "refId": "A",
           "instant": true,
@@ -168,8 +182,8 @@
     },
     {
       "id": 6,
-      "title": "Risque estimé de forte volatilité à +5 min",
-      "description": "Random Forest. Pas de signal de trading. Masqué dès la fin de la fenêtre prévue.",
+      "title": "Risque de mouvement ≥ 1 % à +5 min",
+      "description": "Score du Random Forest (Spark MLlib, 21 variables), non calibré. Pas de signal de trading. Masqué dès la fin de la fenêtre prévue.",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -193,7 +207,8 @@
       "fieldConfig": {
         "defaults": {
           "unit": "percentunit",
-          "noValue": "Pas de donnée récente"
+          "noValue": "Pas de donnée récente",
+          "decimals": 1
         },
         "overrides": []
       },
@@ -210,7 +225,7 @@
     },
     {
       "id": 7,
-      "title": "Classification : risque élevé (0/1)",
+      "title": "Classification : forte volatilité à +5 min (0/1)",
       "description": "1 = probabilité supérieure ou égale au seuil de validation. Sans données = aucune prévision actuelle.",
       "type": "stat",
       "datasource": {
@@ -277,7 +292,11 @@
       "fieldConfig": {
         "defaults": {
           "unit": "dateTimeAsIso",
-          "noValue": "Pas de donnée récente"
+          "noValue": "Pas de donnée récente",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
         },
         "overrides": []
       },
@@ -319,7 +338,11 @@
       "fieldConfig": {
         "defaults": {
           "unit": "dateTimeAsIso",
-          "noValue": "Pas de donnée récente"
+          "noValue": "Pas de donnée récente",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
         },
         "overrides": []
       },
@@ -332,118 +355,6 @@
           "fields": ""
         },
         "graphMode": "none"
-      }
-    },
-    {
-      "id": 10,
-      "type": "timeseries",
-      "title": "Délai réel de calcul depuis la clôture (s)",
-      "gridPos": {
-        "w": 12,
-        "h": 8,
-        "x": 0,
-        "y": 32
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "binance-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "binance_live_forecast_inference_delay_seconds",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "noValue": "Indisponible"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 11,
-      "type": "timeseries",
-      "title": "Temps restant avant fin de cible (s)",
-      "gridPos": {
-        "w": 12,
-        "h": 8,
-        "x": 12,
-        "y": 32
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "binance-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "binance_live_forecast_remaining_seconds",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "noValue": "Indisponible"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 12,
-      "type": "timeseries",
-      "title": "Volatilité réalisée après une prévision",
-      "gridPos": {
-        "w": 12,
-        "h": 8,
-        "x": 0,
-        "y": 40
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "binance-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "binance_live_outcome_rv_5m",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "noValue": "Indisponible"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 13,
-      "type": "timeseries",
-      "title": "Dernière classe réellement observée",
-      "gridPos": {
-        "w": 12,
-        "h": 8,
-        "x": 12,
-        "y": 40
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "binance-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "binance_live_outcome_label",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none",
-          "noValue": "Indisponible"
-        },
-        "overrides": []
       }
     }
   ]

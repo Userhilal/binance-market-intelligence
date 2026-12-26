@@ -8,16 +8,10 @@ from pathlib import Path
 from delta.tables import DeltaTable
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
-from pyspark.sql.types import (
-    DoubleType,
-    LongType,
-    StringType,
-    StructField,
-    StructType,
-)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from streaming.common.phase6_contract import ML_FEATURES
+from streaming.common.trade_event import LIVE_SOURCES
 
 
 def parse_args() -> argparse.Namespace:
@@ -29,17 +23,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--gold-alerts-path", required=True)
     parser.add_argument("--kafka-bootstrap-servers")
     parser.add_argument("--alert-topic", default="binance.anomalies.realtime.v1")
-    parser.add_argument(
-        "--recovery-file",
-        help="Optional fresh Binance REST JSONL used to compare recent live candles against official klines.",
-    )
     return parser.parse_args()
 
 
 def read_delta(spark: SparkSession, path: str, label: str):
     if not DeltaTable.isDeltaTable(spark, path):
         raise RuntimeError(f"{label} Delta table does not exist: {path}")
-    return spark.read.format("delta").load(path)
+    # The stream keeps writing: every count must describe the same table version.
+    version = DeltaTable.forPath(spark, path).history(1).first()["version"]
+    return spark.read.format("delta").option("versionAsOf", version).load(path)
 
 
 def duplicates(df, keys: list[str]) -> int:
@@ -70,7 +62,7 @@ def main() -> None:
         score_required = {
             "symbol", "open_time", "iforest_score", "iforest_alert",
             "kmeans_distance_score", "kmeans_alert", "rule_score", "rule_alert",
-            "anomaly_alert", "alert_sources", "alert_severity", "alert_id", "data_origin", *ML_FEATURES,
+            "anomaly_alert", "alert_sources", "alert_severity", "alert_id", "data_origin", "model_version", *ML_FEATURES,
         }
         for label, df, required in [
             ("Bronze", bronze, bronze_required),
@@ -135,12 +127,12 @@ def main() -> None:
         if score_symbols != {"BTCUSDT", "ETHUSDT"}:
             raise RuntimeError(f"Expected scored rows for both BTCUSDT and ETHUSDT; found {sorted(score_symbols)}")
 
-        source_names = {"live_stream": "binance_spot_websocket", "historical_replay": "binance_vision_trade_replay"}
+        source_names = {"live_stream": LIVE_SOURCES, "historical_replay": ("binance_vision_trade_replay",)}
         origins = {r.data_origin for r in scores.select("data_origin").distinct().collect()}
         if len(origins) != 1 or not origins.issubset(source_names):
             raise RuntimeError(f"Expected one isolated live or replay origin, got {origins}")
         source = source_names[next(iter(origins))]
-        valid = ((F.col("source") == source) & F.col("is_valid_trade")
+        valid = (F.col("source").isin(*source) & F.col("is_valid_trade")
                  & (F.col("price_decimal") > 0) & (F.col("quantity_decimal") > 0)
                  & (F.col("quote_quantity_decimal") > 0) & F.col("trade_timestamp_utc").isNotNull())
         if silver.filter(~F.coalesce(valid, F.lit(False))).limit(1).count():
@@ -151,7 +143,8 @@ def main() -> None:
         valid_score = (F.col("anomaly_alert") == ((F.col("iforest_alert") == 1)
                         | (F.col("kmeans_alert") == 1) | (F.col("rule_alert") == 1)))
         for feature in [*ML_FEATURES, "iforest_score", "kmeans_distance_score"]:
-            valid_score = valid_score & (F.abs(F.col(feature)) < F.lit(float("inf")))
+            # Scores without a model_version predate the 21-variable models.
+            valid_score = valid_score & (F.col("model_version").isNull() | (F.abs(F.col(feature)) < F.lit(float("inf"))))
         if scores.filter(~F.coalesce(valid_score, F.lit(False))).limit(1).count():
             raise RuntimeError("Non-finite model input/score or inconsistent detector flag.")
         # Compare IDs to the scored union even when there are no persisted
@@ -161,85 +154,6 @@ def main() -> None:
         if (expected.count() != alert_total or (alerts is not None and
                 expected.exceptAll(alerts.select(*alert_keys)).limit(1).count())):
             raise RuntimeError("Delta alert IDs do not match the exact union of detector hits.")
-
-        if args.recovery_file:
-            recovery_path = Path(args.recovery_file)
-            if not recovery_path.is_file():
-                raise RuntimeError(f"Official Binance recovery file is missing: {recovery_path}")
-            recovery_schema = StructType([
-                StructField("symbol", StringType(), False),
-                StructField("open_time", StringType(), False),
-                StructField("open", DoubleType(), True),
-                StructField("high", DoubleType(), True),
-                StructField("low", DoubleType(), True),
-                StructField("close", DoubleType(), True),
-                StructField("base_volume", DoubleType(), True),
-                StructField("quote_volume", DoubleType(), True),
-                StructField("trade_count", LongType(), True),
-                StructField("taker_buy_base_asset_volume", DoubleType(), True),
-                StructField("taker_buy_ratio", DoubleType(), True),
-            ])
-            recovery = (spark.read.schema(recovery_schema).option("mode", "FAILFAST")
-                        .json(str(recovery_path))
-                        .withColumn("open_time", F.col("open_time").cast("timestamp")))
-            if recovery.filter(F.col("symbol").isNull() | ~F.col("symbol").isin("BTCUSDT", "ETHUSDT")
-                               | F.col("open_time").isNull()).limit(1).count():
-                raise RuntimeError("Official recovery file contains an invalid symbol or timestamp.")
-            if duplicates(recovery, ["symbol", "open_time"]):
-                raise RuntimeError("Official recovery file contains duplicate symbol/minute keys.")
-
-            compare_fields = [
-                "open", "high", "low", "close", "base_volume", "quote_volume",
-                "trade_count", "taker_buy_base_asset_volume", "taker_buy_ratio",
-            ]
-            recovery_bounds = recovery.agg(
-                F.min("open_time").alias("begin"), F.max("open_time").alias("end")
-            ).first()
-            live = (candles.filter(
-                        (F.col("data_origin") == "live_stream")
-                        & F.col("open_time").between(recovery_bounds.begin, recovery_bounds.end)
-                    )
-                    .select("symbol", "open_time",
-                            *[F.col(name).alias(f"live_{name}") for name in compare_fields]))
-            official = recovery.select("symbol", "open_time",
-                                       *[F.col(name).alias(f"official_{name}") for name in compare_fields])
-            live_counts = {r.symbol: int(r["count"]) for r in live.groupBy("symbol").count().collect()}
-            matched = live.join(official, ["symbol", "open_time"], "inner").cache()
-            matched_counts = {r.symbol: int(r["count"]) for r in matched.groupBy("symbol").count().collect()}
-            if (set(live_counts) != {"BTCUSDT", "ETHUSDT"}
-                    or set(matched_counts) != {"BTCUSDT", "ETHUSDT"}
-                    or any(live_counts[s] <= 0 or matched_counts.get(s, 0) != live_counts[s]
-                           for s in ("BTCUSDT", "ETHUSDT"))):
-                matched.unpersist()
-                raise RuntimeError(
-                    "Not every persisted live Gold candle in the official recovery window has a matching "
-                    "Binance REST candle for both markets. Keep the real stream running longer, then verify again."
-                )
-            mismatch = None
-            for field in compare_fields:
-                actual = F.col(f"live_{field}")
-                expected_value = F.col(f"official_{field}")
-                if field == "trade_count":
-                    different = ((actual.isNull() != expected_value.isNull())
-                                 | (actual.isNotNull() & expected_value.isNotNull()
-                                    & (actual != expected_value)))
-                else:
-                    abs_tolerance = 1e-8 if field == "quote_volume" else 1e-10
-                    tolerance = F.greatest(F.abs(expected_value) * F.lit(1e-10), F.lit(abs_tolerance))
-                    different = ((actual.isNull() != expected_value.isNull())
-                                 | (actual.isNotNull() & expected_value.isNotNull()
-                                    & (F.abs(actual - expected_value) > tolerance)))
-                mismatch = different if mismatch is None else (mismatch | different)
-            mismatch_count = matched.filter(F.coalesce(mismatch, F.lit(False))).count()
-            print(f"Official Binance REST candle matches: {matched_counts}")
-            if mismatch_count:
-                matched.unpersist()
-                raise RuntimeError(
-                    f"{mismatch_count} live Gold candle(s) differ from official Binance REST klines. "
-                    "Inspect trade-coverage quarantine and the recovery audit before accepting Phase 6."
-                )
-            print("Official Binance REST candle parity: PASS (OHLCV, trade count, taker-buy volume/ratio).")
-            matched.unpersist()
 
         if args.kafka_bootstrap_servers:
             messages = (spark.read.format("kafka")

@@ -1,0 +1,57 @@
+{
+  "target_kind": "return-1pct",
+  "model_uid": "PipelineModel_167c436ba7dc",
+  "cut_times_utc": {
+    "train_end": "2026-08-14 12:00:00",
+    "validation_end": "2026-10-07 06:00:00"
+  },
+  "split_rows": {
+    "validation": 154790,
+    "test": 157670,
+    "train": 738588
+  },
+  "holdout": {
+    "rows": 157670,
+    "keys": 157670,
+    "mismatches": 0,
+    "max_probability_error": 0.0
+  },
+  "test_random_forest": {
+    "rows": 157670,
+    "positives": 387,
+    "tp": 89,
+    "fp": 1685,
+    "fn": 298,
+    "tn": 155598,
+    "accuracy": 0.9874230988774022,
+    "prevalence": 0.002454493562503964,
+    "precision": 0.050169109357384445,
+    "recall": 0.22997416020671835,
+    "f1": 0.08236927348449792,
+    "pr_auc": 0.03434493820053887,
+    "roc_auc": 0.8772073581350853,
+    "brier": 0.08733162650486982
+  },
+  "test_recent_volatility_baseline": {
+    "rows": 157670,
+    "positives": 387,
+    "tp": 227,
+    "fp": 15120,
+    "fn": 160,
+    "tn": 142163,
+    "accuracy": 0.9030887296251665,
+    "prevalence": 0.002454493562503964,
+    "precision": 0.014791164396950544,
+    "recall": 0.58656330749354,
+    "f1": 0.02885470954620567,
+    "pr_auc": 0.033622015132881725,
+    "roc_auc": 0.8464180853022539
+  },
+  "classification_threshold": 0.8893324552336979,
+  "auc_num_bins": 0,
+  "full_curve_minus_archived_binned_auc": {
+    "rf": {},
+    "baseline": {}
+  },
+  "numeric_absolute_tolerance": 1e-10
+}

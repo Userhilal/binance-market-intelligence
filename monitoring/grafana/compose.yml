@@ -1,6 +1,8 @@
 services:
   binance-exporter:
     image: python:3.12-slim
+    ports:
+      - "127.0.0.1:9188:9188"
     command: ["python", "/app/metrics_server.py"]
     environment:
       METRICS_HOST: "0.0.0.0"
@@ -10,6 +12,8 @@ services:
       - ..:/data:ro
   prometheus:
     image: prom/prometheus:v3.5.0
+    ports:
+      - "127.0.0.1:9090:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
   grafana:

@@ -14,7 +14,7 @@ Processing:
     Rolling windows: 5m, 15m, 60m
 
 Output:
-    Delta Lake: lakehouse/silver/market_features
+    Delta Lake: lakehouse/gold/market_features
     CSV: docs/feature_engineering/feature_summary.csv
     JSON: docs/feature_engineering/feature_audit.json
 
@@ -38,6 +38,10 @@ from pyspark.sql import functions as F
 from pyspark.sql import types as T
 from pyspark.storagelevel import StorageLevel
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from machine_learning.features.contract import FEATURES, FLOORED_RETURN_WINDOWS, LOW_STD_FLOOR  # noqa: E402
+from machine_learning.features.market_features import add_market_features  # noqa: E402
+
 
 # ============================================================
 # 1. CONFIGURATION
@@ -51,7 +55,7 @@ RAW_ROOT = (
 )
 
 DELTA_OUTPUT = Path(
-    os.environ.get("BINANCE_HISTORICAL_FEATURE_PATH", "/home/jovyan/lakehouse/silver/market_features")
+    os.environ.get("BINANCE_HISTORICAL_FEATURE_PATH", "/home/jovyan/lakehouse/gold/market_features")
 )
 
 REPORT_ROOT = Path(os.environ.get("BINANCE_FEATURE_REPORT_DIR", str(PROJECT_ROOT / "docs/feature_engineering")))
@@ -544,300 +548,18 @@ def main():
                 return
             # Keep downstream feature schemas identical to a direct CSV build.
             candles = saved.select(*candles.columns).drop("source_file")
-        features = candles
-
-        ordered_window = (
-            Window
-            .partitionBy("symbol")
-            .orderBy("open_time")
-        )
-
-        features = (
-            features
-            .withColumn(
-                "previous_close",
-                F.lag("close", 1).over(ordered_window)
-            )
-            .withColumn(
-                "previous_volume",
-                F.lag("base_volume", 1).over(ordered_window)
-            )
-            .withColumn(
-                "previous_trade_count",
-                F.lag("trade_count", 1).over(ordered_window)
-            )
-        )
-
         # ----------------------------------------------------
-        # STEP 6: PRICE FEATURES
+        # STEPS 5-12: 21 VARIABLES, SAME CODE AS THE LIVE STREAM
         # ----------------------------------------------------
 
-        print("Calculating price features...")
-
-        features = (
-            features
-
-            .withColumn(
-                "simple_return_1m",
-                F.when(
-                    F.col("previous_close") > 0,
-                    (
-                        F.col("close")
-                        / F.col("previous_close")
-                    ) - 1.0
-                )
-            )
-
-            .withColumn(
-                "log_return_1m",
-                F.when(
-                    F.col("previous_close") > 0,
-                    F.log(
-                        F.col("close")
-                        / F.col("previous_close")
-                    )
-                )
-            )
-
-            .withColumn(
-                "abs_log_return",
-                F.abs(F.col("log_return_1m"))
-            )
-        )
-
-        # ----------------------------------------------------
-        # STEP 7: VOLUME FEATURES
-        # ----------------------------------------------------
-
-        print("Calculating volume features...")
-
-        features = features.withColumn(
-            "volume_change_1m",
-            F.when(
-                F.col("previous_volume") > 0,
-                (
-                    F.col("base_volume")
-                    / F.col("previous_volume")
-                ) - 1.0
-            )
-        )
-
-        # ----------------------------------------------------
-        # STEP 8: TRADING FREQUENCY FEATURES
-        # ----------------------------------------------------
-
-        print("Calculating trading frequency features...")
-
-        features = features.withColumn(
-            "trades_change_1m",
-            F.when(
-                F.col("previous_trade_count") > 0,
-                (
-                    F.col("trade_count")
-                    / F.col("previous_trade_count")
-                ) - 1.0
-            )
-        )
-
-        # ----------------------------------------------------
-        # STEP 9: MARKET PRESSURE FEATURES
-        # ----------------------------------------------------
-
-        print("Calculating market pressure features...")
-
-        features = features.withColumn(
-            "taker_buy_ratio",
-            F.when(
-                F.col("base_volume") > 0,
-                (
-                    F.col("taker_buy_base_asset_volume")
-                    / F.col("base_volume")
-                )
-            )
-        )
-
-        # ----------------------------------------------------
-        # STEP 10: TIME FEATURES
-        # ----------------------------------------------------
-
-        print("Calculating time features...")
-
-        features = (
-            features
-            .withColumn(
-                "hour_utc",
-                F.hour("open_time")
-            )
-            .withColumn(
-                "hour_sin",
-                F.sin(
-                    F.lit(2 * math.pi)
-                    * F.col("hour_utc")
-                    / F.lit(24.0)
-                )
-            )
-            .withColumn(
-                "hour_cos",
-                F.cos(
-                    F.lit(2 * math.pi)
-                    * F.col("hour_utc")
-                    / F.lit(24.0)
-                )
-            )
-        )
-
-        # ----------------------------------------------------
-        # STEP 11: ROLLING WINDOW FEATURES
-        # ----------------------------------------------------
-
-        print("\nCALCULATING ROLLING FEATURES...")
-
-        for minutes in WINDOWS:
-
-            print(f"Processing {minutes}-minute window...")
-
-            # IMPORTANT:
-            # The window ends at -1.
-            # The current observation is excluded
-            # from historical baselines.
-
-            rolling_window = (
-                Window
-                .partitionBy("symbol")
-                .orderBy("open_time")
-                .rowsBetween(-minutes, -1)
-            )
-
-            # PRICE STATISTICS
-
-            return_count = F.count(
-                "log_return_1m"
-            ).over(rolling_window)
-
-            return_mean = F.avg(
-                "log_return_1m"
-            ).over(rolling_window)
-
-            return_std = F.stddev_samp(
-                "log_return_1m"
-            ).over(rolling_window)
-
-            features = (
-                features
-
-                .withColumn(
-                    f"volatility_{minutes}m",
-                    F.when(
-                        return_count == minutes,
-                        return_std
-                    )
-                )
-
-                .withColumn(
-                    f"return_zscore_{minutes}m",
-                    F.when(
-                        (return_count == minutes)
-                        & (return_std > 0)
-                        & F.col("log_return_1m").isNotNull(),
-
-                        (
-                            F.col("log_return_1m")
-                            - return_mean
-                        ) / return_std
-                    )
-                )
-            )
-
-            # VOLUME STATISTICS
-
-            volume_count = F.count(
-                "base_volume"
-            ).over(rolling_window)
-
-            volume_mean = F.avg(
-                "base_volume"
-            ).over(rolling_window)
-
-            volume_std = F.stddev_samp(
-                "base_volume"
-            ).over(rolling_window)
-
-            features = features.withColumn(
-                f"volume_zscore_{minutes}m",
-                F.when(
-                    (volume_count == minutes)
-                    & (volume_std > 0),
-
-                    (
-                        F.col("base_volume")
-                        - volume_mean
-                    ) / volume_std
-                )
-            )
-
-            # TRADE FREQUENCY STATISTICS
-
-            trades_count = F.count(
-                "trade_count"
-            ).over(rolling_window)
-
-            trades_mean = F.avg(
-                "trade_count"
-            ).over(rolling_window)
-
-            trades_std = F.stddev_samp(
-                "trade_count"
-            ).over(rolling_window)
-
-            features = features.withColumn(
-                f"trades_zscore_{minutes}m",
-                F.when(
-                    (trades_count == minutes)
-                    & (trades_std > 0),
-
-                    (
-                        F.col("trade_count")
-                        - trades_mean
-                    ) / trades_std
-                )
-            )
-
-        # ----------------------------------------------------
-        # STEP 12: REMOVE INTERNAL COLUMNS
-        # ----------------------------------------------------
-
-        helper_columns = [
-            "previous_close",
-            "previous_volume",
-            "previous_trade_count"
-        ]
-
-        features = features.drop(*helper_columns)
+        print("Calculating the 21 shared variables...")
+        features = add_market_features(candles)
 
         # ----------------------------------------------------
         # STEP 13: FEATURE INVENTORY
         # ----------------------------------------------------
 
-        feature_columns = [
-            "simple_return_1m",
-            "log_return_1m",
-            "abs_log_return",
-            "volume_change_1m",
-            "trades_change_1m",
-            "taker_buy_ratio",
-            "hour_utc",
-            "hour_sin",
-            "hour_cos"
-        ]
-
-        for minutes in WINDOWS:
-
-            feature_columns.extend([
-                f"volatility_{minutes}m",
-                f"return_zscore_{minutes}m",
-                f"volume_zscore_{minutes}m",
-                f"trades_zscore_{minutes}m"
-            ])
+        feature_columns = list(FEATURES)
 
         # ----------------------------------------------------
         # STEP 14: FEATURE VALIDATION

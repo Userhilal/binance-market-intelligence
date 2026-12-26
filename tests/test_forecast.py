@@ -6,9 +6,10 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from machine_learning.forecast.contract import (
-    DEFAULT_TARGET, HORIZON, RETURN_TARGET, RETURN_THRESHOLD,
+    DEFAULT_TARGET, HORIZON, REALIZED_TARGET, RETURN_TARGET, RETURN_THRESHOLD,
     classification_metrics, classify_target,
 )
+from tests.verify_delivery import check_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -18,9 +19,18 @@ class ForecastContractTests(unittest.TestCase):
         for move, expected in ((0.00999, False), (0.01, True), (0.01001, True)):
             self.assertEqual(classify_target(RETURN_TARGET, None, move, RETURN_THRESHOLD), expected)
 
+    def test_reference_architecture_target_and_saved_model(self):
+        self.assertEqual((DEFAULT_TARGET, RETURN_THRESHOLD, HORIZON), (RETURN_TARGET, 0.01, 5))
+        report = json.loads((ROOT / "models/volatility_risk/metrics.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["target_kind"], RETURN_TARGET)
+        self.assertEqual({v["fixed_abs_return_5m"] for v in report["thresholds_training_only"].values()}, {0.01})
+        check_metrics(report)
+        stages = sorted((ROOT / "models/volatility_risk/model/stages").iterdir())
+        self.assertIn("RandomForestClassifier", stages[-1].name)
+
     def test_realized_threshold_is_strict(self):
-        self.assertFalse(classify_target(DEFAULT_TARGET, 0.001, None, 0.001))
-        self.assertTrue(classify_target(DEFAULT_TARGET, 0.002, None, 0.001))
+        self.assertFalse(classify_target(REALIZED_TARGET, 0.001, None, 0.001))
+        self.assertTrue(classify_target(REALIZED_TARGET, 0.002, None, 0.001))
         with self.assertRaises(ValueError):
             classify_target("unknown", 0, 0, 0)
 
@@ -54,7 +64,7 @@ class ForecastContractTests(unittest.TestCase):
             self.assertEqual(decision, start + timedelta(minutes=1))
             self.assertEqual(target, start + timedelta(minutes=HORIZON))
             self.assertEqual(observed, decision + timedelta(minutes=HORIZON))
-            expected = classify_target(DEFAULT_TARGET, row["future_rv_5m"], None, row["label_threshold"])
+            expected = classify_target(REALIZED_TARGET, row["future_rv_5m"], None, row["label_threshold"])
             self.assertEqual(row["label"], expected)
             p = row["probability_high_volatility"]
             self.assertTrue(math.isfinite(p) and 0 <= p <= 1)

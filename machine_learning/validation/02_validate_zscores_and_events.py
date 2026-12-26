@@ -137,6 +137,8 @@ def verify_event(df, event):
         ret_count = F.count("_recomputed_log_return").over(rolling)
         ret_mean = F.avg("_recomputed_log_return").over(rolling)
         ret_std = F.stddev_samp("_recomputed_log_return").over(rolling)
+        # Same floor as the shared contract for the two short windows.
+        divisor = F.greatest(ret_std, F.lit(1e-6)) if minutes < 60 else ret_std
         vol_count = F.count("base_volume").over(rolling)
         vol_mean = F.avg("base_volume").over(rolling)
         vol_std = F.stddev_samp("base_volume").over(rolling)
@@ -153,9 +155,9 @@ def verify_event(df, event):
             .withColumn(
                 f"_recomputed_return_zscore_{minutes}m",
                 F.when(
-                    (ret_count == minutes) & (ret_std > 0)
+                    (ret_count == minutes) & (divisor > 0)
                     & F.col("_recomputed_log_return").isNotNull(),
-                    (F.col("_recomputed_log_return") - ret_mean) / ret_std,
+                    (F.col("_recomputed_log_return") - ret_mean) / divisor,
                 ),
             )
             .withColumn(
@@ -254,7 +256,7 @@ def verify_event(df, event):
 
 def main():
     config = load_config()
-    report_dir = Path(config["report_dir"])
+    report_dir = ROOT / config["report_dir"]
     report_dir.mkdir(parents=True, exist_ok=True)
 
     spark = (

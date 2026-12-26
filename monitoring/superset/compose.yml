@@ -1,7 +1,7 @@
 name: binance-superset
 services:
   market-db:
-    image: postgres:16
+    image: postgres:16-alpine
     environment:
       POSTGRES_DB: binance
       POSTGRES_USER: binance_admin
@@ -12,6 +12,7 @@ services:
       - ./init-market.sh:/docker-entrypoint-initdb.d/10-init-market.sh:ro
       - ./publish.sql:/scripts/publish.sql:ro
       - ./output:/market-output:ro
+    mem_limit: 256m
     healthcheck:
       test: [CMD-SHELL, 'pg_isready -U binance_admin -d binance']
       interval: 5s
@@ -31,6 +32,11 @@ services:
       - ./superset_config.py:/app/pythonpath/superset_config.py:ro
     ports:
       - '127.0.0.1:8088:8088'
-    command: ['gunicorn','--bind','0.0.0.0:8088','--workers','2','--timeout','120','superset.app:create_app()']
+    # One threaded worker: this shares 8 GB with the streaming pipeline, which
+    # must survive if memory runs short.
+    command: ['gunicorn','--bind','0.0.0.0:8088','--workers','1','--worker-class','gthread','--threads','8','--timeout','120','superset.app:create_app()']
+    mem_limit: 900m
+    cpus: 1.0
+    oom_score_adj: 800
 volumes:
   market_db:

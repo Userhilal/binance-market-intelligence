@@ -1,5 +1,6 @@
 
-name: binance-consolide
+name: binance
+
 services:
 
   # ==========================================
@@ -89,9 +90,6 @@ services:
       TZ: UTC
       SPARK_LOCAL_IP: 127.0.0.1
       PYSPARK_PYTHON: /opt/conda/bin/python
-      PYTHONPATH: /usr/local/spark/python/lib/pyspark.zip:/usr/local/spark/python/lib/py4j-0.10.9.9-src.zip:/home/jovyan/lakehouse/runtime/python-locked:/home/jovyan/work
-      OPENBLAS_NUM_THREADS: "1"
-      OMP_NUM_THREADS: "1"
 
     working_dir: /home/jovyan/work
 
@@ -129,5 +127,3 @@ volumes:
 networks:
   binance_network:
     driver: bridge
-
-

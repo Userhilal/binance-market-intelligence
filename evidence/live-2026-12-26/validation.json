@@ -1,0 +1,237 @@
+{
+  "checked_at_utc": "2026-12-26T22:07:24+00:00",
+  "day_utc": "2026-12-26",
+  "bronze_trades": 433410,
+  "bronze_invalid": 0,
+  "silver_trades": 419617,
+  "silver_duplicates": 0,
+  "silver_by_source": {
+    "binance_spot_websocket": 418768,
+    "binance_spot_rest_gapfill": 849
+  },
+  "quarantined_partial_minutes": 6,
+  "scores": 270,
+  "score_duplicates": 0,
+  "alerts": 5,
+  "markets": {
+    "BTCUSDT": {
+      "candles": 235,
+      "first": "2026-12-26 17:33:00+00:00",
+      "last": "2026-12-26 21:56:00+00:00",
+      "duplicates": 0,
+      "gaps": [
+        {
+          "after": "2026-12-26 18:11:00+00:00",
+          "before": "2026-12-26 18:41:00+00:00"
+        }
+      ],
+      "trades_in_candles": 271288,
+      "identical_to_official_binance_klines": 235
+    },
+    "ETHUSDT": {
+      "candles": 234,
+      "first": "2026-12-26 17:33:00+00:00",
+      "last": "2026-12-26 21:56:00+00:00",
+      "duplicates": 0,
+      "gaps": [
+        {
+          "after": "2026-12-26 18:10:00+00:00",
+          "before": "2026-12-26 18:41:00+00:00"
+        }
+      ],
+      "trades_in_candles": 144817,
+      "identical_to_official_binance_klines": 234
+    }
+  },
+  "alert_rows": [
+    {
+      "alert_id": "ETHUSDT_202612262119",
+      "symbol": "ETHUSDT",
+      "open_time": "2026-12-26T21:19:00.000Z",
+      "close": 1576.07,
+      "trade_count": 1463,
+      "alert_sources": "RULE",
+      "alert_severity": "HIGH",
+      "rule_score": 2,
+      "iforest_score": 0.5911382246,
+      "kmeans_distance_score": 1.5694719915,
+      "data_origin": "live_stream"
+    },
+    {
+      "alert_id": "BTCUSDT_202612262121",
+      "symbol": "BTCUSDT",
+      "open_time": "2026-12-26T21:21:00.000Z",
+      "close": 49288.49,
+      "trade_count": 4133,
+      "alert_sources": "RULE",
+      "alert_severity": "HIGH",
+      "rule_score": 2,
+      "iforest_score": 0.5316203249,
+      "kmeans_distance_score": 1.3789071608,
+      "data_origin": "live_stream"
+    },
+    {
+      "alert_id": "ETHUSDT_202612262121",
+      "symbol": "ETHUSDT",
+      "open_time": "2026-12-26T21:21:00.000Z",
+      "close": 1574.48,
+      "trade_count": 1796,
+      "alert_sources": "RULE",
+      "alert_severity": "HIGH",
+      "rule_score": 2,
+      "iforest_score": 0.5322725899,
+      "kmeans_distance_score": 1.798814746,
+      "data_origin": "live_stream"
+    },
+    {
+      "alert_id": "BTCUSDT_202612262129",
+      "symbol": "BTCUSDT",
+      "open_time": "2026-12-26T21:29:00.000Z",
+      "close": 49228.24,
+      "trade_count": 6069,
+      "alert_sources": "RULE",
+      "alert_severity": "HIGH",
+      "rule_score": 2,
+      "iforest_score": 0.5199136753,
+      "kmeans_distance_score": 1.2319921192,
+      "data_origin": "live_stream"
+    },
+    {
+      "alert_id": "ETHUSDT_202612262129",
+      "symbol": "ETHUSDT",
+      "open_time": "2026-12-26T21:29:00.000Z",
+      "close": 1570.36,
+      "trade_count": 5379,
+      "alert_sources": "RULE",
+      "alert_severity": "HIGH",
+      "rule_score": 2,
+      "iforest_score": 0.5535619246,
+      "kmeans_distance_score": 1.724616945,
+      "data_origin": "live_stream"
+    }
+  ],
+  "delta_checks_passed": true,
+  "kafka_messages": [
+    {
+      "partition": 1,
+      "offset": 0,
+      "published_at_utc": "2026-12-26T21:22:55.407+00:00",
+      "key": "ETHUSDT_202612262119",
+      "value": {
+        "alert_id": "ETHUSDT_202612262119",
+        "symbol": "ETHUSDT",
+        "open_time": "2026-12-26T21:19:00.000Z",
+        "data_origin": "live_stream",
+        "close": 1576.07,
+        "base_volume": 236.88259999999994,
+        "trade_count": 1463,
+        "rule_score": 2,
+        "rule_alert": 1,
+        "iforest_score": 0.5911382246275023,
+        "iforest_alert": 0,
+        "kmeans_distance_score": 1.5694719915409026,
+        "kmeans_alert": 0,
+        "alert_sources": "RULE",
+        "alert_severity": "HIGH",
+        "scored_at_utc": "2026-12-26T21:22:46.231Z"
+      }
+    },
+    {
+      "partition": 1,
+      "offset": 1,
+      "published_at_utc": "2026-12-26T21:24:52.620+00:00",
+      "key": "BTCUSDT_202612262121",
+      "value": {
+        "alert_id": "BTCUSDT_202612262121",
+        "symbol": "BTCUSDT",
+        "open_time": "2026-12-26T21:21:00.000Z",
+        "data_origin": "live_stream",
+        "close": 49288.49,
+        "base_volume": 24.25150999999996,
+        "trade_count": 4133,
+        "rule_score": 2,
+        "rule_alert": 1,
+        "iforest_score": 0.5316203249460123,
+        "iforest_alert": 0,
+        "kmeans_distance_score": 1.3789071608314438,
+        "kmeans_alert": 0,
+        "alert_sources": "RULE",
+        "alert_severity": "HIGH",
+        "scored_at_utc": "2026-12-26T21:24:44.783Z"
+      }
+    },
+    {
+      "partition": 1,
+      "offset": 2,
+      "published_at_utc": "2026-12-26T21:24:52.640+00:00",
+      "key": "ETHUSDT_202612262121",
+      "value": {
+        "alert_id": "ETHUSDT_202612262121",
+        "symbol": "ETHUSDT",
+        "open_time": "2026-12-26T21:21:00.000Z",
+        "data_origin": "live_stream",
+        "close": 1574.48,
+        "base_volume": 368.0323999999994,
+        "trade_count": 1796,
+        "rule_score": 2,
+        "rule_alert": 1,
+        "iforest_score": 0.5322725898572501,
+        "iforest_alert": 0,
+        "kmeans_distance_score": 1.7988147460339878,
+        "kmeans_alert": 0,
+        "alert_sources": "RULE",
+        "alert_severity": "HIGH",
+        "scored_at_utc": "2026-12-26T21:24:44.783Z"
+      }
+    },
+    {
+      "partition": 0,
+      "offset": 0,
+      "published_at_utc": "2026-12-26T21:33:20.754+00:00",
+      "key": "BTCUSDT_202612262129",
+      "value": {
+        "alert_id": "BTCUSDT_202612262129",
+        "symbol": "BTCUSDT",
+        "open_time": "2026-12-26T21:29:00.000Z",
+        "data_origin": "live_stream",
+        "close": 49228.24,
+        "base_volume": 31.16034999999959,
+        "trade_count": 6069,
+        "rule_score": 2,
+        "rule_alert": 1,
+        "iforest_score": 0.5199136752500686,
+        "iforest_alert": 0,
+        "kmeans_distance_score": 1.2319921191831735,
+        "kmeans_alert": 0,
+        "alert_sources": "RULE",
+        "alert_severity": "HIGH",
+        "scored_at_utc": "2026-12-26T21:33:12.436Z"
+      }
+    },
+    {
+      "partition": 0,
+      "offset": 1,
+      "published_at_utc": "2026-12-26T21:33:20.783+00:00",
+      "key": "ETHUSDT_202612262129",
+      "value": {
+        "alert_id": "ETHUSDT_202612262129",
+        "symbol": "ETHUSDT",
+        "open_time": "2026-12-26T21:29:00.000Z",
+        "data_origin": "live_stream",
+        "close": 1570.36,
+        "base_volume": 690.3086999999961,
+        "trade_count": 5379,
+        "rule_score": 2,
+        "rule_alert": 1,
+        "iforest_score": 0.5535619245745194,
+        "iforest_alert": 0,
+        "kmeans_distance_score": 1.7246169449683577,
+        "kmeans_alert": 0,
+        "alert_sources": "RULE",
+        "alert_severity": "HIGH",
+        "scored_at_utc": "2026-12-26T21:33:12.436Z"
+      }
+    }
+  ],
+  "every_alert_found_in_kafka": true
+}

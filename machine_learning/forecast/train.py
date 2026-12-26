@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Train Spark MLlib RF on real historical minutes; audit validation and test."""
+"""Train Spark MLlib RF on the 21 real historical variables; audit validation and test.
+
+The input is the Gold feature table written by 01_build_market_features.py. This
+branch reads no output of the anomaly detectors.
+"""
 import argparse
 import json
 import sys
@@ -14,7 +18,7 @@ from pyspark.sql import SparkSession, functions as F
 from pyspark.storagelevel import StorageLevel
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from machine_learning.forecast.volatility import FEATURES, HORIZON, add_features, valid_features
+from machine_learning.forecast.volatility import FEATURES, HORIZON, add_clock, add_labels, valid_features
 from machine_learning.forecast.contract import (
     DEFAULT_TARGET, RETURN_TARGET, RETURN_THRESHOLD, TARGETS, classification_metrics, classify_target,
 )
@@ -32,43 +36,59 @@ def evaluate(frame, score, threshold):
     }
 
 
-def select_threshold(frame, kind):
-    grid = [i/20 for i in range(1,20)]
-    if kind == RETURN_TARGET:
-        # Fixed one-percent moves are rare. Search small probabilities too.
-        grid = [0.0005, 0.001, 0.0025, 0.005, 0.01, 0.02, 0.03, 0.04] + grid
+def select_threshold(frame):
+    """Best F1 on validation, among observed score quantiles (positives are rare)."""
+    levels = [0.5, 0.75, 0.9, 0.95, 0.975, 0.98, 0.985, 0.99, 0.9925, 0.995, 0.9965, 0.9975, 0.998, 0.9985, 0.999, 0.9995]
+    score = "probability_high_volatility"
+    grid = sorted(set(frame.agg(F.percentile(score, F.array(*map(F.lit, levels)))).first()[0]))
     actual = F.col("label") == F.lit(1.0)
     expressions = [F.sum(actual.cast("long")).alias("positives")]
-    for i,t in enumerate(grid):
-        pred = F.col("probability_high_volatility") >= t
+    for i, t in enumerate(grid):
+        pred = F.col(score) >= t
         expressions.extend([F.sum((actual & pred).cast("long")).alias(f"tp{i}"),
                             F.sum(pred.cast("long")).alias(f"pred{i}")])
     r = frame.agg(*expressions).first()
+
     def f1(i):
-        return 2*r[f"tp{i}"]/(r["positives"]+r[f"pred{i}"]) if r["positives"]+r[f"pred{i}"] else 0
-    best = max(range(len(grid)), key=lambda i:(f1(i), grid[i]))
+        total = r["positives"] + r[f"pred{i}"]
+        return 2 * r[f"tp{i}"] / total if total else 0
+    best = max(range(len(grid)), key=lambda i: (f1(i), grid[i]))
     return grid[best], f1(best)
+
+
+# Compared on the validation split only. "natural" keeps the real frequency of
+# large moves; "balanced" gives both classes the same total weight.
+CANDIDATES = [dict(weights="natural", maxDepth=7), dict(weights="balanced", maxDepth=7),
+              dict(weights="balanced", maxDepth=10)]
+
+
+def fit(train, weights, maxDepth, negative_weight):
+    totals = train.agg(F.sum("label").alias("positives"), F.count("*").alias("rows")).first()
+    negatives = (totals["rows"] - totals["positives"]) * negative_weight
+    positive_weight = negatives / totals["positives"] if weights == "balanced" else 1.0
+    weighted = train.withColumn("weight", F.when(F.col("label") == 1.0, F.lit(float(positive_weight)))
+                                .otherwise(F.lit(float(negative_weight))))
+    return Pipeline(stages=[
+        VectorAssembler(inputCols=FEATURES, outputCol="features"),
+        RandomForestClassifier(numTrees=40, maxDepth=maxDepth, maxBins=32, seed=42, weightCol="weight",
+                               minInstancesPerNode=20)]).fit(weighted)
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--candles-path", required=True)
-    p.add_argument("--historical-only", action="store_true", help="Input is verified batch-only Delta, not unified Gold")
+    p.add_argument("--features-path", required=True)
     p.add_argument("--model-path", required=True)
     p.add_argument("--predictions-path", required=True)
     p.add_argument("--report", type=Path, required=True)
     p.add_argument("--train-cut", default="2026-08-14 12:00:00")
     p.add_argument("--validation-cut", default="2026-10-07 06:00:00")
-    p.add_argument("--overwrite-existing", action="store_true", help="Explicitly replace active model and holdout after saving a backup")
     p.add_argument("--training-sample-divisor", type=int, default=5)
     p.add_argument("--target", choices=tuple(TARGETS), default=DEFAULT_TARGET)
     args=p.parse_args()
     if args.training_sample_divisor < 1:
         p.error("training-sample-divisor must be positive")
-    if len({Path(x).resolve() for x in (args.candles_path, args.predictions_path, args.model_path)}) != 3:
-        p.error("Specify separate paths for candles, model and holdout.")
-    if not args.overwrite_existing and any(Path(x).exists() for x in (args.model_path, args.predictions_path, args.report)):
-        p.error("Existing active artifacts found. Back them up and choose separate paths or explicitly pass --overwrite-existing.")
+    if len({Path(x).resolve() for x in (args.features_path, args.predictions_path, args.model_path)}) != 3:
+        p.error("Specify separate paths for features, model and holdout.")
     spark=(SparkSession.builder.appName("BinanceSparkRandomForestVolatility")
         .config("spark.sql.session.timeZone","UTC")
         .config("spark.sql.extensions","io.delta.sql.DeltaSparkSessionExtension")
@@ -76,14 +96,10 @@ def main():
         .config("spark.sql.shuffle.partitions","8").getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     try:
-        history=spark.read.format("delta").load(args.candles_path)
-        if "data_origin" in history.columns:
-            history=history.filter(F.col("data_origin")=="historical_exchange")
-        elif not args.historical_only:
-            raise ValueError("Input lacks explicit historical provenance; pass --historical-only only for the verified batch table")
-        rows=(valid_features(add_features(history,labels=True)).filter(F.col("future_rv_5m").isNotNull())
+        history=spark.read.format("delta").load(args.features_path)
+        rows=(valid_features(add_labels(add_clock(history))).filter(F.col("future_rv_5m").isNotNull())
               .select("symbol","open_time","decision_time","target_end_time","outcome_due_at","close",
-                      "future_rv_5m","future_abs_return_5m",*FEATURES))
+                      "future_rv_5m","future_abs_return_5m","past_rv_5m",*FEATURES))
         a,b=(F.to_timestamp(F.lit(value)) for value in (args.train_cut,args.validation_cut))
         work=(rows.withColumn("split", F.when(F.col("target_end_time")<a,"train")
                .when((F.col("open_time")>=a)&(F.col("target_end_time")<b),"validation")
@@ -108,21 +124,34 @@ def main():
         data=(work.join(F.broadcast(thresholds),"symbol")
               .withColumn("label", positive.cast("double"))
               .withColumn("baseline_score",F.col("past_rv_5m")/F.col("baseline_threshold")))
+        # Large moves are rare: keep every positive minute and a reproducible part
+        # of the others, whose weight restores their real share.
+        divisor=args.training_sample_divisor
         fitted=(data.filter(F.col("split")=="train")
-            .filter(F.pmod(F.xxhash64("symbol","open_time"),F.lit(args.training_sample_divisor))==0)
+            .filter((F.col("label")==1.0)|(F.pmod(F.xxhash64("symbol","open_time"),F.lit(divisor))==0))
             .select("label",*FEATURES).persist(StorageLevel.MEMORY_AND_DISK))
         fit_count=fitted.count()
         if fit_count < 1_000 or fitted.select("label").distinct().count()!=2:
             raise ValueError("Insufficient real labeled training rows.")
-        print("FITTING_RANDOM_FOREST",fit_count,flush=True)
-        model=Pipeline(stages=[VectorAssembler(inputCols=FEATURES,outputCol="features"),
-            RandomForestClassifier(numTrees=40,maxDepth=7,maxBins=32,seed=42)]).fit(fitted)
-        fitted.unpersist()
-        evaluated=(model.transform(data.filter(F.col("split").isin("validation","test")))
+
+        def predict(candidate, split):
+            return (candidate.transform(data.filter(F.col("split")==split))
                     .withColumn("probability_high_volatility",vector_to_array("probability")[1])
                     .drop("features","probability","prediction","rawPrediction")
                     .persist(StorageLevel.DISK_ONLY))
-        threshold,validation_f1=select_threshold(evaluated.filter(F.col("split")=="validation"), args.target)
+        trials=[]
+        for options in CANDIDATES:
+            candidate=fit(fitted,negative_weight=divisor,**options)
+            scored=predict(candidate,"validation")
+            cut,f1=select_threshold(scored)
+            quality=evaluate(scored,"probability_high_volatility",cut)
+            scored.unpersist()
+            trials.append((quality["pr_auc"],f1,cut,options,candidate))
+            print("CANDIDATE",json.dumps(options|{"validation_pr_auc":quality["pr_auc"],"validation_f1":f1}),flush=True)
+        fitted.unpersist()
+        _,validation_f1,threshold,chosen,model=max(trials,key=lambda t:t[0])
+        # The test split is read once, by the model already chosen.
+        evaluated=predict(model,"test")
         test=evaluated.filter(F.col("split")=="test")
         rf=evaluate(test,"probability_high_volatility",threshold)
         baseline=evaluate(test,"baseline_score",1.0)
@@ -131,7 +160,9 @@ def main():
             "model_uid":model.uid,"auc_num_bins":0,
             "target_end_time_note":"Last target candle open time; its observation is final one minute later.",
             "cut_times_utc":{"train_end":args.train_cut,"validation_end":args.validation_cut},
-            "split_rows":size,"fit_rows":fit_count,"classifier":"Spark MLlib RandomForestClassifier",
+            "split_rows":size,"fit_rows":fit_count,"negative_sampling_divisor":divisor,
+            "candidates_on_validation":[o|{"validation_pr_auc":q,"validation_f1":f} for q,f,_,o,_ in trials],
+            "selected_candidate":chosen,"classifier":"Spark MLlib RandomForestClassifier",
             "thresholds_training_only":thresholds_out,"prediction_threshold_selected_on_validation":threshold,
             "validation_f1_at_selected_threshold":validation_f1,"test_random_forest":rf|{"brier":brier},
             "test_recent_volatility_baseline":baseline,"probabilities_calibrated":False,"features":FEATURES}
@@ -139,13 +170,10 @@ def main():
              .withColumn("target_kind",F.lit(args.target))
              .withColumn("outcome_observed_at",F.col("outcome_due_at"))
              .withColumn("data_origin",F.lit("historical_holdout"))
-             .withColumn("split",F.lit("test"))
              .write.format("delta").mode("overwrite").option("overwriteSchema","true").save(args.predictions_path))
         model.write().overwrite().save(args.model_path)
         args.report.parent.mkdir(parents=True,exist_ok=True)
-        temp=args.report.with_suffix(".tmp")
-        temp.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
-        temp.replace(args.report)
+        args.report.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
         print(json.dumps(report,indent=2))
         print("BINANCE_VOLATILITY_MODEL_EVALUATED_ON_HOLDOUT")
         evaluated.unpersist()

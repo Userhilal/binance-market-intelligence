@@ -16,13 +16,75 @@ def timestamp(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
 
 
+def load_optional(path):
+    """Side reports are optional: a missing or half-written file hides only its own metrics."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def line(name, value, **labels):
+    if value is None or not math.isfinite(float(value)):
+        return []
+    text = ",".join(f'{k}="{v}"' for k, v in labels.items())
+    return [f"binance_{name}{{{text}}} {float(value)}" if text else f"binance_{name} {float(value)}"]
+
+
+def stream_metrics(health, now):
+    """Throughput, batch time, lag and state of the three Structured Streaming jobs."""
+    if not health:
+        return []
+    lines = line("stream_running", health["state"] == "running")
+    lines += line("stream_status_age_seconds", max(0.0, now - timestamp(health["timestamp"])))
+    if health.get("started_at"):
+        lines += line("stream_started_timestamp_seconds", timestamp(health["started_at"]))
+    for query, status in health["queries"].items():
+        job = query.replace("binance_phase6_", "")
+        lines += line("stream_job_active", status["active"], query=job)
+        for key, metric in (("rows_per_second", "stream_input_rows_per_second"),
+                            ("processed_rows_per_second", "stream_processed_rows_per_second"),
+                            ("late_rows", "stream_late_rows"), ("kafka_messages_behind", "stream_kafka_messages_behind")):
+            lines += line(metric, status.get(key), query=job)
+        if status.get("batch_ms") is not None:
+            lines += line("stream_batch_seconds", status["batch_ms"] / 1000, query=job)
+    return lines
+
+
+def model_metrics(report, now):
+    """Drift, alert rates and realized performance written by monitoring/model_monitor.py."""
+    if not report:
+        return []
+    lines = line("model_report_age_seconds", max(0.0, now - timestamp(report["generated_at"])))
+    for kind, count in report["quarantine"].items():
+        lines += line("quarantined_records", count, kind=kind)
+    for symbol, entry in report["symbols"].items():
+        for name, value in entry["psi"].items():
+            lines += line("model_psi", value, symbol=symbol, variable=name)
+        for name, value in entry["alert_rate"].items():
+            lines += line("model_alert_rate", value, symbol=symbol, detector=name)
+        for name, value in entry["rows"].items():
+            lines += line("model_observations", value, symbol=symbol, source=name)
+        lines += line("model_risk_predicted_rate", entry.get("risk_predicted_rate"), symbol=symbol)
+        realized = entry["risk_performance"] or {}
+        enough = realized.get("rows", 0) >= report.get("minimum_rows", 100)
+        for name, value in realized.items():
+            if not enough and name not in {"rows", "positives", "tp", "fp", "fn", "tn"}:
+                continue  # a rate over a handful of forecasts would mislead
+            lines += line("model_risk_performance", value, symbol=symbol, measure=name)
+    return lines
+
+
 def text_metrics(path=PATH, now=None):
+    now = now or datetime.now(timezone.utc)
+    side = (stream_metrics(load_optional(path.with_name("stream-health.json")), now.timestamp())
+            + model_metrics(load_optional(path.with_name("model-monitoring.json")), now.timestamp()))
     if not path.is_file():
-        return "binance_snapshot_available 0\n"
+        return "\n".join(["binance_snapshot_available 0", *side]) + "\n"
     data = json.loads(path.read_text(encoding="utf-8"))
-    now = (now or datetime.now(timezone.utc)).timestamp()
+    now = now.timestamp()
     age = max(0.0, now - timestamp(data["generated_at"]))
-    lines = ["binance_snapshot_available 1", f"binance_snapshot_age_seconds {age}"]
+    lines = ["binance_snapshot_available 1", f"binance_snapshot_age_seconds {age}", *side]
 
     def gauge(name, symbol, value):
         number = float(value)
@@ -55,13 +117,17 @@ def text_metrics(path=PATH, now=None):
             gauge("live_anomaly_flag", symbol, score["anomaly_alert"])
             closed = timestamp(score["open_time"]) + 60
             gauge("live_anomaly_age_seconds", symbol, max(0, now - closed))
+            for key, metric in (("iforest_score", "iforest_score"), ("kmeans_distance_score", "kmeans_score")):
+                if score.get(key) is not None:
+                    gauge("live_" + metric, symbol, score[key])
+            if score.get("scored_at_utc"):
+                gauge("live_scoring_latency_seconds", symbol, timestamp(score["scored_at_utc"]) - closed)
 
         forecast = latest_live("forecasts", symbol, "decision_time")
         if forecast is not None:
             decision = timestamp(forecast["decision_time"])
-            # target_end_time is the open time of the fifth target candle.
-            # outcome_due_at is one minute later, when that candle is closed
-            # and the full five-minute outcome is actually observable.
+            # target_end_time is the open of the last target candle. The horizon ends when
+            # that candle closes (outcome_due_at); older snapshots stored the close directly.
             target = timestamp(forecast.get("outcome_due_at") or forecast["target_end_time"])
             if target - decision != 300 or decision > now:
                 raise ValueError("Invalid live forecast horizon or decision time.")
@@ -70,6 +136,8 @@ def text_metrics(path=PATH, now=None):
             gauge("live_forecast_age_seconds", symbol, max(0, now - decision))
             gauge("live_forecast_decision_timestamp_seconds", symbol, decision)
             gauge("live_forecast_target_timestamp_seconds", symbol, target)
+            if forecast.get("predicted_at_utc"):
+                gauge("live_forecast_latency_seconds", symbol, timestamp(forecast["predicted_at_utc"]) - decision)
     return "\n".join(lines) + "\n"
 
 

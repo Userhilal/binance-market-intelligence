@@ -1,260 +1,549 @@
 {
-  "title": "Binance · État des données",
+  "title": "Binance · Monitoring technique",
   "uid": "binance-health",
   "schemaVersion": 39,
   "version": 2,
-  "refresh": "30s",
+  "timezone": "utc",
+  "refresh": "15s",
   "time": {
     "from": "now-1h",
     "to": "now"
   },
   "panels": [
     {
-      "type": "timeseries",
       "id": 1,
-      "title": "Snapshot disponible",
+      "title": "État des jobs Spark",
+      "description": "Requêtes Structured Streaming : Kafka → Bronze, Bronze → Silver, Silver → Gold et modèles. Mis à jour toutes les 15 s.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
       "gridPos": {
-        "w": 12,
-        "h": 8,
         "x": 0,
-        "y": 0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "binance-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "binance_snapshot_available",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 2,
-      "title": "Âge de l’export (s)",
-      "gridPos": {
+        "y": 0,
         "w": 12,
-        "h": 8,
-        "x": 12,
-        "y": 0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "binance-prometheus"
+        "h": 5
       },
       "targets": [
         {
-          "expr": "binance_snapshot_age_seconds",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 3,
-      "title": "Lignes de l’export, par table",
-      "gridPos": {
-        "w": 12,
-        "h": 8,
-        "x": 0,
-        "y": 8
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "binance-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "binance_snapshot_rows",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 4,
-      "title": "Âge de la dernière bougie directe",
-      "gridPos": {
-        "w": 12,
-        "h": 8,
-        "x": 12,
-        "y": 8
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "binance-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "binance_live_candle_age_seconds",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 5,
-      "type": "timeseries",
-      "title": "État des requêtes (si heartbeat récent)",
-      "gridPos": {
-        "w": 12,
-        "h": 8,
-        "x": 0,
-        "y": 16
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "binance-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "binance_stream_active and on() (binance_stream_health_age_seconds < 60)",
-          "refId": "A"
+          "expr": "binance_stream_job_active and on() (binance_stream_status_age_seconds < 120)",
+          "legendFormat": "{{query}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "noValue": "Indisponible"
+          "noValue": "Pas encore de mesure",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Actif",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "Arrêté",
+                  "color": "red"
+                }
+              }
+            }
+          ]
         },
         "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "colorMode": "value"
       }
     },
     {
-      "id": 6,
-      "type": "timeseries",
-      "title": "Débit d’entrée Spark (lignes/s)",
+      "id": 2,
+      "title": "Dernier signe de vie de Spark",
+      "description": "Âge du dernier état publié par le pipeline. Au-delà de deux minutes, il ne répond plus.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
       "gridPos": {
-        "w": 12,
-        "h": 8,
         "x": 12,
-        "y": 16
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "binance-prometheus"
+        "y": 0,
+        "w": 6,
+        "h": 5
       },
       "targets": [
         {
-          "expr": "binance_stream_input_rows_per_second and on() (binance_stream_health_age_seconds < 60)",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "Indisponible"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 7,
-      "type": "timeseries",
-      "title": "Durée du micro-batch (ms)",
-      "gridPos": {
-        "w": 12,
-        "h": 8,
-        "x": 0,
-        "y": 24
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "binance-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "binance_stream_batch_duration_ms and on() (binance_stream_health_age_seconds < 60)",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ms",
-          "noValue": "Indisponible"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 8,
-      "type": "timeseries",
-      "title": "Événements écartés par watermark (dernier batch)",
-      "gridPos": {
-        "w": 12,
-        "h": 8,
-        "x": 12,
-        "y": 24
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "binance-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "binance_stream_late_rows and on() (binance_stream_health_age_seconds < 60)",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "Indisponible"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 9,
-      "type": "timeseries",
-      "title": "Âge du heartbeat Spark",
-      "gridPos": {
-        "w": 12,
-        "h": 8,
-        "x": 0,
-        "y": 32
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "binance-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "binance_stream_health_age_seconds",
-          "refId": "A"
+          "expr": "binance_stream_status_age_seconds",
+          "legendFormat": "âge",
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "s",
-          "noValue": "Indisponible"
+          "noValue": "Pas encore de mesure",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 120
+              }
+            ]
+          }
         },
         "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Redémarrages du flux (24 h)",
+      "description": "Nombre de changements de l’heure de démarrage du pipeline.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "expr": "changes(binance_stream_started_timestamp_seconds[24h])",
+          "legendFormat": "redémarrages",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Pas encore de mesure",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Débit reçu (lignes/s)",
+      "description": "Lignes lues par seconde et par étape. Le débit suit l’activité du marché.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "binance_stream_input_rows_per_second{query!=\"\"}",
+          "legendFormat": "{{query}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Pas encore de mesure",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Durée des micro-batchs",
+      "description": "Temps de traitement du dernier micro-batch de chaque étape.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "binance_stream_batch_seconds{query!=\"\"}",
+          "legendFormat": "{{query}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Pas encore de mesure",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Latence : clôture de la bougie → résultat",
+      "description": "Inclut les deux minutes de watermark réservées aux transactions tardives.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "binance_live_scoring_latency_seconds",
+          "legendFormat": "anomalies {{symbol}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        },
+        {
+          "expr": "binance_live_forecast_latency_seconds",
+          "legendFormat": "risque {{symbol}}",
+          "refId": "B",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Pas encore de mesure",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Messages Kafka en attente",
+      "description": "Écart entre le dernier message reçu par Kafka et le dernier lu par Spark.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "binance_stream_kafka_messages_behind{query!=\"\"}",
+          "legendFormat": "{{query}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Pas encore de mesure",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Erreurs : enregistrements isolés",
+      "description": "Transactions, messages ou bougies non conformes, conservés en quarantaine.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "expr": "binance_quarantined_records",
+          "legendFormat": "{{kind}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Pas encore de mesure"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 9,
+      "title": "Transactions trop tardives (dernier batch)",
+      "description": "Arrivées après le watermark, donc absentes de la bougie déjà clôturée.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "expr": "binance_stream_late_rows{query!=\"\"}",
+          "legendFormat": "{{query}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Pas encore de mesure",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 10,
+      "title": "Âge de la dernière bougie",
+      "description": "Temps écoulé depuis la clôture de la dernière bougie disponible.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "binance_live_candle_age_seconds",
+          "legendFormat": "{{symbol}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Pas encore de mesure",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "Âge de l’export des tableaux de bord",
+      "description": "Au-delà de cinq minutes, le rafraîchissement ne suit plus.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 26,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "binance_snapshot_age_seconds",
+          "legendFormat": "export",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Pas encore de mesure",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
       }
     }
   ]

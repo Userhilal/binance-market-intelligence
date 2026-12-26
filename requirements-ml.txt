@@ -1,5 +1,6 @@
-numpy==2.2.6
-pandas==2.2.3
-scipy==1.15.3
-scikit-learn==1.7.1
-joblib==1.5.1
+# Install inside the Spark container before running Phase 5.
+numpy>=2.1,<3
+pandas>=2.2,<4
+scipy>=1.15,<2
+scikit-learn==1.7.1  # Version of the saved Phase 5 model artifacts
+joblib>=1.4,<2

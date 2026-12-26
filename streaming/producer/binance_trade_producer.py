@@ -23,6 +23,7 @@ from websockets.exceptions import WebSocketException
 ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
 from streaming.common.trade_event import normalize_trade_event  # noqa: E402
+from streaming.producer import gap_fill  # noqa: E402
 
 LOG = logging.getLogger("binance_trade_producer")
 
@@ -71,7 +72,7 @@ def configure_logging() -> None:
     )
 
 
-def validate_topic(bootstrap_servers: str, topic: str) -> None:
+def validate_topic(bootstrap_servers: str, topic: str) -> list[int]:
     admin = AdminClient(
         {
             "bootstrap.servers": bootstrap_servers,
@@ -92,6 +93,7 @@ def validate_topic(bootstrap_servers: str, topic: str) -> None:
         topic,
         len(topic_metadata.partitions),
     )
+    return sorted(topic_metadata.partitions)
 
 
 async def run() -> int:
@@ -110,7 +112,7 @@ async def run() -> int:
     if args.max_messages < 0 or args.log_every < 1:
         raise ValueError("--max-messages must be >= 0 and --log-every must be >= 1")
 
-    validate_topic(bootstrap_servers, topic)
+    partitions = validate_topic(bootstrap_servers, topic)
 
     streams = "/".join(f"{symbol.lower()}@trade" for symbol in symbols)
     websocket_url = f"{base_url.rstrip('/')}/stream?streams={streams}"
@@ -156,6 +158,33 @@ async def run() -> int:
                 message.offset(),
             )
 
+    last_ids = {symbol: trade_id for symbol, trade_id in gap_fill.last_published_ids(
+        bootstrap_servers, topic, partitions).items() if symbol in symbols}
+
+    def publish(event: dict[str, Any]) -> None:
+        payload = json.dumps(event, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        while True:
+            try:
+                producer.produce(topic=topic, key=event["symbol"].encode("utf-8"),
+                                 value=payload, on_delivery=on_delivery)
+                break
+            except BufferError:
+                producer.poll(0.5)
+        state["enqueued"] += 1
+        last_ids[event["symbol"]] = event["trade_id"]
+        producer.poll(0)
+
+    async def fill(reason: str, fetch: Any, *fetch_args: Any) -> None:
+        try:
+            missed = await asyncio.to_thread(fetch, *fetch_args)
+        except (OSError, ValueError, KeyError) as exc:
+            LOG.error("Gap not recovered (%s): %s", reason, exc)
+            return
+        for item in missed:
+            publish(item)
+        if missed:
+            LOG.info("Recovered %d missed trades (%s)", len(missed), reason)
+
     reconnect_delay = 1.0
     LOG.info(
         "Starting Binance stream | symbols=%s | topic=%s | broker=%s",
@@ -179,6 +208,8 @@ async def run() -> int:
                 ) as websocket:
                     LOG.info("Connected to Binance Spot WebSocket")
                     reconnect_delay = 1.0
+                    # Live events queue in the socket meanwhile; known IDs are skipped below.
+                    await fill("reconnection", gap_fill.recover, dict(last_ids))
 
                     while not stop_event.is_set():
                         try:
@@ -200,26 +231,14 @@ async def run() -> int:
                         if event is None:
                             continue
 
-                        payload = json.dumps(
-                            event,
-                            ensure_ascii=False,
-                            separators=(",", ":"),
-                        ).encode("utf-8")
-                        key = event["symbol"].encode("utf-8")
-
-                        while True:
-                            try:
-                                producer.produce(
-                                    topic=topic,
-                                    key=key,
-                                    value=payload,
-                                    on_delivery=on_delivery,
-                                )
-                                state["enqueued"] += 1
-                                producer.poll(0)
-                                break
-                            except BufferError:
-                                producer.poll(0.5)
+                        last_id = last_ids.get(event["symbol"])
+                        if last_id is not None:
+                            if event["trade_id"] <= last_id:
+                                continue  # Already published by the recovery above.
+                            if event["trade_id"] > last_id + 1:
+                                await fill("ID jump", gap_fill.missing_trades,
+                                           event["symbol"], last_id, event["trade_id"])
+                        publish(event)
 
                         if args.max_messages and state["enqueued"] >= args.max_messages:
                             LOG.info("Reached --max-messages=%d", args.max_messages)

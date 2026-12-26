@@ -1,44 +1,17 @@
 """Shared feature contract for the real-time Phase 6 scorer.
 
-The order and transforms must remain identical to Phase 4/5.
+The variables, their order and transforms come from the one contract that the
+historical build and both training jobs use.
 """
 from __future__ import annotations
 
 import math
 from typing import Mapping
 
-BASE_FEATURES = [
-    "log_return_1m",
-    "abs_log_return",
-    "volume_change_1m",
-    "trades_change_1m",
-    "taker_buy_ratio",
-    "hour_sin",
-    "hour_cos",
-    "volatility_5m",
-    "volatility_15m",
-    "volatility_60m",
-    "return_zscore_60m",
-    "volume_zscore_5m",
-    "volume_zscore_15m",
-    "volume_zscore_60m",
-    "trades_zscore_5m",
-    "trades_zscore_15m",
-    "trades_zscore_60m",
-]
-ML_FEATURES = [f"ml__{name}" for name in BASE_FEATURES]
-SIGNED_LOG_FEATURES = {
-    "volume_change_1m",
-    "trades_change_1m",
-    "return_zscore_60m",
-    "volume_zscore_5m",
-    "volume_zscore_15m",
-    "volume_zscore_60m",
-    "trades_zscore_5m",
-    "trades_zscore_15m",
-    "trades_zscore_60m",
-}
-WINDOWS = (5, 15, 60)
+from machine_learning.features.contract import (  # noqa: F401 (re-exported)
+    FEATURES as BASE_FEATURES, ML_FEATURES, SIGNED_LOG_FEATURES, WINDOWS,
+)
+
 SUPPORTED_SYMBOLS = ("BTCUSDT", "ETHUSDT")
 
 
