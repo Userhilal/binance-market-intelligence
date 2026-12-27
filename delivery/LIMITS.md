@@ -15,6 +15,7 @@ Version du 27 décembre 2026 (21 variables, modèles `return-1pct-v2`). Les rés
 ## Temps réel
 
 - **Une prévision arrive environ 2 min 40 après la clôture de la minute**, dont deux minutes d’attente volontaire des transactions en retard. Il reste donc environ deux minutes de préavis sur cinq.
+- **Un second calcul Spark à côté du direct le ralentit.** Mesuré le 27 décembre avec trois suites de tests lancées pendant la collecte : aucune transaction perdue, mais des prévisions publiées trop tard pendant plusieurs minutes (4 contrôles périodiques en échec sur 15), puis retour à la normale environ deux minutes après la fin des tests. Les tableaux affichaient bien « EN RETARD ». Ne rien lancer de lourd pendant la démonstration.
 - **La veille du PC arrête la collecte.** Au retour, le producteur rattrape jusqu’à 100 000 transactions par marché. Au-delà, le trou reste visible et n’est jamais comblé par une estimation.
 - **Une coupure de Spark plus longue que la conservation de Kafka** (24 heures, 1 Gio par partition) n’a pas été testée.
 - **Alertes Kafka livrées au moins une fois.** Après une reprise, une alerte peut être réémise avec le même `alert_id` : un consommateur doit dédoublonner sur cette clé. Dans Delta, Silver et Gold restent uniques.

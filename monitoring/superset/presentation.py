@@ -96,7 +96,7 @@ def filters(observations, overview, detail, fixed):
     common = dict(type='NATIVE_FILTER', cascadeParentIds=[])
     return [
         dict(common, id='NATIVE_FILTER-MARCHE', name='Marché détaillé', filterType='filter_select',
-             description='S’applique à l’onglet « Analyse détaillée »',
+             description='S’applique à l’onglet « Analyse détaillée ». Cliquer BTCUSDT ou ETHUSDT dans la liste, sans taper, puis Appliquer.',
              targets=[dict(datasetId=observations, column=dict(name='symbol'))],
              defaultDataMask=dict(extraFormData=dict(filters=[dict(col='symbol', op='IN', val=[SYMBOLS[0]])]),
                                   filterState=dict(value=[SYMBOLS[0]], label=SYMBOLS[0]), ownState={}),
@@ -143,7 +143,7 @@ def layout(title, status_chart, charts, extra, help_text):
     overview, detail = 'TAB-OVERVIEW', 'TAB-DETAIL'
     tab(overview, 'Vue d’ensemble')
     row(overview, 'ROW-CARTES', [extra['cards']], 37)
-    row(overview, 'ROW-LIVE-STATE', [status_chart], 27)
+    row(overview, 'ROW-LIVE-STATE', [status_chart], 31)
     header(overview, 'HEADER-MARCHE', 'Marché · prix et volumes')
     row(overview, 'ROW-PRIX', [charts[(s, 'close_usdt')] for s in SYMBOLS], 44)
     row(overview, 'ROW-VOLUME', [charts[(s, 'base_volume')] for s in SYMBOLS], 40)

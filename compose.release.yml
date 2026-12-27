@@ -34,9 +34,10 @@
           "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:19092 --list >/dev/null"
         ],
         "timeout": "15s",
-        "interval": "30s",
+        "interval": "180s",
+        "start_interval": "5s",
         "retries": 5,
-        "start_period": "30s"
+        "start_period": "120s"
       },
       "image": "apache/kafka@sha256:3f7b939115cd4872e9cee9369d80bd69712fde55f9902f46d793f64848dedc75",
       "mem_limit": "1073741824",
