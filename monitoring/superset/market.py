@@ -8,6 +8,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 SYMBOLS = ("BTCUSDT", "ETHUSDT")
+CANDLE_MEASURES = (("close", "close_usdt"), ("base_volume", "base_volume"), ("open", "open_usdt"),
+                   ("high", "high_usdt"), ("low", "low_usdt"), ("trade_count", "trade_count"))
+SCORE_MEASURES = (("iforest_score", "iforest_score"), ("kmeans_distance_score", "kmeans_score"))
+ALERT_HEADERS = ("event_utc", "symbol", "close", "sources", "severity", "iforest_score", "kmeans_score")
 ORIGINS = {"historical_exchange", "historical_replay", "historical_holdout",
            "live_stream", "historical_bootstrap", "exchange_backfill"}
 HEADERS = ("event_utc", "symbol", "data_origin", "measure", "value", "target_kind", "export_utc")
@@ -31,6 +35,8 @@ def observations(snapshot, allow_empty=False):
     generated = utc(snapshot["generated_at"])
     default_target = (snapshot.get("metrics") or {}).get("target_kind", "realized-p90")
     points = {}
+    thresholds = snapshot.get("detector_thresholds") or {}
+    decision = (snapshot.get("metrics") or {}).get("prediction_threshold_selected_on_validation")
     for table in ("candles", "scores", "alerts", "holdout", "forecasts", "issued", "outcomes"):
         for row in (snapshot.get(table) or {}).get("rows", []):
             symbol, origin = row["symbol"], row["data_origin"]
@@ -38,9 +44,13 @@ def observations(snapshot, allow_empty=False):
                 raise ValueError(f"Unexpected market or origin {symbol!r}, {origin!r}")
             when, target = row["open_time"], ""
             if table == "candles":
-                values = {"close_usdt": row["close"], "base_volume": row["base_volume"]}
+                values = {measure: row[field] for field, measure in CANDLE_MEASURES if row.get(field) is not None}
             elif table in ("scores", "alerts"):
                 values = {"anomaly": 1 if table == "alerts" else row["anomaly_alert"]}
+                if table == "scores":
+                    values |= {measure: row[field] for field, measure in SCORE_MEASURES if row.get(field) is not None}
+                    if origin == "live_stream":
+                        values |= thresholds.get(symbol, {})
             elif table == "outcomes":
                 when = row["outcome_due_at"]
                 target = row["target_kind"]
@@ -54,6 +64,8 @@ def observations(snapshot, allow_empty=False):
                 values = ({"probability_5m_issued": row["probability_high_volatility"]} if table == "issued" else
                           {"probability_5m": row["probability_high_volatility"],
                            "risk_5m": row["predict_high_volatility"]})
+                if table == "issued" and decision is not None:
+                    values["risk_threshold"] = decision
             for measure, value in values.items():
                 key = (utc(when), symbol, origin, measure)
                 if not math.isfinite(value) or value < 0 or (measure.startswith("probability_5m") and value > 1):
@@ -81,7 +93,21 @@ def export(snapshot, destination, allow_empty=False):
         writer.writerow(HEADERS)
         writer.writerows(rows)
     pending.replace(destination)
+    alerts(json.loads(snapshot.read_text(encoding="utf-8")), destination.with_name("alerts.csv"))
     return len(rows)
+
+
+def alerts(snapshot, destination):
+    """Live alerts only, with the detectors that raised them."""
+    pending = destination.with_suffix(".csv.tmp")
+    with pending.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow(ALERT_HEADERS)
+        for row in (snapshot.get("alerts") or {}).get("rows", []):
+            if row["data_origin"] == "live_stream":
+                writer.writerow([utc(row["open_time"]), row["symbol"], row["close"], row["alert_sources"],
+                                 row["alert_severity"], row.get("iforest_score"), row.get("kmeans_distance_score")])
+    pending.replace(destination)
 
 
 def status(snapshot, destination, collection, folder):

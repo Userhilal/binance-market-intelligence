@@ -15,7 +15,9 @@ from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from monitoring.superset import presentation
 from monitoring.superset.market import PANELS, SYMBOLS, create_dashboard
+from monitoring.superset.presentation import layout
 
 DATABASE = 'Binance Market Windows (read only)'
 DASHBOARD = 'Binance Market Intelligence — Surveillance du marché'
@@ -57,7 +59,7 @@ def label_colours():
         colours.update({f'{name} · direct': main, f'{name} · encore valide': main,
                         f'{name} · complété par REST': tint, f'{name} · historique émis': tint,
                         f'{name} · autre provenance': '#8A8F98'})
-    return colours
+    return colours | presentation.SCORE_COLOURS
 
 
 # measure -> title, chart type, metric label, number format, extra options
@@ -104,45 +106,9 @@ def live_chart(dataset, symbol, measure):
     return f"{name} · {title.format(unit=name)}", viz, params
 
 
-def layout(status_chart, charts, help_text):
-    """Header, summary, market, detection, forecast; uniform widths and heights."""
-    root, grid = 'ROOT_ID', 'GRID_ID'
-    items = {'DASHBOARD_VERSION_KEY': 'v2', root: dict(id=root, type='ROOT', children=[grid]),
-             grid: dict(id=grid, type='GRID', parents=[root], children=[]),
-             'HEADER_ID': dict(id='HEADER_ID', type='HEADER', meta=dict(text=DASHBOARD))}
-
-    def add(key, kind, meta, children=()):
-        items[key] = dict(id=key, type=kind, parents=[root, grid], children=list(children), meta=meta)
-        items[grid]['children'].append(key)
-
-    def row(key, tiles, height):
-        cells = []
-        for chart_id, name in tiles:
-            cell = f'CHART-{chart_id}'
-            items[cell] = dict(id=cell, type='CHART', parents=[root, grid, key], children=[],
-                               meta=dict(chartId=chart_id, sliceName=name, width=12 // len(tiles), height=height))
-            cells.append(cell)
-        add(key, 'ROW', dict(background='BACKGROUND_TRANSPARENT'), cells)
-
-    def header(key, text):
-        add(key, 'HEADER', dict(text=text, headerSize='MEDIUM_HEADER', background='BACKGROUND_TRANSPARENT'))
-
-    add('MARKDOWN-LIVE-STATUS', 'MARKDOWN', dict(code=help_text, width=12, height=12))
-    header('HEADER-SYNTHESE', 'Synthèse')
-    row('ROW-LIVE-STATE', [status_chart], 32)
-    header('HEADER-MARCHE', 'Marché · prix et volumes')
-    row('ROW-PRIX', [charts[(s, 'close_usdt')] for s in SYMBOLS], 44)
-    row('ROW-VOLUME', [charts[(s, 'base_volume')] for s in SYMBOLS], 40)
-    header('HEADER-DETECTION', 'Détection · anomalies observées')
-    row('ROW-ANOMALIE', [charts[(s, 'anomaly')] for s in SYMBOLS], 30)
-    header('HEADER-PREVISION', 'Prévision · risque de mouvement absolu ≥ 1 % à cinq minutes')
-    row('ROW-RISQUE', [charts[(s, 'probability_5m')] for s in SYMBOLS], 44)
-    return items
-
-
 def help_text(grafana_port):
     return ("**Suivi en direct de BTC/USDT et ETH/USDT (Binance)** : prix, volumes, anomalies observées et risque estimé "
-            "d'un mouvement d'au moins 1 % dans les cinq minutes. Heures **UTC** · dernière heure glissante · "
+            "d'un mouvement d'au moins 1 % dans les cinq minutes. Heures **UTC** · période réglable en haut (une heure par défaut) · "
             "actualisation toutes les 30 s · aucun conseil ni ordre de trading.\n\n"
             "<details><summary>Aide à la lecture</summary>\n\n"
             "- **État** : 🟢 données récentes (bougie clôturée depuis moins de 5 min) · 🟠 retard · "
@@ -270,12 +236,15 @@ def main():
         if dashboard is None or len(found) < len(keys):
             create_dashboard(market_request, dataset)
 
-        status_dataset = next((x['id'] for x in datasets if x['table_name'] == 'live_status'
-                               and x.get('schema') == 'market' and x['database']['id'] == database), None)
-        if status_dataset is None:
-            status_dataset = request('POST', 'dataset/', database=database, schema='market', table_name='live_status')['id']
-        else:
-            request('PUT', f'dataset/{status_dataset}/refresh')
+        def view_dataset(table):
+            known = next((x['id'] for x in datasets if x['table_name'] == table
+                          and x.get('schema') == 'market' and x['database']['id'] == database), None)
+            if known is None:
+                return request('POST', 'dataset/', database=database, schema='market', table_name=table)['id']
+            request('PUT', f'dataset/{known}/refresh')
+            return known
+
+        status_dataset = view_dataset('live_status')
         label_columns(status_dataset, STATUS_LABELS)
         status_params = json.dumps(dict(
             datasource=f'{status_dataset}__table', viz_type='table', query_mode='raw', all_columns=list(STATUS_LABELS),
@@ -295,12 +264,28 @@ def main():
             request('PUT', f'chart/{chart_id}', slice_name=name, viz_type=viz, params=json.dumps(params), cache_timeout=-1)
             charts[key] = (chart_id, name)
 
+        views = {table: view_dataset(table) for table in ('summary_cards', 'candle_chart', 'recent_alerts')}
+        label_columns(views['recent_alerts'], presentation.ALERT_LABELS)
+        extra = {}
+        for key, (name, source, viz, params) in presentation.extra_charts(dataset, views).items():
+            body = dict(slice_name=name, viz_type=viz, params=json.dumps(params), cache_timeout=-1)
+            chart_id = names.get(name)
+            if chart_id is None:
+                chart_id = request('POST', 'chart/', datasource_id=source, datasource_type='table', dashboards=[dashboard], **body)['id']
+            else:
+                request('PUT', f'chart/{chart_id}', **body)
+            extra[key] = (chart_id, name)
+        overview = {status_chart, extra['cards'][0], *(i for i, _ in charts.values())}
+        detail_ids = {i for key, (i, _) in extra.items() if key != 'cards'}
+        fixed = {status_chart, extra['cards'][0], extra['candles'][0]}
+
         detail = request('GET', f'dashboard/{dashboard}')['result']
         metadata = json.loads(detail.get('json_metadata') or '{}')
         metadata.update(refresh_frequency=30, color_scheme='supersetColors', label_colors=label_colours(),
-                        cross_filters_enabled=False)
-        request('PUT', f'dashboard/{dashboard}', dashboard_title=DASHBOARD, json_metadata=json.dumps(metadata),
-                position_json=json.dumps(layout((status_chart, STATUS_CHART), charts,
+                        cross_filters_enabled=False, show_native_filters=True, filter_bar_orientation='HORIZONTAL',
+                        native_filter_configuration=presentation.filters(dataset, overview, detail_ids, fixed))
+        request('PUT', f'dashboard/{dashboard}', dashboard_title=DASHBOARD, published=True, css=presentation.CSS, json_metadata=json.dumps(metadata),
+                position_json=json.dumps(layout(DASHBOARD, (status_chart, STATUS_CHART), charts, extra,
                                                 help_text(int(values.get('BMI_GRAFANA_PORT', '3000'))))))
 
         history = next((x['id'] for x in dashboards if x['dashboard_title'] in (HISTORY, OLD_HISTORY)), None)
@@ -325,7 +310,7 @@ def main():
                     request('PUT', f"chart/{item['id']}", params=json.dumps(params))
         result = dict(database_id=database, dataset_id=dataset, dashboard_id=dashboard, history_dashboard_id=history,
                       status_chart_id=status_chart, chart_ids=sorted(i for i, _ in charts.values()),
-                      chart_count=len(charts), temporal_column='event_utc',
+                      chart_count=len(charts), detail_chart_ids=sorted(i for i, _ in extra.values()), temporal_column='event_utc',
                       configured_live_time_range=LIVE_TIME_RANGE,
                       value_column_type=columns['value'].get('type'),
                       database_role='market_reader', dashboard_url=f'{base}/superset/dashboard/{dashboard}/',

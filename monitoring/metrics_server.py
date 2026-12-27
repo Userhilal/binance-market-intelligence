@@ -55,6 +55,22 @@ def model_metrics(report, now):
     return lines
 
 
+def resource_metrics(report, now):
+    """CPU, memory and disk sampled every minute by delivery/manage.py."""
+    if not report:
+        return []
+    age = max(0.0, now - timestamp(report["timestamp"]))
+    lines = line("resources_age_seconds", age)
+    if age > 180:
+        return lines  # an old sample says nothing about the present load
+    lines += line("disk_free_bytes", report.get("free_disk_bytes"))
+    for name, use in report["containers"].items():
+        lines += line("container_cpu_percent", use["cpu_percent"], service=name)
+        lines += line("container_memory_mib", use["memory_mib"], service=name)
+        lines += line("container_memory_ratio", use["memory_mib"] / use["memory_limit_mib"], service=name)
+    return lines
+
+
 def stream_metrics(path, now):
     if not path.is_file():
         return []
@@ -70,11 +86,15 @@ def stream_metrics(path, now):
         active = health.get("state") == "running" and status.get("active") is True
         lines.append(f'binance_stream_active{{query={label}}} {float(active)}')
         for field, metric in (("rows_per_second", "input_rows_per_second"),
+                              ("processed_rows_per_second", "processed_rows_per_second"),
                               ("batch_ms", "batch_duration_ms"), ("late_rows", "late_rows"),
                               ("kafka_messages_behind", "kafka_messages_behind")):
             value = status.get(field)
             if value is not None and math.isfinite(float(value)):
                 lines.append(f'binance_stream_{metric}{{query={label}}} {float(value)}')
+        if status.get("watermark") and not status["watermark"].startswith("1970"):
+            lines.append(f'binance_stream_watermark_delay_seconds{{query={label}}} '
+                         f'{max(0.0, now-timestamp(status["watermark"]))}')
     return lines
 
 
@@ -90,12 +110,15 @@ def text_metrics(path=PATH, now=None):
             f"binance_producer_running {int(producer.get('state') == 'running' and producer_age <= 15)}",
             f"binance_producer_explicitly_stopped {int(producer.get('state') == 'stopped')}",
         ])
-        for key in ("enqueued", "delivered", "failed"):
+        for key in ("enqueued", "delivered", "failed", "retried"):
             value = producer.get("counters", {}).get(key)
             if value is not None:
                 health_lines.append(f'binance_producer_messages{{status="{key}"}} {int(value)}')
         if producer.get("websocket"):
             health_lines.extend(line("producer_recovered_trades", producer.get("recovered_trades")))
+            health_lines.extend(line("producer_reconnections", producer.get("reconnections")))
+            if producer.get("last_trade_utc"):
+                health_lines.extend(line("last_trade_age_seconds", max(0.0, now-timestamp(producer["last_trade_utc"]))))
             health_lines.append(f"binance_websocket_connected {int(producer['websocket'] == 'connected' and producer_age <= 15)}")
     context_file = path.with_name("context-health.json")
     if context_file.is_file():
@@ -105,6 +128,7 @@ def text_metrics(path=PATH, now=None):
         if context.get("last_success_utc"):
             health_lines.append(f"binance_context_age_seconds {max(0.0, now-timestamp(context['last_success_utc']))}")
     health_lines.extend(model_metrics(load_optional(path.with_name("model-monitoring.json")), now))
+    health_lines.extend(resource_metrics(load_optional(path.with_name("resources.json")), now))
     if not path.is_file():
         return "\n".join(["binance_snapshot_available 0", *health_lines]) + "\n"
     data = json.loads(path.read_text(encoding="utf-8"))

@@ -109,3 +109,7 @@ monitoring/live-cycle-timing.json
 monitoring/live-cycle-timing.pending
 monitoring/context-health.json
 monitoring/context-health.tmp
+monitoring/resources.json
+monitoring/resources.json.pending
+monitoring/superset/output/alerts.csv
+.venv-*/

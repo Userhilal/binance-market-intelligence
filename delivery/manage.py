@@ -68,7 +68,8 @@ def configure(args):
     existing=capture(['docker','volume','ls','--filter',f'label=com.docker.compose.project={name}','-q'])
     if existing:raise ValueError('This namespace already owns volumes but no local state exists; preserved. Choose another namespace.')
     LOCAL.mkdir(exist_ok=True);EVIDENCE.mkdir(exist_ok=True)
-    env=[f'BMI_PROJECT_NAME={name}']+[f'BMI_{key}_PORT={value}' for key,value in ports.items()]
+    # An explicit private range: Docker's automatic ones run out on a machine with many projects.
+    env=[f'BMI_PROJECT_NAME={name}',f'BMI_SUBNET=10.213.{base//10%256}.0/24']+[f'BMI_{key}_PORT={value}' for key,value in ports.items()]
     env += [key+'='+secrets.token_hex(32) for key in ('MARKET_DB_PASSWORD','MARKET_READER_PASSWORD','SUPERSET_ADMIN_PASSWORD','SUPERSET_SECRET_KEY')]
     (LOCAL/'.env').write_text('\n'.join(env)+'\n',encoding='utf-8')
     (LOCAL/'producer.env').write_text(f'KAFKA_BOOTSTRAP_SERVERS=127.0.0.1:{ports["KAFKA"]}\nKAFKA_TOPIC_REALTIME=binance.trades.realtime.v1\nBINANCE_SYMBOLS=BTCUSDT,ETHUSDT\nBINANCE_WS_BASE_URL=wss://stream.binance.com:443\n',encoding='utf-8')
@@ -129,6 +130,7 @@ def start():
     # The status view must exist before Superset registers it.
     previous=(read_json(LOCAL/'live-session.json') or {}).get('state')
     publish_status(previous if previous in ('interrupted','failed') else 'stopped')
+    psql('market-views','views.sql')
     dc('build-superset','build','superset')
     dc('init-superset','run','--rm','-T','superset','sh','-c','superset db upgrade && python /app/pythonpath/release_init.py && superset init')
     dc('start-ui','up','-d','superset','binance-exporter','prometheus','grafana')
@@ -143,6 +145,18 @@ def paths(checkpoints=False):
         for flag,path in [('bronze','binance_trades_realtime_v3'),('silver','binance_silver_realtime_v3'),('gold','binance_gold_realtime_v3')]:result+=['--'+flag+'-checkpoint',LAKE+'/checkpoints/'+path]
         result+=['--gold-features-path',LAKE+'/gold/binance_features_1m_v3','--historical-feature-path',LAKE+'/gold/market_features','--health-file',WORK+'/monitoring/stream-health.json','--disable-sql-codegen','--recovery-file',WORK+'/data/raw/recovery.jsonl']
     return result
+
+def resource_sample(rows,free_disk):
+    """Real use of this project's containers, for the technical dashboard."""
+    def mebibytes(text):
+        number,unit=re.fullmatch(r'([0-9.]+)([A-Za-z]+)',text.strip()).groups()
+        return float(number)*{'B':1/1024**2,'KiB':1/1024,'MiB':1,'GiB':1024}[unit]
+    containers={}
+    for row in rows:
+        if not row['Name'].startswith(STATE['project']+'-'):continue
+        used,limit=map(mebibytes,row['MemUsage'].split('/'))
+        containers[row['Name'][len(STATE['project'])+1:].rsplit('-',1)[0]]=dict(cpu_percent=float(row['CPUPerc'].rstrip('%')),memory_mib=round(used,1),memory_limit_mib=round(limit,1))
+    return dict(timestamp=utc(),containers=containers,free_disk_bytes=free_disk)
 
 def recover(label):host(label,'ingestion/batch/recover_minutes.py','--minutes','1200')
 
@@ -368,8 +382,10 @@ def demo(args):
                 next_stats=time.monotonic()+60
                 try:
                     result=capture(['docker','stats','--no-stream','--format','{{json .}}'])
-                    with (events/'docker-stats.jsonl').open('a',encoding='utf-8') as out:out.write(json.dumps(dict(timestamp=utc(),containers=[json.loads(x) for x in result.splitlines()]))+'\n')
-                except (subprocess.CalledProcessError,OSError,ValueError) as error:print(utc(),'Resource sample skipped:',error,flush=True)
+                    sample=[json.loads(x) for x in result.splitlines()]
+                    with (events/'docker-stats.jsonl').open('a',encoding='utf-8') as out:out.write(json.dumps(dict(timestamp=utc(),containers=sample))+'\n')
+                    save(ROOT/'monitoring/resources.json',resource_sample(sample,shutil.disk_usage(ROOT).free))
+                except (subprocess.CalledProcessError,OSError,ValueError,KeyError,AttributeError) as error:print(utc(),'Resource sample skipped:',error,flush=True)
                 print(utc(),'Live observation remaining seconds:','continuous' if continuous else max(0,round(end-now)),flush=True)
             time.sleep(2)
         if producer.returncode:raise RuntimeError('WebSocket producer failed; inspect producer.log')

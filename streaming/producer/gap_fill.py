@@ -7,6 +7,7 @@ a gap that cannot be recovered completely stays a gap.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import time
@@ -25,8 +26,8 @@ PAGE = 1000
 MAX_GAP_TRADES = 100_000
 
 
-def fetch_page(symbol: str, from_id: int) -> list[dict[str, Any]]:
-    url = f"{REST_URL}?symbol={symbol}&fromId={from_id}&limit={PAGE}"
+def _get(query: str) -> list[dict[str, Any]]:
+    url = f"{REST_URL}?{query}"
     for attempt in range(5):
         try:
             with urllib.request.urlopen(url, timeout=15) as response:
@@ -35,11 +36,19 @@ def fetch_page(symbol: str, from_id: int) -> list[dict[str, Any]]:
             # Never insist after a rate-limit answer.
             if exc.code in (403, 418, 429, 451) or attempt == 4:
                 raise
-        except OSError:
+        except (OSError, http.client.HTTPException):
             if attempt == 4:
                 raise
         time.sleep(2 ** attempt)
     raise AssertionError("unreachable")
+
+
+def fetch_page(symbol: str, from_id: int) -> list[dict[str, Any]]:
+    return _get(f"symbol={symbol}&fromId={from_id}&limit={PAGE}")
+
+
+def latest_id(symbol: str) -> int:
+    return int(_get(f"symbol={symbol}&limit=1")[-1]["id"])
 
 
 def missing_trades(
@@ -47,8 +56,13 @@ def missing_trades(
     after_id: int,
     before_id: int | None = None,
     fetch: Callable[[str, int], list[dict[str, Any]]] = fetch_page,
+    latest: Callable[[str], int] = latest_id,
 ) -> list[dict[str, Any]]:
     """Return every trade with after_id < id < before_id (or up to the latest)."""
+    # Measure the gap first: a hopeless one must not spend 100 requests per market.
+    missing = (latest(symbol) if before_id is None else before_id - 1) - after_id
+    if missing > MAX_GAP_TRADES:
+        raise ValueError(f"{symbol}: {missing} missing trades, above the limit of {MAX_GAP_TRADES}")
     events: list[dict[str, Any]] = []
     expected = after_id + 1
     while before_id is None or expected < before_id:
@@ -77,7 +91,11 @@ def recover(last_ids: dict[str, int]) -> list[dict[str, Any]]:
     """
     events: list[dict[str, Any]] = []
     for symbol, last_id in last_ids.items():
-        events.extend(missing_trades(symbol, last_id))
+        try:
+            events.extend(missing_trades(symbol, last_id))
+        except (OSError, ValueError, KeyError, http.client.HTTPException) as exc:
+            # One market that cannot be recovered must not discard the other.
+            LOG.error("Gap not recovered: %s", exc)
     return sorted(events, key=lambda e: (e["trade_time_ms"], e["symbol"], e["trade_id"]))
 
 
