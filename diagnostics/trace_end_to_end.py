@@ -37,6 +37,7 @@ def rows_in_container(request):
     wanted = sorted({i for v in ids.values() for i in v})
     minutes = {s: datetime.fromisoformat(m) for s, m in request["minutes"].items()}
     result = {"versions": {}, "files": {}}
+    moment = pa.timestamp("us", tz="UTC")
 
     def text(value):
         return value.isoformat() if isinstance(value, datetime) else str(value) if isinstance(value, Decimal) else value
@@ -63,11 +64,11 @@ def rows_in_container(request):
         found = []
         for name, partition in files.items():
             table = pq.ParquetFile(LAKE / path / unquote(name)).read(use_threads=False)
-            table = table.filter(pc.is_in(pc.cast(table["open_time"], "timestamp[us, tz=UTC]"),
-                                          value_set=pa.array(sorted(set(minutes.values())), "timestamp[us, tz=UTC]")))
+            table = table.filter(pc.is_in(pc.cast(table["open_time"], moment),
+                                          value_set=pa.array(sorted(set(minutes.values())), moment)))
             for row in table.to_pylist():
                 row = {**partition, **row}
-                if row["symbol"] in minutes and row["open_time"].astimezone(timezone.utc) == minutes[row["symbol"]]:
+                if row["symbol"] in minutes and utc(row["open_time"]) == minutes[row["symbol"]]:
                     found.append({k: text(v) for k, v in row.items() if not isinstance(v, (list, dict))})
         result[layer], result["versions"][layer], result["files"][layer] = found, version, len(files)
     return result

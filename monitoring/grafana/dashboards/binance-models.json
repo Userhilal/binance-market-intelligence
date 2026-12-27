@@ -18,7 +18,7 @@
         "x": 0,
         "y": 0,
         "w": 24,
-        "h": 4
+        "h": 3
       },
       "options": {
         "mode": "markdown",
@@ -36,13 +36,13 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 3,
         "w": 12,
         "h": 8
       },
       "targets": [
         {
-          "expr": "binance_live_iforest_score",
+          "expr": "binance_live_iforest_score and on(symbol) (binance_live_anomaly_age_seconds < 360)",
           "legendFormat": "{{symbol}}",
           "refId": "A",
           "instant": false,
@@ -114,13 +114,13 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 3,
         "w": 12,
         "h": 8
       },
       "targets": [
         {
-          "expr": "binance_live_kmeans_score",
+          "expr": "binance_live_kmeans_score and on(symbol) (binance_live_anomaly_age_seconds < 360)",
           "legendFormat": "{{symbol}}",
           "refId": "A",
           "instant": false,
@@ -192,7 +192,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 11,
         "w": 12,
         "h": 8
       },
@@ -236,7 +236,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 12,
+        "y": 11,
         "w": 12,
         "h": 8
       },
@@ -297,7 +297,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 19,
         "w": 24,
         "h": 10
       },
@@ -358,7 +358,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 30,
+        "y": 29,
         "w": 16,
         "h": 6
       },
@@ -401,7 +401,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 30,
+        "y": 29,
         "w": 8,
         "h": 6
       },

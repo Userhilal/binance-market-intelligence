@@ -1,0 +1,194 @@
+{
+  "verified_at_utc": "2026-12-27T21:24:10.649967+00:00",
+  "minute_utc": "2026-12-27T21:20:00+00:00",
+  "trades_observed": {
+    "BTCUSDT": 766,
+    "ETHUSDT": 412
+  },
+  "kafka_copies": 0,
+  "delta_versions": {
+    "bronze": 76,
+    "silver": 71,
+    "candles": 9,
+    "features": 8,
+    "scores": 8,
+    "forecasts": 17
+  },
+  "delta_files": {
+    "bronze": 25,
+    "silver": 11,
+    "candles": 9,
+    "features": 9,
+    "scores": 9,
+    "forecasts": 9
+  },
+  "checks": {
+    "every observed trade is in Kafka": {
+      "passed": true,
+      "detail": "1178/1178"
+    },
+    "same price, quantity, side and time in Kafka": {
+      "passed": true,
+      "detail": null
+    },
+    "candle and scores of both markets published to Superset's database": {
+      "passed": true,
+      "detail": "14/14 values"
+    },
+    "every observed trade is in Bronze": {
+      "passed": true,
+      "detail": "1178/1178"
+    },
+    "same price and quantity in Bronze": {
+      "passed": true,
+      "detail": null
+    },
+    "every observed trade is in Silver": {
+      "passed": true,
+      "detail": "1178/1178"
+    },
+    "same price and quantity in Silver": {
+      "passed": true,
+      "detail": null
+    },
+    "each trade appears once in Silver": {
+      "passed": true,
+      "detail": null
+    },
+    "BTCUSDT: one candle, one feature row, one score, one forecast": {
+      "passed": true,
+      "detail": {
+        "candles": 1,
+        "features": 1,
+        "scores": 1,
+        "forecasts": 1
+      }
+    },
+    "BTCUSDT: rebuilt candle equals the official one": {
+      "passed": true,
+      "detail": {
+        "open": 49825.04,
+        "high": 49825.04,
+        "low": 49787.5,
+        "close": 49795.3,
+        "base_volume": 7.939950000000032,
+        "trade_count": 1984
+      }
+    },
+    "BTCUSDT: 21 finite variables": {
+      "passed": true,
+      "detail": null
+    },
+    "BTCUSDT: score and probability in PostgreSQL equal Delta": {
+      "passed": true,
+      "detail": null
+    },
+    "BTCUSDT: candle close seen by Grafana": {
+      "passed": true,
+      "detail": 49795.3
+    },
+    "ETHUSDT: one candle, one feature row, one score, one forecast": {
+      "passed": true,
+      "detail": {
+        "candles": 1,
+        "features": 1,
+        "scores": 1,
+        "forecasts": 1
+      }
+    },
+    "ETHUSDT: rebuilt candle equals the official one": {
+      "passed": true,
+      "detail": {
+        "open": 1589.54,
+        "high": 1589.65,
+        "low": 1588.94,
+        "close": 1589.21,
+        "base_volume": 23.207299999999996,
+        "trade_count": 944
+      }
+    },
+    "ETHUSDT: 21 finite variables": {
+      "passed": true,
+      "detail": null
+    },
+    "ETHUSDT: score and probability in PostgreSQL equal Delta": {
+      "passed": true,
+      "detail": null
+    },
+    "ETHUSDT: candle close seen by Grafana": {
+      "passed": true,
+      "detail": 1589.21
+    }
+  },
+  "timeline": {
+    "BTCUSDT": {
+      "trade_id": 7084510015,
+      "price": "49794.50000000",
+      "quantity": "0.02000000",
+      "executed_at_binance": "2026-12-27T21:20:46.780000+00:00",
+      "kafka": {
+        "partition": 1,
+        "offset": 20408
+      },
+      "seconds_after_trade": {
+        "received": -0.3,
+        "kafka": -0.3,
+        "bronze": 3.2,
+        "silver": 14.5
+      },
+      "seconds_after_minute_closed": {
+        "gold": 151.2,
+        "score": 178.9,
+        "forecast": 159.7,
+        "superset_database": 182.6
+      },
+      "anomaly": {
+        "alert": false,
+        "iforest_score": 0.43481876919850154,
+        "kmeans_distance": 1.4441949063288329,
+        "model_version": "21v-de5e593e"
+      },
+      "risk": {
+        "probability": 0.16828574047602837,
+        "high_risk": false,
+        "model_uid": "PipelineModel_167c436ba7dc",
+        "issued_before_deadline": true
+      }
+    },
+    "ETHUSDT": {
+      "trade_id": 4621387596,
+      "price": "1589.12000000",
+      "quantity": "0.00320000",
+      "executed_at_binance": "2026-12-27T21:20:47.182000+00:00",
+      "kafka": {
+        "partition": 0,
+        "offset": 15635
+      },
+      "seconds_after_trade": {
+        "received": -0.3,
+        "kafka": -0.3,
+        "bronze": 2.8,
+        "silver": 14.1
+      },
+      "seconds_after_minute_closed": {
+        "gold": 151.2,
+        "score": 178.9,
+        "forecast": 159.7,
+        "superset_database": 182.6
+      },
+      "anomaly": {
+        "alert": false,
+        "iforest_score": 0.3956699593629165,
+        "kmeans_distance": 1.0733132679804762,
+        "model_version": "21v-14e5e0af"
+      },
+      "risk": {
+        "probability": 0.2941901291340129,
+        "high_risk": false,
+        "model_uid": "PipelineModel_167c436ba7dc",
+        "issued_before_deadline": true
+      }
+    }
+  },
+  "passed": true
+}

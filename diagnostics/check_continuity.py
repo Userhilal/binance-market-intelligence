@@ -21,7 +21,7 @@ from diagnostics.check_live_tables import SYMBOLS, read
 from tests.verify_live_stream import official_klines
 
 LAKE = Path("/home/jovyan/lakehouse")
-PAIRS = dict(open=1, high=2, low=3, close=4, base_volume=5, trade_count=8)
+PAIRS = dict(open=1, high=2, low=3, close=4, base_volume=5, trade_count=8, taker_buy_base_asset_volume=9)
 
 
 def main() -> int:
