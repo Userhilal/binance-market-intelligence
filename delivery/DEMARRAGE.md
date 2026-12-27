@@ -38,7 +38,7 @@ Install fait les opérations suivantes :
 
 - crée `.venv` ;
 - génère `.delivery/.env` avec des mots de passe aléatoires ;
-- vérifie le package ;
+- vérifie le package (archives Binance) et les modèles à 21 variables du dépôt ;
 - reconstruit les données historiques ;
 - recharge le modèle RF et rejoue son jeu de test complet ;
 - arrête ensuite les services.

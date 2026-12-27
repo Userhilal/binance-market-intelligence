@@ -1,0 +1,53 @@
+=== Features | machine_learning/features/01_build_market_features.py | 22:38:35 UTC
+expected_input_files: PASS
+expected_total_rows: PASS
+expected_symbol_rows: PASS
+unique_timestamps: PASS
+no_duplicate_timestamps: PASS
+valid_symbols: PASS
+non_null_core_values: PASS
+valid_ohlc: PASS
+non_negative_volumes: PASS
+valid_taker_buy_volumes: PASS
+minute_alignment: PASS
+expected_date_range: PASS
+DATA QUALITY STATUS: PASS
+feature_row_count: PASS
+no_duplicate_feature_keys: PASS
+no_invalid_feature_values: PASS
+Delta rows verified: 1,051,200
+delta_row_count: PASS
+Delta rows: 1,051,200
+FEATURE_ENGINEERING_STATUS: PASS
+=== Features | machine_learning/validation/01_feature_readiness_audit.py | 22:42:14 UTC
+expected_total_rows: PASS
+expected_symbols: PASS
+no_duplicate_feature_keys: PASS
+no_nan_values: PASS
+no_infinite_values: PASS
+Quality status: PASS
+FEATURE_READINESS_AUDIT_COMPLETED
+=== Features | machine_learning/validation/02_validate_zscores_and_events.py | 22:43:30 UTC
+Event checks: PASS
+PHASE4_VALIDATION_COMPLETED
+=== Anomalies | machine_learning/preparation/01_prepare_detection_dataset.py | 22:44:56 UTC
+Excluded rows: 122
+PHASE4_DATASET_PREPARATION_COMPLETED
+=== Anomalies | machine_learning/detection/01_train_evaluate_anomaly_models.py | 22:48:13 UTC
+BTCUSDT: fit=50,000, calibration=25,664, IF threshold=0.62347087, KMeans threshold=3.42987627
+ETHUSDT: fit=50,000, calibration=25,663, IF threshold=0.61578969, KMeans threshold=3.32505845
+PHASE5_TRAINING_AND_EVALUATION_COMPLETED
+=== Anomalies | machine_learning/validation/03_alert_overlap_audit.py | 22:53:30 UTC
+ALERT_OVERLAP_AUDIT_COMPLETED
+=== Anomalies | machine_learning/validation/04_monthly_score_drift_audit.py | 22:54:26 UTC
+=== Risk | machine_learning/forecast/train.py | 22:55:08 UTC
+CANDIDATE {"weights": "natural", "maxDepth": 7, "validation_pr_auc": 0.02994709544387321, "validation_f1": 0.10208816705336426}
+CANDIDATE {"weights": "balanced", "maxDepth": 7, "validation_pr_auc": 0.03368796207036671, "validation_f1": 0.10382513661202186}
+CANDIDATE {"weights": "balanced", "maxDepth": 10, "validation_pr_auc": 0.030360110060658974, "validation_f1": 0.08743169398907104}
+=== Reference | machine_learning/monitoring/build_reference.py | 22:59:07 UTC
+BINANCE_DRIFT_REFERENCE_WRITTEN {'BTCUSDT': 24, 'ETHUSDT': 24}
+=== Verify | machine_learning/forecast/verify_holdout.py | 23:00:42 UTC
+BINANCE_HOLDOUT_VERIFIED
+=== Verify | streaming/scripts/phase6_runtime_probe.py | 23:04:07 UTC
+PHASE6_RUNTIME_INTEGRATION_PASSED
+TRAINING_CHAIN_COMPLETED 23:04:58 UTC

@@ -17,7 +17,7 @@ spark = (
 spark.sparkContext.setLogLevel("ERROR")
 
 try:
-    path = "/home/jovyan/lakehouse/silver/market_features"
+    path = "/home/jovyan/lakehouse/gold/market_features"
     df = spark.read.format("delta").load(path)
 
     required = [

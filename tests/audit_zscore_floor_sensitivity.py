@@ -12,7 +12,7 @@ spark = (
 
 spark.sparkContext.setLogLevel("ERROR")
 
-SOURCE = "/home/jovyan/lakehouse/silver/market_features"
+SOURCE = "/home/jovyan/lakehouse/gold/market_features"
 
 FLOORS = [1e-7, 5e-7, 1e-6, 2e-6, 5e-6]
 THRESHOLDS = [10, 20, 100]

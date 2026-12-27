@@ -1,9 +1,9 @@
 {
-  "feature_delta_path": "/home/jovyan/lakehouse/silver/market_features",
+  "feature_delta_path": "/home/jovyan/lakehouse/gold/market_features",
   "prepared_delta_path": "/home/jovyan/lakehouse/gold/anomaly_detection/prepared",
   "scored_delta_path": "/home/jovyan/lakehouse/gold/anomaly_detection/scored",
-  "report_dir": "/home/jovyan/work/docs/anomaly_detection",
-  "model_dir": "/home/jovyan/work/models/anomaly_detection",
+  "report_dir": "docs/anomaly_detection",
+  "model_dir": "models/anomaly_detection",
   "symbols": ["BTCUSDT", "ETHUSDT"],
   "rolling_windows_minutes": [5, 15, 60],
   "low_std_floor_decimal": 0.000001,

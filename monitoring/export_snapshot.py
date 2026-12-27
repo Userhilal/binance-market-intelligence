@@ -11,7 +11,7 @@ from pyspark.sql import SparkSession, Window, functions as F
 
 COMMON=("symbol","open_time","data_origin")
 CANDLE_FIELDS=(*COMMON,"open","high","low","close","base_volume","quote_volume","trade_count","taker_buy_ratio")
-SCORE_FIELDS=(*COMMON,"iforest_score","kmeans_distance_score","rule_alert","anomaly_alert","alert_severity")
+SCORE_FIELDS=(*COMMON,"iforest_score","kmeans_distance_score","rule_alert","anomaly_alert","alert_severity","model_version","scored_at_utc")
 ALERT_FIELDS=(*COMMON,"close","alert_id","alert_sources","alert_severity","iforest_score","kmeans_distance_score")
 FORECAST_FIELDS=(*COMMON,"decision_time","target_end_time","target_kind","outcome_due_at","issued_at_utc","recorded_at_utc","model_uid",
                  "probability_high_volatility","predict_high_volatility")

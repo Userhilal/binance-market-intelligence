@@ -25,7 +25,7 @@ from pyspark.sql import functions as F
 # CONFIGURATION
 # ============================================================
 
-DELTA_PATH = "/home/jovyan/lakehouse/silver/market_features"
+DELTA_PATH = "/home/jovyan/lakehouse/gold/market_features"
 SYMBOL = "BTCUSDT"
 WINDOWS = [5, 15, 60]
 

@@ -90,11 +90,9 @@ def install(args):
     package=Path(args.package) if args.package else ROOT/'delivery/artifacts/bmi-rc1-data-models.zip'
     meta=assets.unpack(package,ROOT/'delivery/package-manifest.json',LOCAL/'package')
     assets.install_history(LOCAL/'package',ROOT)
-    for symbol in ('btcusdt','ethusdt'):
-        source=LOCAL/'package/anomaly'/f'{symbol}_anomaly_models.joblib'
-        if assets.digest(source)!=assets.digest(ROOT/'models/anomaly_detection'/source.name):raise ValueError('Tracked anomaly bundle differs from trusted package')
-    report=LOCAL/'package/reports/forecast-metrics-return-1pct-v1.json'
-    assets.copy_identical_or_new(report,ROOT/'monitoring/forecast-metrics-return-1pct-v1.json')
+    # The package supplies the official archives. The 21-variable models are versioned in the repository.
+    assets.verify_models(ROOT)
+    assets.copy_identical_or_new(ROOT/'models/volatility_risk/metrics.json',ROOT/'monitoring/forecast-metrics-return-1pct-v2.json')
     save(EVIDENCE/'package.json',dict(sha256=meta['package_sha256'],bytes=meta['package_bytes'],members=len(meta['files']),verified_at=utc()))
     dc('install-core','up','-d','--wait','kafka','spark')
     dc('volume-permissions','exec','-T','--user','root','spark','sh','-c','chown jovyan:users /home/jovyan/lakehouse /home/jovyan/.ivy2')
@@ -103,11 +101,11 @@ def install(args):
     spark('runtime-driver-workers','scripts/verify_runtime_spark.py')
     if not STATE.get('history_built'):
         dc('historical-target-check','exec','-T','spark','python','-c',
-           "from pathlib import Path; p=Path('/home/jovyan/lakehouse'); assert not any((p/x).exists() for x in ('bronze/binance_historical_klines_1m','silver/market_features')), 'Partial historical data preserved; inspect before a new build'")
+           "from pathlib import Path; p=Path('/home/jovyan/lakehouse'); assert not any((p/x).exists() for x in ('bronze/binance_historical_klines_1m','gold/market_features')), 'Partial historical data preserved; inspect before a new build'")
         spark('historical-build','machine_learning/features/01_build_market_features.py','--materialize-layers')
         STATE['history_built']=True;save(LOCAL/'state.json',STATE)
     spark('import-model','delivery/import_spark.py')
-    spark('holdout-replay','machine_learning/forecast/verify_holdout.py','--model-path',LAKE+'/models/volatility-rf-return-1pct-v1','--predictions-path',LAKE+'/gold/binance_volatility_holdout_return-1pct-v1','--metrics',WORK+'/monitoring/forecast-metrics-return-1pct-v1.json','--report',WORK+'/.delivery/evidence/holdout.json')
+    spark('holdout-replay','machine_learning/forecast/verify_holdout.py','--model-path',LAKE+'/models/volatility-rf-return-1pct-v2','--predictions-path',LAKE+'/gold/binance_volatility_holdout_return-1pct-v2','--metrics',WORK+'/monitoring/forecast-metrics-return-1pct-v2.json','--report',WORK+'/.delivery/evidence/holdout.json')
     host('unit-main','-m','unittest','discover','-s','tests','-p','test_*.py')
     host('unit-streaming','-m','unittest','discover','-s','streaming/tests','-p','test_*.py')
     STATE.update(installed=True,package_sha256=meta['package_sha256']);save(LOCAL/'state.json',STATE)
@@ -143,7 +141,7 @@ def paths(checkpoints=False):
     result=['--bronze-path',LAKE+'/bronze/binance_trades_realtime_v3','--silver-path',LAKE+'/silver/binance_trades_realtime_v3','--gold-candles-path',LAKE+'/gold/binance_candles_1m_v3','--gold-scores-path',LAKE+'/gold/binance_anomaly_scores_v3','--gold-alerts-path',LAKE+'/gold/binance_anomaly_alerts_v3']
     if checkpoints:
         for flag,path in [('bronze','binance_trades_realtime_v3'),('silver','binance_silver_realtime_v3'),('gold','binance_gold_realtime_v3')]:result+=['--'+flag+'-checkpoint',LAKE+'/checkpoints/'+path]
-        result+=['--historical-feature-path',LAKE+'/silver/market_features','--health-file',WORK+'/monitoring/stream-health.json','--disable-sql-codegen','--recovery-file',WORK+'/data/raw/recovery.jsonl']
+        result+=['--gold-features-path',LAKE+'/gold/binance_features_1m_v3','--historical-feature-path',LAKE+'/gold/market_features','--health-file',WORK+'/monitoring/stream-health.json','--disable-sql-codegen','--recovery-file',WORK+'/data/raw/recovery.jsonl']
     return result
 
 def recover(label):host(label,'ingestion/batch/recover_minutes.py','--minutes','1200')
@@ -219,7 +217,7 @@ def show_status(state):
     except (RuntimeError,OSError) as error:print(utc(),'STATUS_PANEL_DEGRADED',error,flush=True)
 
 def refresh(label,skip_forecast=False):
-    spark(label,'scripts/run_live_cycle.py','--recovery-file',WORK+'/data/raw/recovery.jsonl','--artifact-tag','return-1pct-v1',*(['--skip-forecast','--live-gold-view'] if skip_forecast else []))
+    spark(label,'scripts/run_live_cycle.py','--recovery-file',WORK+'/data/raw/recovery.jsonl','--artifact-tag','return-1pct-v2',*(['--skip-forecast','--live-gold-view'] if skip_forecast else []))
     publish(label)
 
 def stop_driver():dc('stop-driver','exec','-T','spark','python','streaming/scripts/request_phase6_stop.py','--wait-seconds','180')

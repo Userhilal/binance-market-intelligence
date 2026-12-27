@@ -13,7 +13,7 @@ spark = (
 spark.sparkContext.setLogLevel("ERROR")
 
 try:
-    source = "/home/jovyan/lakehouse/silver/market_features"
+    source = "/home/jovyan/lakehouse/gold/market_features"
     df = spark.read.format("delta").load(source)
 
     targets = [

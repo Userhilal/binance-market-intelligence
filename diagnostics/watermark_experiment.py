@@ -79,7 +79,7 @@ def pipeline_args(tag, delay, topic):
     for layer in ('bronze', 'silver', 'gold'):
         out += [f'--{layer}-checkpoint', f'{base}/checkpoints/{layer}']
     return out + ['--input-topic', topic, '--alert-topic', f'binance.anomalies.experiment.{tag}.v1', '--watermark-delay', delay,
-                  '--trigger-seconds', '10', '--disable-sql-codegen', '--historical-feature-path', LAKE + '/silver/market_features',
+                  '--trigger-seconds', '10', '--disable-sql-codegen', '--historical-feature-path', LAKE + '/gold/market_features',
                   '--recovery-file', WORK + '/data/raw/recovery.jsonl',
                   '--health-file', f'{WORK}/.delivery/experiments/{tag}/stream-health.json']
 

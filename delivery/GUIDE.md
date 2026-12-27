@@ -24,6 +24,8 @@ SHA-256 attendu : `e6b2673efdbecfc92174cc70990f0b21ab86b47eecad49cbc2ac79787cd46
 
 Le manifeste `delivery/package-manifest.json` donne également le SHA de chaque fichier. L’installation vérifie le ZIP, ses membres, les archives officielles et les bundles avant tout chargement Joblib. Ne pas utiliser un package provenant d’une source non approuvée.
 
+**Depuis la version à 21 variables, seules les 24 archives du package sont utilisées.** Les modèles viennent du dépôt (`models/`), vérifiés par `models/manifest.json` ; Install recalcule le jeu de test avec le RF `return-1pct-v2` et le compare au rapport d’entraînement. Les modèles du package (17 et 10 variables) restent conservés, non chargés.
+
 Contenu : 24 archives mensuelles BTCUSDT/ETHUSDT décembre 2025–novembre 2026 et CHECKSUM officiels, deux bundles d’anomalies, RF complet `return-1pct-v1`, holdout Delta complet et rapport associé. Aucun trade live, checkpoint, snapshot de dashboard ou secret n’est importé.
 
 ## Installation, lancement et démonstration

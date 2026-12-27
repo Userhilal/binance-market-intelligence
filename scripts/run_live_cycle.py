@@ -19,7 +19,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--recent-minutes',type=int,default=1200)
     p.add_argument('--recovery-file',type=Path)
-    p.add_argument('--artifact-tag', choices=('v1', 'return-1pct-v1'), default='return-1pct-v1')
+    p.add_argument('--artifact-tag', choices=('v1', 'return-1pct-v1', 'return-1pct-v2'), default='return-1pct-v2')
     p.add_argument('--metrics', type=Path)
     p.add_argument('--skip-export', action='store_true', help='The streaming driver is the sole current snapshot writer')
     p.add_argument('--live-gold-view', action='store_true', help='Refresh the dashboard from current validated trade-derived Gold; retain canonical convergence for outcome evaluation')
@@ -34,7 +34,7 @@ def main():
     tag=args.artifact_tag
     recent=f'{LAKE}/gold/binance_unified_recent_v1'; forecast=f'{LAKE}/gold/binance_volatility_forecast_live_{tag}'
     ledger=f'{LAKE}/gold/binance_volatility_forecast_ledger_{tag}'; outcomes=f'{LAKE}/gold/binance_volatility_outcomes_{tag}'
-    model=f'{LAKE}/models/volatility-rf-{tag}'; metrics=str(args.metrics or MON/('forecast-metrics-return-1pct-v1.json' if tag == 'return-1pct-v1' else 'forecast-metrics.json'))
+    model=f'{LAKE}/models/volatility-rf-{tag}'; metrics=str(args.metrics or MON/('forecast-metrics.json' if tag == 'v1' else f'forecast-metrics-{tag}.json'))
     audit=str(MON/'convergence-recent.json'); report=str(MON/f'live-outcomes-{tag}.json')
     stages=[]
     def step(module, argv):
@@ -48,7 +48,7 @@ def main():
             pending.replace(MON/'live-cycle-timing.json')
             print('LIVE_STAGE_TIMING',json.dumps(stages[-1]),flush=True)
     try:
-        converge=['--historical-path',f'{LAKE}/silver/market_features','--stream-path',f'{LAKE}/gold/binance_candles_1m_v3',
+        converge=['--historical-path',f'{LAKE}/gold/market_features','--stream-path',f'{LAKE}/gold/binance_candles_1m_v3',
                   '--output-path',recent,'--audit-json',audit,'--recent-minutes',str(args.recent_minutes)]
         if args.recovery_file: converge+=['--recovery-file',str(args.recovery_file)]
         step('analytics.lakehouse.04_publish_unified_candles',converge)

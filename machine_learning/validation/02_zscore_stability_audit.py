@@ -32,7 +32,7 @@ from pyspark.sql import functions as F
 ROOT = Path("/home/jovyan/work")
 
 DELTA_PATH = (
-    "/home/jovyan/lakehouse/silver/market_features"
+    "/home/jovyan/lakehouse/gold/market_features"
 )
 
 REPORT_DIR = (

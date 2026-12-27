@@ -9,7 +9,7 @@ from operator import and_
 
 ROOT = Path("/home/jovyan/work")
 
-SOURCE = "/home/jovyan/lakehouse/silver/market_features"
+SOURCE = "/home/jovyan/lakehouse/gold/market_features"
 
 REPORT_DIR = ROOT / "docs" / "feature_engineering"
 
