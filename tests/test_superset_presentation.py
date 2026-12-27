@@ -46,7 +46,7 @@ class SupersetPresentationTests(unittest.TestCase):
             self.assertNotIn('connectNulls', price)
 
     def extra(self):
-        views = {name: i for i, name in enumerate(('summary_cards', 'candle_chart', 'recent_alerts'), 50)}
+        views = {name: i for i, name in enumerate(('summary_cards', 'candle_chart', 'recent_alerts', 'candles'), 50)}
         return presentation.extra_charts(7, views)
 
     def test_layout_sections_in_order(self):
