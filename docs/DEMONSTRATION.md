@@ -36,7 +36,7 @@ Contrôle : la case « État de la chaîne » de Grafana doit être verte.
 |---|---|---|
 | 1 min | [Schéma d’architecture](architecture-finale-corrigee.png) | Une chaîne historique et une chaîne en direct, un seul calcul des 21 variables |
 | 2 min | Superset, « Vue d’ensemble » | Prix, volumes, anomalies et risque des deux marchés ; heures UTC |
-| 2 min | Superset, « Analyse détaillée » | Changer le marché dans le filtre ; survoler une bougie ; score comparé au seuil du modèle |
+| 2 min | Superset, « Analyse détaillée » | Changer le marché : cliquer dans la liste (ne pas taper), puis « Appliquer » ; survoler une bougie ; score comparé au seuil du modèle |
 | 2 min | Grafana technique | Débit, retard Kafka, durée des lots, latence, incidents, mémoire |
 | 1 min | Grafana modèles | Dérive et prévisions vérifiées après coup |
 | 2 min | Terminal | Le suivi d’une vraie transaction, ci-dessous |

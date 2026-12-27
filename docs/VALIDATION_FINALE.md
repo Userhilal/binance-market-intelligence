@@ -2,7 +2,7 @@
 
 Version installée et lancée avec `delivery.ps1` le 27 décembre 2026, sur des tables neuves. Données réelles de Binance uniquement ; heures en UTC. Un composant n’est PASS que si l’essai indiqué a réellement été exécuté sur cette version.
 
-**Résultat : 26 exigences vérifiées sur 26, avec des [limites connues](../delivery/LIMITS.md).** Les fichiers de preuve sont dans [evidence/version-finale](../evidence/version-finale/).
+**Résultat : 27 vérifications réussies sur 27, avec des [limites connues](../delivery/LIMITS.md).** Les fichiers de preuve sont dans [evidence/version-finale](../evidence/version-finale/).
 
 ## Chaîne historique
 
@@ -38,13 +38,14 @@ Version installée et lancée avec `delivery.ps1` le 27 décembre 2026, sur des 
 | Déduplication | Silver unique par marché et identifiant | Renvois après la coupure de Kafka | 75 doublons écartés, 0 dans Silver | PASS | – |
 | Coupure de Kafka | Producteur | Kafka gelé 142 s, 21:24 à 21:26 | 4 703 transactions renvoyées, 0 perdue ; aucune prévision manquée, [contrôle](../evidence/version-finale/continuite-apres-coupure-kafka.json) | PASS | **Elles étaient perdues avant** : renvoi ajouté |
 | Arrêt, reprise et rattrapage | `StopLive`, checkpoints, `gap_fill.py` | Arrêt 4 min 39 s, puis `Live` | 18 587 transactions récupérées ; 148 961 au total, 0 manquante, 0 doublon, [contrôle](../evidence/version-finale/continuite-apres-reprise.json) | PASS | Rattrapage indépendant par marché |
-| Fraîcheur, contrôle d’acceptation | `tests/verify_live_acceptance.py` | Toutes les 60 s et après chaque publication | 19 contrôles sur 19 après le démarrage ; [`Verify`](../evidence/version-finale/verify.json) code 0 | PASS | – |
+| Second arrêt et bilan final | Même chaîne | Arrêt à 21:54, reprise à 21:58 | 8 157 transactions récupérées ; bilan à 22:04 : 226 922 transactions, 0 manquante, 0 doublon, 98 bougies sur 98 identiques, [contrôle](../evidence/version-finale/continuite-finale.json) | PASS | Contrôle de santé de Kafka espacé : il occupait plus d’un cœur toutes les 30 s |
+| Fraîcheur, contrôle d’acceptation | `tests/verify_live_acceptance.py` | Toutes les 60 s et après chaque publication | Première session : 19 contrôles sur 19 après le démarrage. Deuxième : 4 échecs pendant trois suites de tests Spark lancées à côté, puis rétablissement ; [`Verify`](../evidence/version-finale/verify.json) code 0 | PASS | – |
 
 ## Restitution et exploitation
 
 | Exigence | Implémentation | Test exécuté | Preuve obtenue | Verdict | Correction faite |
 |---|---|---|---|---|---|
-| Superset | `monitoring/superset` | Valeurs comparées à Delta, écrans relus en direct | [Vue d’ensemble](../evidence/version-finale/superset-vue-ensemble.jpg), [analyse détaillée](../evidence/version-finale/superset-analyse-detaillee.jpg), [risque et alertes](../evidence/version-finale/superset-risque-alertes.jpg) | PASS | Cartes, chandeliers, filtres, scores et seuils ajoutés |
+| Superset | `monitoring/superset` | Valeurs comparées à Delta, écrans relus en direct | [Vue d’ensemble](../evidence/version-finale/superset-vue-ensemble.jpg), [analyse détaillée](../evidence/version-finale/superset-analyse-detaillee.jpg), [risque et alertes](../evidence/version-finale/superset-risque-alertes.jpg), [filtre sur ETH](../evidence/version-finale/superset-filtre-eth.jpg) | PASS | Cartes, chandeliers, filtres, scores et seuils ajoutés |
 | Grafana technique | `monitoring/grafana`, `metrics_server.py` | Clôture lue dans Prometheus, écran relu pendant la coupure | [Capture](../evidence/version-finale/grafana-etat-coupure-kafka.jpg) : débit, renvois et retard visibles | PASS | Ressources, incidents et latence ajoutés |
 | Dérive et performance | `monitoring/model_monitor.py` | `tests.test_model_monitoring`, puis direct | Calculs vérifiés ; valeurs affichées après 100 observations | PASS | – |
 | Mémoire, processeur, disque | Limites Docker, regroupement des fichiers Delta | Mesure toutes les 60 s | Environ 3,6 Gio utilisés sur 7,8 ; 124 fichiers regroupés en 1 en 7,6 s | PASS | Regroupement et limites ajoutés |
