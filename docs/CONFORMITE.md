@@ -35,7 +35,7 @@ La mise en conformité a d’abord été construite et exécutée en direct dans
 | Classification dans le flux | **Non conforme** : calculée à part, dans la boucle de Grafana | Second consommateur des mêmes variables dans Spark Streaming ; chaque prévision est écrite une seule fois, avec ses heures de calcul et d’enregistrement | Conforme | Registre `gold/binance_volatility_forecast_ledger_return-1pct-v2` |
 | Accuracy, Precision, Recall, F1 pour chaque modèle | **Absent** pour les anomalies | Mesurées contre une référence de marché explicite | Conforme, voir limites | `docs/anomaly_detection/reference_evaluation.csv` |
 | Sauvegarde des modèles | Conforme | Version des modèles inscrite dans chaque score | Conforme | `models/` |
-| Suivi des scores, de la dérive et des performances | **Absent** en direct | `monitoring/model_monitor.py`, toutes les 5 minutes dans le pilote Spark | Scores : conforme. Dérive et performance en direct : code testé, affichage à confirmer après 100 observations | [capture](../evidence/architecture-finale/grafana-modeles.png) |
+| Suivi des scores, de la dérive et des performances | **Absent** en direct | `monitoring/model_monitor.py`, toutes les 5 minutes dans le pilote Spark | Scores, dérive et taux d’alerte : conforme. Performance en direct : 43 prévisions vérifiées par marché, taux affichés à partir de 100 | [capture](../evidence/architecture-finale/grafana-modeles-fusion.jpg) |
 
 ## Restitution
 
@@ -43,7 +43,7 @@ La mise en conformité a d’abord été construite et exécutée en direct dans
 |---|---|---|---|---|
 | Alertes Delta et Kafka | Conforme | – | Conforme | Chaque alerte Delta retrouvée dans Kafka |
 | Superset : prix, volumes, anomalies, risque | Conforme | – | Conforme | [capture](../evidence/architecture-finale/superset-marche.png), tableau construit par `monitoring/superset/bootstrap_market.py` |
-| Grafana : débit, latence, erreurs, état des jobs | **Incomplet** : ni retard Kafka, ni quarantaine, ni suivi des modèles | Panneaux ajoutés à « État des données » et tableau « Suivi des modèles » | Conforme, affichage du tableau fusionné à confirmer | [capture](../evidence/architecture-finale/grafana-technique.png) |
+| Grafana : débit, latence, erreurs, état des jobs | **Incomplet** : ni retard Kafka, ni quarantaine, ni suivi des modèles | Panneaux ajoutés à « État des données » et tableau « Suivi des modèles » | Conforme. Panneaux du producteur vides tant que la version fusionnée ne fait pas elle-même la collecte | [capture](../evidence/architecture-finale/grafana-technique.png) |
 
 ## Chiffres affichés sur le schéma
 
@@ -74,11 +74,12 @@ La mise en conformité a d’abord été construite et exécutée en direct dans
 ## Limites
 
 - **La version fusionnée n’a pas encore tourné en continu avec `delivery.ps1` (Install, Start, Live).** Chaque partie a été vérifiée séparément, sur de vraies données. L’essai complet demande d’arrêter la collecte en cours, car le PC n’a pas la mémoire pour deux piles Spark.
-- Les captures montrent les tableaux de la première exécution en direct, pas ceux du projet `delivery.ps1`.
+- Les captures montrent les tableaux de la première exécution en direct, sauf `grafana-modeles-fusion.jpg`, prise sur les tableaux de cette branche.
 - Le rattrapage par l’API s’arrête à 100 000 transactions par marché. Une mise en veille de plusieurs heures dépasse cette limite : le 27 décembre, le trou de 00:30 à 11:40 UTC environ et un second dans l’après-midi n’ont pas été comblés. Il faut désactiver la veille du PC pendant la collecte.
+- Aucun regroupement automatique des petits fichiers Delta. Après une journée, les tables Bronze et Silver comptent environ 5 000 fichiers chacune, ce qui ralentit les lectures. Pour une collecte de plusieurs jours, il faudra ajouter un `OPTIMIZE` périodique.
 - Le classifieur de risque sert à classer les minutes selon leur risque, pas à annoncer un mouvement de façon fiable.
 - En direct, une prévision n’est comparée au prix réel que si elle a été émise avant la fin des cinq minutes. Le watermark prend deux minutes, puis le traitement ajoute une à deux minutes : le 26 décembre vers 23:42 UTC, la prévision arrivait 2 min 50 à 3 min 20 après la clôture. Quand le PC est surchargé, elle peut arriver trop tard ; elle est alors conservée, mais exclue de la performance. Sur 134 prévisions, 18 avaient été émises à temps à cette heure-là : 72 dataient du rattrapage après l’arrêt volontaire de Spark, les autres d’une période de surcharge, corrigée depuis.
 - Tout tourne sur un seul PC avec 7,9 Go de mémoire pour Docker : un seul broker Kafka, un seul nœud Spark, sans haute disponibilité.
 - Parmi les prévisions déjà comparées au prix réel, aucune minute n’a connu de mouvement d’au moins 1 % : la précision et le rappel réels du classifieur ne sont pas encore mesurables.
-- La dérive s’affiche après 100 minutes de direct avec les nouveaux modèles. Le 26 décembre à 23:41 UTC il y en avait 66 ; calculée à part sur ces minutes, elle est forte pour la volatilité sur 60 minutes (PSI d’environ 5 à 6). C’est attendu sur une fenêtre aussi courte : une heure calme ne ressemble pas à neuf mois de marché. L’indicateur devient parlant sur 24 heures.
+- La dérive s’affiche après 100 minutes de direct avec les nouveaux modèles. Première mesure le 27 décembre, sur 104 minutes : très forte pour la volatilité sur 60 minutes (PSI de 4,9 pour BTCUSDT et 4,0 pour ETHUSDT). C’est attendu sur une fenêtre aussi courte : deux heures calmes ne ressemblent pas à neuf mois de marché. L’indicateur devient parlant sur 24 heures.
 - Les prévisions et le suivi ont été observés pendant quelques heures, pas sur plusieurs jours.

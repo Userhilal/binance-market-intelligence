@@ -49,7 +49,9 @@ Contrôles du 27 décembre 2026 (UTC), code de cette branche, vraies données Bi
 | Package et modèles | 81 fichiers du package et 9 fichiers de `models/` conformes à leurs empreintes SHA-256 |
 | Étapes modèle de l’installation, dans un conteneur séparé (`import_spark.py`, `verify_holdout.py`) | 157 670 minutes de test recalculées avec le modèle enregistré, 0 écart, mêmes résultats que l’entraînement |
 | `tests/verify_history.py --models`, Linux | 150 anomalies classées conformes aux bougies brutes, les trois détecteurs recalculés sur les 78 830 lignes de test par marché |
+| Tableaux Grafana de cette branche, dans une copie temporaire lisant les fichiers du direct | « Suivi des modèles » : scores, taux d’alerte et dérive affichés ([capture](grafana-modeles-fusion.jpg)). « État des données » s’affiche ; ses panneaux du producteur restent vides, car le producteur fusionné ne tourne pas |
+| Tables du direct, lues sans Spark (`diagnostics/check_live_tables.py`, 17:11 UTC) | 1 271 479 transactions, les mêmes dans Bronze et Silver, 0 doublon ; bougies, 212 scores à 21 variables et 8 alertes cohérents ([relevé](live-tables-check.txt)) |
 
-**Non terminé :** `streaming/spark/04_verify_phase6_pipeline.py` sur les tables du direct. Coupé par sa limite de temps après une mise en veille du PC, il a seulement compté 1 215 932 transactions dans Bronze comme dans Silver ; ses contrôles suivants (doublons, colonnes, alertes) n’ont pas abouti.
+**Remplacé :** `04_verify_phase6_pipeline.py` n’a pas abouti sur la version fusionnée. À côté de la collecte, il surchargeait le PC et retardait les données ; il a été arrêté. Le contrôle ci-dessus applique les mêmes règles, sauf les comparaisons avec Kafka et l’API de Binance. L’exécution complète du 26 décembre, avant la fusion, est [conservée](phase6-verification.txt).
 
 **Non exécuté :** `delivery.ps1` Install, Start et Live avec cette version. Il faut arrêter la collecte en cours, faute de mémoire pour deux piles Spark.
