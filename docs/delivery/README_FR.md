@@ -1,5 +1,7 @@
 # Livraison · Binance Market Monitoring
 
+> **Guide historique.** Il décrit les anciens lanceurs, étape par étape. Pour installer et lancer la version actuelle, suivre [DEMARRAGE.md](../../delivery/DEMARRAGE.md).
+
 ## Résumé vérifié
 
 | Vérification | Résultat attesté |

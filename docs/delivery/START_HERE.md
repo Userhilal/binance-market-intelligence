@@ -1,5 +1,7 @@
 > Validation réellement exécutée sur Windows : [rapport et reprise](../validation_windows/20261219T201814Z/VALIDATION_REPORT.md). Avec 7,76 Gio/3 CPU, exécuter entraînement et gros batch séparément du streaming et des dashboards.
 
+> **Guide historique.** Il décrit les anciens lanceurs, étape par étape. Pour installer et lancer la version actuelle, suivre [DEMARRAGE.md](../../delivery/DEMARRAGE.md).
+
 # Démarrage Windows — référence de la livraison consolidée
 
 Exécuter depuis la racine du dépôt, avec Docker Desktop Linux démarré, PowerShell et Python 3.12 pour cette machine. Un venv existant 3.11/3.12 est vérifié ; ne pas utiliser implicitement le Python 3.14 par défaut. Il faut Internet pour Docker/Maven/pip et les API publiques Binance. Le traitement historique et le worker live utilisent des conteneurs Spark distincts mais partagent le volume lakehouse. Vérifier les ressources disponibles ; avec 7,76 Gio/3 CPU, terminer les gros batchs, l’entraînement et le contrôle holdout avant de démarrer le streaming et les dashboards. Ne jamais exécuter `docker compose down -v` pour une reprise. Sauvegarder les données et modèles locaux avant de remplacer un projet existant. Cette livraison possède de nouveaux chemins RF v1 ; elle ne supprime pas les anciens volumes.

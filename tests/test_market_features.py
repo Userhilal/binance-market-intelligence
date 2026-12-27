@@ -49,6 +49,14 @@ class SharedFeatureTests(unittest.TestCase):
         self.assertEqual(self.calculate(missing).filter(finite(FEATURES)).count(),
                          (200 - WARMUP_MINUTES) + (199 - WARMUP_MINUTES))
 
+    def test_the_future_never_changes_a_past_variable(self):
+        """Direct leakage check: rows known at minute 300 do not move when later candles do."""
+        cut, changed = 300, self.candles.copy()
+        changed[cut:, 1:] = changed[cut:, 1:][::-1] * 1.05
+        before, after = (self.calculate(c).orderBy("open_time").limit(cut).select(*FEATURES).collect()
+                         for c in (self.candles, changed))
+        self.assertEqual([tuple(r) for r in before], [tuple(r) for r in after])
+
 
 if __name__ == "__main__":
     unittest.main()
