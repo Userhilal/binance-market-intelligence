@@ -17,6 +17,7 @@ from pyspark.sql.types import (
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from streaming.common.trade_event import LIVE_SOURCES
 from streaming.common.phase6_contract import ML_FEATURES
 
 
@@ -39,7 +40,9 @@ def parse_args() -> argparse.Namespace:
 def read_delta(spark: SparkSession, path: str, label: str):
     if not DeltaTable.isDeltaTable(spark, path):
         raise RuntimeError(f"{label} Delta table does not exist: {path}")
-    return spark.read.format("delta").load(path)
+    # The stream may keep writing: every count must describe the same table version.
+    version = DeltaTable.forPath(spark, path).history(1).first()["version"]
+    return spark.read.format("delta").option("versionAsOf", version).load(path)
 
 
 def duplicates(df, keys: list[str]) -> int:
@@ -70,7 +73,7 @@ def main() -> None:
         score_required = {
             "symbol", "open_time", "iforest_score", "iforest_alert",
             "kmeans_distance_score", "kmeans_alert", "rule_score", "rule_alert",
-            "anomaly_alert", "alert_sources", "alert_severity", "alert_id", "data_origin", *ML_FEATURES,
+            "anomaly_alert", "alert_sources", "alert_severity", "alert_id", "data_origin", "model_version", *ML_FEATURES,
         }
         for label, df, required in [
             ("Bronze", bronze, bronze_required),
@@ -135,12 +138,12 @@ def main() -> None:
         if score_symbols != {"BTCUSDT", "ETHUSDT"}:
             raise RuntimeError(f"Expected scored rows for both BTCUSDT and ETHUSDT; found {sorted(score_symbols)}")
 
-        source_names = {"live_stream": "binance_spot_websocket", "historical_replay": "binance_vision_trade_replay"}
+        source_names = {"live_stream": LIVE_SOURCES, "historical_replay": ("binance_vision_trade_replay",)}
         origins = {r.data_origin for r in scores.select("data_origin").distinct().collect()}
         if len(origins) != 1 or not origins.issubset(source_names):
             raise RuntimeError(f"Expected one isolated live or replay origin, got {origins}")
         source = source_names[next(iter(origins))]
-        valid = ((F.col("source") == source) & F.col("is_valid_trade")
+        valid = (F.col("source").isin(*source) & F.col("is_valid_trade")
                  & (F.col("price_decimal") > 0) & (F.col("quantity_decimal") > 0)
                  & (F.col("quote_quantity_decimal") > 0) & F.col("trade_timestamp_utc").isNotNull())
         if silver.filter(~F.coalesce(valid, F.lit(False))).limit(1).count():
@@ -151,7 +154,8 @@ def main() -> None:
         valid_score = (F.col("anomaly_alert") == ((F.col("iforest_alert") == 1)
                         | (F.col("kmeans_alert") == 1) | (F.col("rule_alert") == 1)))
         for feature in [*ML_FEATURES, "iforest_score", "kmeans_distance_score"]:
-            valid_score = valid_score & (F.abs(F.col(feature)) < F.lit(float("inf")))
+            # Scores without a model_version predate the 21-variable models.
+            valid_score = valid_score & (F.col("model_version").isNull() | (F.abs(F.col(feature)) < F.lit(float("inf"))))
         if scores.filter(~F.coalesce(valid_score, F.lit(False))).limit(1).count():
             raise RuntimeError("Non-finite model input/score or inconsistent detector flag.")
         # Compare IDs to the scored union even when there are no persisted

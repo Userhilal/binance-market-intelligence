@@ -82,6 +82,12 @@ checkpoints/
 *.log
 
 monitoring/forecast-metrics-return-1pct-v1.json
+monitoring/forecast-metrics-return-1pct-v2.json
+monitoring/model-monitoring.json
+monitoring/model-monitoring.tmp
+
+# The versioned 21-variable risk model is source, not generated lakehouse data
+!models/volatility_risk/model/**/*.parquet
 
 monitoring/holdout-verification-*.json
 monitoring/live-outcomes-*.json

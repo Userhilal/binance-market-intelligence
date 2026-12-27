@@ -20,7 +20,7 @@ Le script orchestre les contrôles, le démarrage et la vérification finale. Il
 4. Lance le probe Spark qui vérifie le chargement des modèles Phase 5 et la parité exacte du contrat de variables avec les features historiques.
 5. Récupère 1 200 minutes de bougies clôturées depuis l'API publique Binance Spot. Ces bougies servent uniquement de contexte de chauffe et de référence de vérification ; elles ne sont pas publiées comme trades live ni comme alertes.
 6. Réutilise le producteur WebSocket existant du projet ou en ouvre un dans une deuxième fenêtre PowerShell.
-7. Démarre le pipeline intégré V3 : Kafka → Bronze → Silver → Gold 1m → 17 entrées ML → Isolation Forest / MiniBatch K-Means / règles → alertes Delta et Kafka.
+7. Démarre le pipeline intégré V3 : Kafka → Bronze → Silver → Gold 1m → 21 entrées ML → Isolation Forest / MiniBatch K-Means / règles → alertes Delta et Kafka.
 8. Après l'arrêt propre des deux fenêtres, rafraîchit les bougies officielles et vérifie les couches Delta, les scores des deux marchés, l'union des alertes, le transport Kafka et la concordance des bougies live avec Binance REST.
 
 ## Comment arrêter proprement
@@ -50,7 +50,7 @@ Si tu dois arrêter la fenêtre principale de force, exécute ensuite :
 | 6.5 | Kafka → Delta Bronze V3 | offsets Kafka et lignes Bronze valides |
 | 6.6 | Bronze → Silver | événements validés, types Decimal, clés `(symbol, trade_id)` sans doublons |
 | 6.7 | Silver → Gold | bougies 1 minute clôturées, contrôle de continuité des trade IDs, quarantaine des minutes douteuses |
-| 6.8 | Feature engineering | mêmes 17 entrées ML, même ordre et mêmes transformations que Phase 5 |
+| 6.8 | Feature engineering | mêmes 21 entrées ML, même ordre et mêmes transformations que Phase 5 |
 | 6.9 | Inférence | scores Isolation Forest, MiniBatch K-Means et règles pour BTCUSDT et ETHUSDT |
 | 6.10 | Alertes | union des détecteurs persistée en Delta et publiée sur le topic Kafka d'alertes |
 | 6.11 | Vérification finale | unicité, provenance, valeurs finies, union exacte des alertes, Kafka et parité OHLCV avec les bougies officielles |

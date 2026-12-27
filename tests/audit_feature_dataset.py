@@ -20,7 +20,7 @@ spark = (
 
 spark.sparkContext.setLogLevel("ERROR")
 
-path = "/home/jovyan/lakehouse/silver/market_features"
+path = "/home/jovyan/lakehouse/gold/market_features"
 
 features = [
     "simple_return_1m",

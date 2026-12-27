@@ -46,7 +46,7 @@ def verify_cuts(history, meta):
         check(row.first < a < b < end, "Invalid chronological cuts")
         check(row.total == row.unique_times == (end - row.first) // minute and row.unaligned == 0,
               f"{row.symbol}: historical candles have duplicates, gaps or invalid minute boundaries")
-        expected["train"] += (a - row.first) // minute - 60 - HORIZON
+        expected["train"] += (a - row.first) // minute - 61 - HORIZON
         expected["validation"] += (b - a) // minute - HORIZON
         expected["test"] += (end - b) // minute - HORIZON
     check(expected == meta["split_rows"], f"Purged split counts differ: {expected}")
@@ -70,19 +70,20 @@ def compare_metrics(measured, saved, legacy_bins):
     return differences
 
 
-def verify(spark, args, meta):
+def replay(spark, args, meta):
+    """Rebuild the test period from the feature table and score it with the saved model."""
     kind = meta.get("target_kind", DEFAULT_TARGET)
     check(kind in TARGETS and meta["horizon_minutes"] == HORIZON and meta["features"] == FEATURES,
           "Unsupported saved forecast contract")
     threshold = meta["prediction_threshold_selected_on_validation"]
     check(0 < threshold < 1, "Invalid prediction threshold")
     model = PipelineModel.load(args.model_path)
-    check(meta.get("model_uid") == model.uid and model.stages[0].getInputCols() == FEATURES,
+    check(meta.get("model_uid") == model.uid and list(model.stages[0].getInputCols()) == FEATURES,
           "Model and metrics do not agree")
     history = spark.read.format("delta").load(args.historical_path).select(
-        *KEYS, "close", "base_volume", "trade_count", "taker_buy_ratio")
+        *KEYS, "close", "base_volume", "trade_count", "taker_buy_base_asset_volume")
     cut = verify_cuts(history, meta)
-    source = history.filter(F.col("open_time") >= F.lit(cut - timedelta(minutes=60)))
+    source = history.filter(F.col("open_time") >= F.lit(cut - timedelta(minutes=61)))
     inputs = (valid_features(add_features(source, labels=True))
               .where((F.col("open_time") >= F.lit(cut)) & F.col("future_rv_5m").isNotNull()))
     limits = []
@@ -102,11 +103,17 @@ def verify(spark, args, meta):
                 .withColumn("data_origin", F.lit("historical_holdout"))
                 .withColumn("split", F.lit("test"))
                 .withColumn("target_kind", F.lit(kind)))
+    return expected, model
 
+
+def verify(spark, args, meta):
+    kind = meta.get("target_kind", DEFAULT_TARGET)
+    threshold = meta["prediction_threshold_selected_on_validation"]
+    expected, model = replay(spark, args, meta)
     stored = spark.read.format("delta").load(args.predictions_path)
     exact = ["label", "decision_time", "target_end_time", "outcome_observed_at",
              "predict_high_volatility", "data_origin", "split"]
-    numeric = ["close", "future_rv_5m", "label_threshold", "baseline_score", PROB, *FEATURES]
+    numeric = ["close", "future_rv_5m", "label_threshold", "baseline_score", "past_rv_5m", PROB, *FEATURES]
     # The original realized-volatility model predates these additional columns.
     if kind == RETURN_TARGET or "target_kind" in stored.columns:
         exact += ["target_kind", "outcome_due_at"]
@@ -146,10 +153,10 @@ def verify(spark, args, meta):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--predictions-path", default=f"{LAKE}/gold/binance_volatility_holdout")
-    p.add_argument("--model-path", default=f"{LAKE}/models/volatility-rf")
-    p.add_argument("--historical-path", default=f"{LAKE}/silver/market_features")
-    p.add_argument("--metrics", type=Path, default=ROOT / "monitoring/forecast-metrics.json")
+    p.add_argument("--predictions-path", default=f"{LAKE}/gold/binance_volatility_holdout_return-1pct-v2")
+    p.add_argument("--model-path", default=f"{LAKE}/models/volatility-rf-return-1pct-v2")
+    p.add_argument("--historical-path", default=f"{LAKE}/gold/market_features")
+    p.add_argument("--metrics", type=Path, default=ROOT / "models/volatility_risk/metrics.json")
     p.add_argument("--report", type=Path)
     args = p.parse_args()
     if args.report and args.report.resolve() == args.metrics.resolve():

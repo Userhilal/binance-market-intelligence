@@ -18,7 +18,7 @@ LAKE = "/home/jovyan/lakehouse"
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--silver-path", default=LAKE + "/silver/binance_trades_realtime_v3")
-    p.add_argument("--ledger-path", default=LAKE + "/gold/binance_volatility_forecast_ledger_return-1pct-v1")
+    p.add_argument("--ledger-path", default=LAKE + "/gold/binance_volatility_forecast_ledger_return-1pct-v2")
     p.add_argument("--hours", type=int, default=6)
     a = p.parse_args()
     spark = SparkSession.builder.appName("measure-event-lateness").getOrCreate()

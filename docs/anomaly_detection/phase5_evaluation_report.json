@@ -4,8 +4,8 @@
   "scored_dataset": "/home/jovyan/lakehouse/gold/anomaly_detection/scored",
   "scored_rows": 1051078,
   "model_artifacts": {
-    "BTCUSDT": "/home/jovyan/work/models/anomaly_detection/btcusdt_anomaly_models.joblib",
-    "ETHUSDT": "/home/jovyan/work/models/anomaly_detection/ethusdt_anomaly_models.joblib"
+    "BTCUSDT": "models/anomaly_detection/btcusdt_anomaly_models.joblib",
+    "ETHUSDT": "models/anomaly_detection/ethusdt_anomaly_models.joblib"
   },
   "models": [
     "Transparent rolling-Z-score composite rule baseline",
@@ -30,16 +30,16 @@
         "symbol": "BTCUSDT",
         "model": "isolation_forest",
         "row_count": 78831,
-        "alert_count": 322,
-        "alert_rate": 0.004084687496035824
+        "alert_count": 323,
+        "alert_rate": 0.0040973728609303445
       },
       {
         "split": "validation",
         "symbol": "BTCUSDT",
         "model": "minibatch_kmeans",
         "row_count": 78831,
-        "alert_count": 453,
-        "alert_rate": 0.005746470297218099
+        "alert_count": 402,
+        "alert_rate": 0.005099516687597519
       },
       {
         "split": "validation",
@@ -54,16 +54,16 @@
         "symbol": "ETHUSDT",
         "model": "isolation_forest",
         "row_count": 78831,
-        "alert_count": 368,
-        "alert_rate": 0.004668214281183798
+        "alert_count": 406,
+        "alert_rate": 0.005150258147175604
       },
       {
         "split": "validation",
         "symbol": "ETHUSDT",
         "model": "minibatch_kmeans",
         "row_count": 78831,
-        "alert_count": 550,
-        "alert_rate": 0.006976950691986655
+        "alert_count": 475,
+        "alert_rate": 0.006025548324897566
       },
       {
         "split": "test",
@@ -78,16 +78,16 @@
         "symbol": "BTCUSDT",
         "model": "isolation_forest",
         "row_count": 78830,
-        "alert_count": 395,
-        "alert_rate": 0.005010782696942788
+        "alert_count": 458,
+        "alert_rate": 0.005809970823290625
       },
       {
         "split": "test",
         "symbol": "BTCUSDT",
         "model": "minibatch_kmeans",
         "row_count": 78830,
-        "alert_count": 776,
-        "alert_rate": 0.009843968032474946
+        "alert_count": 676,
+        "alert_rate": 0.008575415450970443
       },
       {
         "split": "test",
@@ -102,98 +102,98 @@
         "symbol": "ETHUSDT",
         "model": "isolation_forest",
         "row_count": 78830,
-        "alert_count": 470,
-        "alert_rate": 0.005962197133071166
+        "alert_count": 524,
+        "alert_rate": 0.006647215527083598
       },
       {
         "split": "test",
         "symbol": "ETHUSDT",
         "model": "minibatch_kmeans",
         "row_count": 78830,
-        "alert_count": 815,
-        "alert_rate": 0.010338703539261702
+        "alert_count": 699,
+        "alert_rate": 0.008867182544716478
       }
     ],
     "test_model_overlap_jaccard": [
       {
         "symbol": "BTCUSDT",
         "comparison": "rule_vs_isolation_forest",
-        "intersection_count": 293,
-        "union_count": 1050,
-        "jaccard": 0.27904761904761904
+        "intersection_count": 300,
+        "union_count": 1106,
+        "jaccard": 0.27124773960216997
       },
       {
         "symbol": "BTCUSDT",
         "comparison": "rule_vs_kmeans",
-        "intersection_count": 281,
-        "union_count": 1443,
-        "jaccard": 0.19473319473319473
+        "intersection_count": 193,
+        "union_count": 1431,
+        "jaccard": 0.13487071977638015
       },
       {
         "symbol": "BTCUSDT",
         "comparison": "isolation_forest_vs_kmeans",
-        "intersection_count": 331,
-        "union_count": 840,
-        "jaccard": 0.39404761904761904
+        "intersection_count": 311,
+        "union_count": 823,
+        "jaccard": 0.3778857837181045
       },
       {
         "symbol": "ETHUSDT",
         "comparison": "rule_vs_isolation_forest",
-        "intersection_count": 342,
-        "union_count": 1203,
-        "jaccard": 0.28428927680798005
+        "intersection_count": 355,
+        "union_count": 1244,
+        "jaccard": 0.2853697749196141
       },
       {
         "symbol": "ETHUSDT",
         "comparison": "rule_vs_kmeans",
-        "intersection_count": 298,
-        "union_count": 1592,
-        "jaccard": 0.1871859296482412
+        "intersection_count": 213,
+        "union_count": 1561,
+        "jaccard": 0.1364509929532351
       },
       {
         "symbol": "ETHUSDT",
         "comparison": "isolation_forest_vs_kmeans",
-        "intersection_count": 388,
-        "union_count": 897,
-        "jaccard": 0.43255295429208473
+        "intersection_count": 332,
+        "union_count": 891,
+        "jaccard": 0.372615039281706
       }
     ],
     "test_score_distributions": [
       {
         "symbol": "BTCUSDT",
         "score": "iforest_score",
-        "p50": 0.4282805140795735,
-        "p95": 0.5300678304215213,
-        "p99": 0.6030983834404875,
-        "p995": 0.6313425072638851,
-        "p999": 0.6864278196560609
+        "p50": 0.4256393380714181,
+        "p95": 0.5237969621948391,
+        "p99": 0.5996071572348282,
+        "p995": 0.6301071921294774,
+        "p999": 0.6843904212616261
       },
       {
         "symbol": "BTCUSDT",
         "score": "kmeans_distance_score",
-        "p50": 1.1307685296824501,
-        "p95": 1.9053814819312624,
-        "p99": 2.9165550683354757,
-        "p995": 3.686691742247041,
-        "p999": 6.59495821296525
+        "p50": 1.2530718612078262,
+        "p95": 2.1526337648360077,
+        "p99": 3.2787220897175184,
+        "p995": 4.030362898987417,
+        "p999": 6.985176548606312
       },
       {
         "symbol": "ETHUSDT",
         "score": "iforest_score",
-        "p50": 0.4258697249187202,
-        "p95": 0.5235612972992506,
-        "p99": 0.6015783938498583,
-        "p995": 0.6340096267725968,
-        "p999": 0.6900388774578234
+        "p50": 0.42775389190072677,
+        "p95": 0.5221022875969433,
+        "p99": 0.5979666125508954,
+        "p995": 0.6304180712494615,
+        "p999": 0.6882824793407987
       },
       {
         "symbol": "ETHUSDT",
         "score": "kmeans_distance_score",
-        "p50": 1.1615589378827083,
-        "p95": 1.9549490295699843,
-        "p99": 2.9322066198924563,
-        "p995": 3.8204120028284523,
-        "p999": 6.484536933330727
+        "p50": 1.293909187047638,
+        "p95": 2.1812282676215125,
+        "p99": 3.229871021351553,
+        "p995": 4.055090741299126,
+        "p999": 6.838000418329084
       }
     ],
     "real_event_case_studies": [
@@ -203,9 +203,9 @@
         "split": "train",
         "rule_score": 3,
         "rule_alert": 1,
-        "iforest_score": 0.7283261225948122,
+        "iforest_score": 0.7230802622274275,
         "iforest_alert": 1,
-        "kmeans_distance_score": 5.566589816615214,
+        "kmeans_distance_score": 7.325761994485826,
         "kmeans_alert": 1,
         "case_study_exclusion": 1,
         "return_zscore_60m": -62.54468279814729,
@@ -222,9 +222,9 @@
         "split": "train",
         "rule_score": 3,
         "rule_alert": 1,
-        "iforest_score": 0.6959220054818801,
+        "iforest_score": 0.6861564952426825,
         "iforest_alert": 1,
-        "kmeans_distance_score": 3.6120709251177665,
+        "kmeans_distance_score": 5.10825036176458,
         "kmeans_alert": 1,
         "case_study_exclusion": 1,
         "return_zscore_60m": 6.568277425244999,
@@ -237,15 +237,211 @@
       }
     ]
   },
+  "evaluation_against_market_reference": {
+    "reference": "(high - low) / open >= training quantile, per market",
+    "reference_quantile": 0.995,
+    "reference_limits": {
+      "ETHUSDT": 0.005562030891862231,
+      "BTCUSDT": 0.003883918746426019
+    },
+    "human_labels": false,
+    "results": [
+      {
+        "symbol": "BTCUSDT",
+        "split": "test",
+        "model": "zscore_rule",
+        "rows": 78830,
+        "positives": 449,
+        "tp": 159,
+        "fp": 789,
+        "fn": 290,
+        "tn": 77592,
+        "accuracy": 0.9863123176455664,
+        "prevalence": 0.00569580109095522,
+        "precision": 0.16772151898734178,
+        "recall": 0.35412026726057905,
+        "f1": 0.22763063707945597
+      },
+      {
+        "symbol": "BTCUSDT",
+        "split": "test",
+        "model": "isolation_forest",
+        "rows": 78830,
+        "positives": 449,
+        "tp": 255,
+        "fp": 203,
+        "fn": 194,
+        "tn": 78178,
+        "accuracy": 0.9949638462514271,
+        "prevalence": 0.00569580109095522,
+        "precision": 0.5567685589519651,
+        "recall": 0.5679287305122495,
+        "f1": 0.5622932745314223
+      },
+      {
+        "symbol": "BTCUSDT",
+        "split": "test",
+        "model": "minibatch_kmeans",
+        "rows": 78830,
+        "positives": 449,
+        "tp": 269,
+        "fp": 407,
+        "fn": 180,
+        "tn": 77974,
+        "accuracy": 0.9925535963465686,
+        "prevalence": 0.00569580109095522,
+        "precision": 0.3979289940828402,
+        "recall": 0.5991091314031181,
+        "f1": 0.4782222222222222
+      },
+      {
+        "symbol": "BTCUSDT",
+        "split": "validation",
+        "model": "zscore_rule",
+        "rows": 78831,
+        "positives": 195,
+        "tp": 90,
+        "fp": 927,
+        "fn": 105,
+        "tn": 77709,
+        "accuracy": 0.9869087034288542,
+        "prevalence": 0.0024736461544316323,
+        "precision": 0.08849557522123894,
+        "recall": 0.46153846153846156,
+        "f1": 0.1485148514851485
+      },
+      {
+        "symbol": "BTCUSDT",
+        "split": "validation",
+        "model": "isolation_forest",
+        "rows": 78831,
+        "positives": 195,
+        "tp": 103,
+        "fp": 220,
+        "fn": 92,
+        "tn": 78416,
+        "accuracy": 0.9960421661529094,
+        "prevalence": 0.0024736461544316323,
+        "precision": 0.3188854489164087,
+        "recall": 0.5282051282051282,
+        "f1": 0.39768339768339767
+      },
+      {
+        "symbol": "BTCUSDT",
+        "split": "validation",
+        "model": "minibatch_kmeans",
+        "rows": 78831,
+        "positives": 195,
+        "tp": 115,
+        "fp": 287,
+        "fn": 80,
+        "tn": 78349,
+        "accuracy": 0.9953444710837107,
+        "prevalence": 0.0024736461544316323,
+        "precision": 0.2860696517412935,
+        "recall": 0.5897435897435898,
+        "f1": 0.3852596314907873
+      },
+      {
+        "symbol": "ETHUSDT",
+        "split": "test",
+        "model": "zscore_rule",
+        "rows": 78830,
+        "positives": 373,
+        "tp": 174,
+        "fp": 901,
+        "fn": 199,
+        "tn": 77556,
+        "accuracy": 0.9860459216034505,
+        "prevalence": 0.004731701129011797,
+        "precision": 0.16186046511627908,
+        "recall": 0.46648793565683644,
+        "f1": 0.24033149171270718
+      },
+      {
+        "symbol": "ETHUSDT",
+        "split": "test",
+        "model": "isolation_forest",
+        "rows": 78830,
+        "positives": 373,
+        "tp": 266,
+        "fp": 258,
+        "fn": 107,
+        "tn": 78199,
+        "accuracy": 0.9953697830775086,
+        "prevalence": 0.004731701129011797,
+        "precision": 0.5076335877862596,
+        "recall": 0.7131367292225201,
+        "f1": 0.5930880713489409
+      },
+      {
+        "symbol": "ETHUSDT",
+        "split": "test",
+        "model": "minibatch_kmeans",
+        "rows": 78830,
+        "positives": 373,
+        "tp": 262,
+        "fp": 437,
+        "fn": 111,
+        "tn": 78020,
+        "accuracy": 0.9930483318533553,
+        "prevalence": 0.004731701129011797,
+        "precision": 0.3748211731044349,
+        "recall": 0.7024128686327078,
+        "f1": 0.48880597014925375
+      },
+      {
+        "symbol": "ETHUSDT",
+        "split": "validation",
+        "model": "zscore_rule",
+        "rows": 78831,
+        "positives": 215,
+        "tp": 113,
+        "fp": 1152,
+        "fn": 102,
+        "tn": 77464,
+        "accuracy": 0.9840925524222705,
+        "prevalence": 0.002727353452322056,
+        "precision": 0.08932806324110672,
+        "recall": 0.5255813953488372,
+        "f1": 0.1527027027027027
+      },
+      {
+        "symbol": "ETHUSDT",
+        "split": "validation",
+        "model": "isolation_forest",
+        "rows": 78831,
+        "positives": 215,
+        "tp": 153,
+        "fp": 253,
+        "fn": 62,
+        "tn": 78363,
+        "accuracy": 0.9960041100582259,
+        "prevalence": 0.002727353452322056,
+        "precision": 0.3768472906403941,
+        "recall": 0.7116279069767442,
+        "f1": 0.4927536231884058
+      },
+      {
+        "symbol": "ETHUSDT",
+        "split": "validation",
+        "model": "minibatch_kmeans",
+        "rows": 78831,
+        "positives": 215,
+        "tp": 144,
+        "fp": 331,
+        "fn": 71,
+        "tn": 78285,
+        "accuracy": 0.9949004833124024,
+        "prevalence": 0.002727353452322056,
+        "precision": 0.3031578947368421,
+        "recall": 0.6697674418604651,
+        "f1": 0.41739130434782606
+      }
+    ]
+  },
   "ground_truth_available": false,
   "known_event_case_studies_are_independent_test_cases": false,
   "known_event_case_study_note": "The two January events fall inside the chronological train period. Their +/-5-minute neighbourhoods are excluded from model fitting and threshold calibration, and the rows are scored for retrospective case-study review. They are not independent held-out test examples.",
-  "metrics_not_reported": [
-    "accuracy",
-    "precision",
-    "recall",
-    "F1",
-    "ROC-AUC"
-  ],
-  "interpretation": "This is an unsupervised study with no labelled anomaly ground truth. Alert rates, score distributions, model agreement, temporal holdout behaviour and the two manually selected event case studies are reported. These do not establish precision or recall. Review top-ranked events before treating alerts as operational incidents."
+  "interpretation": "This is an unsupervised study without human anomaly labels. Accuracy, precision, recall and F1 are measured against an observable market reference (exceptional price range), not against a ground truth. An alert outside the reference can still be a real volume or activity anomaly."
 }

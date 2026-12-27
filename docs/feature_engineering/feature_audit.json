@@ -9,8 +9,8 @@
     "input_files": 24,
     "source_rows": 1051200,
     "row_counts": {
-        "ETHUSDT": 525600,
-        "BTCUSDT": 525600
+        "BTCUSDT": 525600,
+        "ETHUSDT": 525600
     },
     "unique_timestamp_counts": {
         "ETHUSDT": 525600,
@@ -67,7 +67,7 @@
         "hour_sin": 0,
         "hour_cos": 0,
         "volatility_5m": 12,
-        "return_zscore_5m": 158,
+        "return_zscore_5m": 12,
         "volume_zscore_5m": 10,
         "trades_zscore_5m": 10,
         "volatility_15m": 32,
@@ -81,9 +81,9 @@
     },
     "invalid_feature_rows": 0,
     "duplicate_feature_groups": 0,
-    "delta_output": "/home/jovyan/lakehouse/silver/market_features",
+    "delta_output": "/home/jovyan/lakehouse/gold/market_features",
     "delta_rows_verified": 1051200,
-    "summary_csv": "/home/jovyan/work/docs/feature_engineering/feature_summary.csv",
+    "summary_csv": "/home/jovyan/work/.worktrees/arch/docs/feature_engineering/feature_summary.csv",
     "data_quality_checks": {
         "expected_input_files": true,
         "expected_total_rows": true,

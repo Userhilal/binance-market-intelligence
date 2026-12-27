@@ -82,6 +82,14 @@ def copy_identical_or_new(source,destination):
     with source.open('rb') as src,destination.open('xb') as out:shutil.copyfileobj(src,out)
 
 
+def verify_models(root):
+    """Every versioned model file must match models/manifest.json before it is loaded."""
+    folder=Path(root)/'models';expected=json.loads((folder/'manifest.json').read_text(encoding='utf-8'))['files']
+    for name,sha in expected.items():
+        if digest(folder/str(checked_name(name)))!=sha:raise ValueError('Tracked model file differs from its manifest: '+name)
+    return len(expected)
+
+
 def install_history(extracted,root):
     for source in (Path(extracted)/'historical').rglob('*'):
         if source.is_file():copy_identical_or_new(source,Path(root)/'data/raw/binance/spot/klines/1m/monthly'/source.relative_to(Path(extracted)/'historical'))

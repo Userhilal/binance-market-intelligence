@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 
 from pyspark.sql import SparkSession, functions as F
 
-DATA_PATH = "/home/jovyan/lakehouse/silver/market_features"
+DATA_PATH = "/home/jovyan/lakehouse/gold/market_features"
 
 EVENTS = [
     ("BTCUSDT", "2026-01-24 13:59:00"),

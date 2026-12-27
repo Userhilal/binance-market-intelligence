@@ -23,6 +23,7 @@ from websockets.exceptions import WebSocketException
 ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
 from streaming.common.trade_event import normalize_trade_event  # noqa: E402
+from streaming.producer import gap_fill  # noqa: E402
 
 LOG = logging.getLogger("binance_trade_producer")
 
@@ -75,7 +76,7 @@ def configure_logging() -> None:
     )
 
 
-def validate_topic(bootstrap_servers: str, topic: str) -> None:
+def validate_topic(bootstrap_servers: str, topic: str) -> list[int]:
     admin = AdminClient(
         {
             "bootstrap.servers": bootstrap_servers,
@@ -96,6 +97,7 @@ def validate_topic(bootstrap_servers: str, topic: str) -> None:
         topic,
         len(topic_metadata.partitions),
     )
+    return sorted(topic_metadata.partitions)
 
 
 async def watch_control(stop_event, stop_file, publish_health, interval=1.0):
@@ -128,7 +130,7 @@ async def run() -> int:
     if args.max_messages < 0 or args.log_every < 1 or args.duration_seconds < 0:
         raise ValueError("--max-messages/--duration-seconds must be >= 0 and --log-every must be >= 1")
 
-    validate_topic(bootstrap_servers, topic)
+    partitions = validate_topic(bootstrap_servers, topic)
 
     streams = "/".join(f"{symbol.lower()}@trade" for symbol in symbols)
     websocket_url = f"{base_url.rstrip('/')}/stream?streams={streams}"
@@ -178,7 +180,9 @@ async def run() -> int:
             )
 
     last_events = {}
-    link = dict(websocket="connecting", reconnections=0, last_trade_utc=None)
+    link = dict(websocket="connecting", reconnections=0, last_trade_utc=None, recovered_trades=0)
+    last_ids = {symbol: trade_id for symbol, trade_id in gap_fill.last_published_ids(
+        bootstrap_servers, topic, partitions).items() if symbol in symbols}
     def write_health(status):
         if args.health_file:
             record = dict(state=status, timestamp=datetime.now(timezone.utc).isoformat(),
@@ -200,6 +204,41 @@ async def run() -> int:
                       exc_info=(type(error), error, error.__traceback__))
             stop_event.set()
     control_task.add_done_callback(control_finished)
+
+    async def publish(event: dict[str, Any]) -> bool:
+        payload = json.dumps(event, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        while True:
+            try:
+                producer.produce(topic=topic, key=event["symbol"].encode("utf-8"),
+                                 value=payload, on_delivery=on_delivery)
+                state["enqueued"] += 1
+                last_ids[event["symbol"]] = event["trade_id"]
+                producer.poll(0)
+                return True
+            except BufferError:
+                # Kafka is slow or down: wait without freezing the heartbeat
+                # or ignoring a stop request.
+                producer.poll(0)
+                if stop_event.is_set():
+                    state["failed"] += 1
+                    LOG.error("Stop requested while the Kafka queue was full; last trade not delivered")
+                    return False
+                await asyncio.sleep(0.2)
+
+    async def fill(reason: str, fetch: Any, *fetch_args: Any) -> None:
+        """Publish the real trades missed during an interruption, from the official REST API."""
+        try:
+            missed = await asyncio.to_thread(fetch, *fetch_args)
+        except (OSError, ValueError, KeyError) as exc:
+            LOG.error("Gap not recovered (%s): %s", reason, exc)
+            return
+        for item in missed:
+            if not await publish(item):
+                return
+        if missed:
+            link["recovered_trades"] += len(missed)
+            LOG.info("Recovered %d missed trades (%s)", len(missed), reason)
+
     reconnect_delay = 1.0
     LOG.info(
         "Starting Binance stream | symbols=%s | topic=%s | broker=%s",
@@ -227,6 +266,8 @@ async def run() -> int:
                     LOG.info("Connected to Binance Spot WebSocket")
                     link["websocket"] = "connected"
                     reconnect_delay = 1.0
+                    # Live events queue in the socket meanwhile; known IDs are skipped below.
+                    await fill("reconnection", gap_fill.recover, dict(last_ids))
 
                     while not stop_event.is_set():
                         if args.stop_file and args.stop_file.exists():
@@ -253,33 +294,14 @@ async def run() -> int:
 
                         last_events[event["symbol"]] = event
                         link["last_trade_utc"] = event["received_at_utc"]
-                        payload = json.dumps(
-                            event,
-                            ensure_ascii=False,
-                            separators=(",", ":"),
-                        ).encode("utf-8")
-                        key = event["symbol"].encode("utf-8")
-
-                        while True:
-                            try:
-                                producer.produce(
-                                    topic=topic,
-                                    key=key,
-                                    value=payload,
-                                    on_delivery=on_delivery,
-                                )
-                                state["enqueued"] += 1
-                                producer.poll(0)
-                                break
-                            except BufferError:
-                                # Kafka is slow or down: wait without freezing the heartbeat
-                                # or ignoring a stop request.
-                                producer.poll(0)
-                                if stop_event.is_set():
-                                    state["failed"] += 1
-                                    LOG.error("Stop requested while the Kafka queue was full; last trade not delivered")
-                                    break
-                                await asyncio.sleep(0.2)
+                        last_id = last_ids.get(event["symbol"])
+                        if last_id is not None:
+                            if event["trade_id"] <= last_id:
+                                continue  # Already published by the recovery above.
+                            if event["trade_id"] > last_id + 1:
+                                await fill("ID jump", gap_fill.missing_trades,
+                                           event["symbol"], last_id, event["trade_id"])
+                        await publish(event)
 
                         if args.max_messages and state["enqueued"] >= args.max_messages:
                             LOG.info("Reached --max-messages=%d", args.max_messages)

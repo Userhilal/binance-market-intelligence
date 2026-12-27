@@ -2,16 +2,15 @@
 
 This package extends the existing Binance project. It reads the engineered
 Delta dataset and does **not** download, synthesize, or modify the raw Binance
-candles or the existing Silver feature table.
+candles or the feature table.
 
 ## Existing project assumptions
 
-- Windows repository: `C:\Users\hindh\projects\binance-market-anomaly`
 - Docker Compose service: `spark`
 - Spark: 4.0.0
 - Delta: 4.0.0 (`io.delta:delta-spark_2.13:4.0.0`)
 - Existing feature Delta:
-  `/home/jovyan/lakehouse/silver/market_features`
+  `/home/jovyan/lakehouse/gold/market_features`
 - Symbols: BTCUSDT and ETHUSDT
 - Interval: 1 minute
 - Existing engineered features: 21
@@ -38,8 +37,9 @@ The scripts expect the repository to be mounted in the Spark container at
   - `docs/anomaly_detection/zscore_diagnostics.csv`
   - `docs/anomaly_detection/event_verification.csv`
 
-The low-standard-deviation floor is a diagnostic only; it is not used to
-silently alter the existing feature values.
+The 5- and 15-minute return Z-scores divide by at least 0.000001
+(`low_std_floor_decimal`), so that a motionless market gives a bounded value
+instead of a missing or explosive one. The 60-minute score has no floor.
 
 ### 2. Prepare the detection datasets
 
@@ -49,9 +49,8 @@ silently alter the existing feature values.
 - Does not fill missing values with zero and does not create synthetic data.
 - Applies signed `log1p` transforms to heavy-tailed changes and Z-score
   features; original columns remain available for interpretation.
-- Excludes `return_zscore_5m` and `return_zscore_15m` from model inputs because
-  event verification exposed sensitivity to near-zero short-window return
-  standard deviations. `return_zscore_60m` remains available.
+- Uses the 21 variables of `machine_learning/features/contract.py`, the same
+  contract as the live stream and the risk classifier.
 - Creates chronological, per-symbol splits:
   - Train: first 70%
   - Validation: next 15%
@@ -98,8 +97,9 @@ Three detectors are compared:
 
 ### Evaluation policy
 
-There are no labelled anomaly outcomes in the current dataset. Therefore,
-accuracy, precision, recall, F1 and ROC-AUC are **not** reported.
+There are no human-labelled anomaly outcomes. Accuracy, precision, recall and
+F1 are measured against an observable reference, exceptionally wide candles
+(`reference_evaluation.csv`).
 
 The evaluation reports:
 - Alert counts and alert rates on validation and test.
@@ -131,7 +131,7 @@ Writes:
    archive paths are already relative to the repo root; allow the new files to
    merge into the existing folders.
 2. Open PowerShell in:
-   `C:\Users\hindh\projects\binance-market-anomaly`
+   the repository root
 3. Run:
 
 ```powershell
@@ -154,8 +154,7 @@ python -m unittest tests.test_phase45_policy -v
 - A very large short-window return Z-score can be caused by an almost-zero
   rolling standard deviation. It should not be interpreted literally without
   checking the denominator and neighbouring candles.
-- The 5m and 15m return Z-scores are retained in the original Silver dataset
-  for auditability, but excluded from the primary rule detector and ML inputs.
+- The 5m and 15m return Z-scores feed the models with a floored divisor, but
+  not the rule detector.
 - No model output is a trading signal or investment recommendation.
-- The package does not overwrite the existing Silver Delta dataset. It writes
-  separate Gold datasets and model/report artifacts.
+- The jobs write separate Gold datasets and model/report artifacts.

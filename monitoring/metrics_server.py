@@ -16,6 +16,45 @@ def timestamp(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
 
 
+def load_optional(path):
+    """Side reports are optional: a missing or half-written file hides only its own metrics."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def line(name, value, **labels):
+    if value is None or not math.isfinite(float(value)):
+        return []
+    text = ",".join(f'{k}="{v}"' for k, v in labels.items())
+    return [f"binance_{name}{{{text}}} {float(value)}" if text else f"binance_{name} {float(value)}"]
+
+
+def model_metrics(report, now):
+    """Drift, alert rates and realized performance written by monitoring/model_monitor.py."""
+    if not report:
+        return []
+    lines = line("model_report_age_seconds", max(0.0, now - timestamp(report["generated_at"])))
+    for kind, count in report["quarantine"].items():
+        lines += line("quarantined_records", count, kind=kind)
+    for symbol, entry in report["symbols"].items():
+        for name, value in entry["psi"].items():
+            lines += line("model_psi", value, symbol=symbol, variable=name)
+        for name, value in entry["alert_rate"].items():
+            lines += line("model_alert_rate", value, symbol=symbol, detector=name)
+        for name, value in entry["rows"].items():
+            lines += line("model_observations", value, symbol=symbol, source=name)
+        lines += line("model_risk_predicted_rate", entry.get("risk_predicted_rate"), symbol=symbol)
+        realized = entry["risk_performance"] or {}
+        enough = realized.get("rows", 0) >= report.get("minimum_rows", 100)
+        for name, value in realized.items():
+            if not enough and name not in {"rows", "positives", "tp", "fp", "fn", "tn"}:
+                continue  # a rate over a handful of forecasts would mislead
+            lines += line("model_risk_performance", value, symbol=symbol, measure=name)
+    return lines
+
+
 def stream_metrics(path, now):
     if not path.is_file():
         return []
@@ -31,7 +70,8 @@ def stream_metrics(path, now):
         active = health.get("state") == "running" and status.get("active") is True
         lines.append(f'binance_stream_active{{query={label}}} {float(active)}')
         for field, metric in (("rows_per_second", "input_rows_per_second"),
-                              ("batch_ms", "batch_duration_ms"), ("late_rows", "late_rows")):
+                              ("batch_ms", "batch_duration_ms"), ("late_rows", "late_rows"),
+                              ("kafka_messages_behind", "kafka_messages_behind")):
             value = status.get(field)
             if value is not None and math.isfinite(float(value)):
                 lines.append(f'binance_stream_{metric}{{query={label}}} {float(value)}')
@@ -55,6 +95,7 @@ def text_metrics(path=PATH, now=None):
             if value is not None:
                 health_lines.append(f'binance_producer_messages{{status="{key}"}} {int(value)}')
         if producer.get("websocket"):
+            health_lines.extend(line("producer_recovered_trades", producer.get("recovered_trades")))
             health_lines.append(f"binance_websocket_connected {int(producer['websocket'] == 'connected' and producer_age <= 15)}")
     context_file = path.with_name("context-health.json")
     if context_file.is_file():
@@ -63,6 +104,7 @@ def text_metrics(path=PATH, now=None):
                              f"binance_context_consecutive_failures {int(context['consecutive_failures'])}"])
         if context.get("last_success_utc"):
             health_lines.append(f"binance_context_age_seconds {max(0.0, now-timestamp(context['last_success_utc']))}")
+    health_lines.extend(model_metrics(load_optional(path.with_name("model-monitoring.json")), now))
     if not path.is_file():
         return "\n".join(["binance_snapshot_available 0", *health_lines]) + "\n"
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -101,6 +143,11 @@ def text_metrics(path=PATH, now=None):
             gauge("live_anomaly_flag", symbol, score["anomaly_alert"])
             closed = timestamp(score["open_time"]) + 60
             gauge("live_anomaly_age_seconds", symbol, max(0, now - closed))
+            for key, metric in (("iforest_score", "iforest_score"), ("kmeans_distance_score", "kmeans_score")):
+                if score.get(key) is not None:
+                    gauge("live_" + metric, symbol, score[key])
+            if score.get("scored_at_utc"):
+                gauge("live_scoring_latency_seconds", symbol, timestamp(score["scored_at_utc"]) - closed)
 
         forecast = latest_live("forecasts", symbol, "decision_time")
         if forecast is not None:

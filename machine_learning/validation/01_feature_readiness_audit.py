@@ -6,11 +6,9 @@ from pathlib import Path
 from pyspark.sql import SparkSession, functions as F
 
 
-DELTA_PATH = "/home/jovyan/lakehouse/silver/market_features"
+DELTA_PATH = "/home/jovyan/lakehouse/gold/market_features"
 
-OUTPUT_DIR = Path(
-    "/home/jovyan/work/docs/feature_engineering"
-)
+OUTPUT_DIR = Path(__file__).resolve().parents[2] / "docs/feature_engineering"
 
 EXPECTED_ROWS = 1_051_200
 

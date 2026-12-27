@@ -70,7 +70,7 @@ try {
     $sparkArgs = @(
         'run','--rm','--no-deps','-T','spark','bash','scripts/spark_batch.sh',
         'analytics/lakehouse/04_publish_unified_candles.py',
-        '--historical-path','/home/jovyan/lakehouse/silver/market_features',
+        '--historical-path','/home/jovyan/lakehouse/gold/market_features',
         '--stream-path','/home/jovyan/lakehouse/gold/binance_candles_1m_v3',
         '--output-path','/home/jovyan/lakehouse/gold/binance_unified_candles',
         '--audit-json','/home/jovyan/work/monitoring/convergence-audit.json',
@@ -83,7 +83,7 @@ try {
     $verifyArgs = @(
         'run','--rm','--no-deps','-T','spark','bash','scripts/spark_batch.sh',
         'scripts/verify_phase7_convergence.py',
-        '--historical-path','/home/jovyan/lakehouse/silver/market_features',
+        '--historical-path','/home/jovyan/lakehouse/gold/market_features',
         '--stream-path','/home/jovyan/lakehouse/gold/binance_candles_1m_v3',
         '--unified-path','/home/jovyan/lakehouse/gold/binance_unified_candles',
         '--recovery-file','/home/jovyan/work/data/raw/recovery.jsonl',

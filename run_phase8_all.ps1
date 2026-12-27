@@ -18,7 +18,7 @@ $script:MetricsPath = '/home/jovyan/work/monitoring/forecast-metrics.json'
 $script:HoldoutPath = '/home/jovyan/lakehouse/gold/binance_volatility_holdout'
 $script:ForecastPath = '/home/jovyan/lakehouse/gold/binance_volatility_forecast_live'
 $script:UnifiedPath = '/home/jovyan/lakehouse/gold/binance_unified_candles'
-$script:HistoricalPath = '/home/jovyan/lakehouse/silver/market_features'
+$script:HistoricalPath = '/home/jovyan/lakehouse/gold/market_features'
 $script:StreamPath = '/home/jovyan/lakehouse/gold/binance_candles_1m_v3'
 $script:RecoveryPath = '/home/jovyan/work/data/raw/recovery.jsonl'
 $script:AuditPath = '/home/jovyan/work/monitoring/phase8_convergence_audit.json'
@@ -148,7 +148,7 @@ echo "PHASE8_BACKUP_CREATED:$backupPath"
 }
 
 function Invoke-Phase8Train {
-    $sparkArgs = "--candles-path $script:UnifiedPath --model-path $script:ModelPath --predictions-path $script:HoldoutPath --report $script:MetricsPath"
+    $sparkArgs = "--target realized-p90 --features-path $script:HistoricalPath --model-path $script:ModelPath --predictions-path $script:HoldoutPath --report $script:MetricsPath"
     Invoke-SparkJob -RelativeScript 'machine_learning/forecast/train.py' -Arguments $sparkArgs -Label 'Train Phase 8 Spark MLlib Random Forest (realized-p90 target)'
 }
 

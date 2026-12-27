@@ -2,7 +2,7 @@
   "title": "Binance · État des données",
   "uid": "binance-health",
   "schemaVersion": 39,
-  "version": 4,
+  "version": 5,
   "refresh": "30s",
   "time": {
     "from": "now-1h",
@@ -479,6 +479,92 @@
         },
         "colorMode": "background",
         "textMode": "value"
+      }
+    },
+    {
+      "id": 120,
+      "type": "timeseries",
+      "title": "Retard sur Kafka (messages)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "binance_stream_kafka_messages_behind and on() (binance_stream_health_age_seconds < 60)",
+          "legendFormat": "{{query}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Indisponible"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 121,
+      "type": "stat",
+      "title": "Transactions récupérées par API après coupure",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 46,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "binance_producer_recovered_trades"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Indisponible"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 122,
+      "type": "stat",
+      "title": "Éléments isolés en quarantaine",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "binance-prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 46,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "binance_quarantined_records",
+          "legendFormat": "{{kind}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Indisponible"
+        },
+        "overrides": []
       }
     }
   ],

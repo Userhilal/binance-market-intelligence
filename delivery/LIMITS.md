@@ -2,6 +2,8 @@
 
 La candidate n’est pas déclarée entièrement conforme.
 
+Mise à jour du 27 décembre, version à 21 variables : les composants fusionnés ont été vérifiés séparément sur ce PC (tests, producteur réel avec coupure, étape Gold, import du modèle et jeu de test), voir [CONFORMITE.md](../docs/CONFORMITE.md). **`delivery.ps1` Install/Start/Live n’a pas encore été exécuté avec cette version** : il faut pour cela arrêter la collecte en cours, faute de mémoire. Les points ci-dessous sur les modèles à 17 et 10 variables décrivent la version précédente.
+
 Mise à jour du 21 décembre : un clone neuf de `429a623` a passé Install, Start, Live (30 min de régime établi, 61 contrôles sur 61 réussis), StopLive, reprise, Verify (code 0) et Stop, **sur ce PC uniquement**, avec des tables neuves ([rapport](../docs/validation_windows/20261221T030000Z-clean-clone/REPORT.md)). La pile de référence, plus volumineuse, restait sans prévision valide pendant 42 % du temps. Lors de sa reprise, elle est restée non conforme de 04:03 à 04:45 : 1 contrôle réussi sur 74, celui de 04:45 qui clôt le démarrage. Elle a ensuite réussi 225 contrôles sur 231 jusqu'à 06:41, date de la mise en veille du PC, et le contrôle final a échoué ([rapport](../docs/validation_windows/20261221T040345Z-reference-resume/REPORT.md)) ; le watermark de 30 s n'est pas appliqué ([expérience](../docs/validation_windows/20261221T020800Z-watermark/REPORT.md)).
 
 - Le gate live précédent a échoué sur la fraîcheur, les prévisions et les résultats à horizon échu pour les deux paires. Une observation bornée ne suffit pas à lever cette réserve. Les résultats du clone propre doivent être lus séparément.
