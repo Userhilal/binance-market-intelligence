@@ -23,7 +23,7 @@ def main():
     bundles = pipeline._load_models(str(ROOT / "models/anomaly_detection"), config["symbols"])
     feature_audit = json.loads((ROOT / "docs/feature_engineering/feature_audit.json").read_text(encoding="utf-8"))
     raw_features = feature_audit["feature_columns"]
-    if set(raw_features) != set(BASE_FEATURES) | {"hour_utc", "simple_return_1m", "return_zscore_5m", "return_zscore_15m"}:
+    if raw_features != BASE_FEATURES or len(BASE_FEATURES) != 21:
         raise ValueError("Historical feature list differs from the 21-feature contract")
 
     spark = (SparkSession.builder.appName("BinancePhase6RuntimeIntegrationTest")

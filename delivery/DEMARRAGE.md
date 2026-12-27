@@ -1,6 +1,6 @@
 # Démarrage — guide unique
 
-Ce guide suffit pour installer et lancer le projet depuis un clone GitHub neuf, sous Windows. Les durées indiquées ont été **observées sur une installation propre faite sur le PC de développement** le 21 décembre 2026 (images Docker déjà en cache). Aucune autre machine n'a été testée.
+Ce guide suffit pour installer et lancer le projet depuis un clone GitHub neuf, sous Windows. Les durées indiquées ont été **mesurées sur une installation neuve de la version finale**, le 27 décembre 2026, sur le PC de développement (images Docker déjà en cache). Aucune autre machine n'a été testée.
 
 ## 1. Prérequis
 
@@ -24,7 +24,11 @@ cd binance-market-intelligence
 Get-FileHash .\delivery\artifacts\bmi-rc1-data-models.zip -Algorithm SHA256
 ```
 
-La version livrée est sur la branche `main`, que cette commande récupère par défaut.
+La version livrée est sur la branche `main`. Tant que la [demande de fusion nº 5](https://github.com/Userhilal/binance-market-intelligence/pull/5) n'est pas acceptée, la version finale est sur sa branche :
+
+```powershell
+git switch architecture-finale
+```
 
 Empreinte attendue : `E6B2673EFDBECFC92174CC70990F0B21AB86B47EECAD49CBC2AC79787CD4653F`.
 
@@ -38,12 +42,12 @@ Install fait les opérations suivantes :
 
 - crée `.venv` ;
 - génère `.delivery/.env` avec des mots de passe aléatoires ;
-- vérifie le package ;
+- vérifie le package (archives Binance) et les modèles à 21 variables du dépôt ;
 - reconstruit les données historiques ;
 - recharge le modèle RF et rejoue son jeu de test complet ;
 - arrête ensuite les services.
 
-Durée observée : **environ 10 min**. Prévoir davantage au premier téléchargement des images. Le message final attendu est `INSTALL_VERIFIED`.
+Durée mesurée : **14 min**. Prévoir davantage au premier téléchargement des images. Le message final attendu est `INSTALL_VERIFIED`.
 
 Si un port est occupé, Install s'arrête sans rien créer. Recommencez alors avec une autre base de ports, **à la première installation seulement** :
 
@@ -80,15 +84,17 @@ Dans une fenêtre PowerShell qui reste ouverte :
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\delivery.ps1 -Action Live
 ```
 
-Live collecte les trades BTCUSDT et ETHUSDT sans limite de durée. Délais observés sur ce PC :
+Live ouvre aussi les services : l'étape 4 n'est pas obligatoire. Il collecte les transactions BTCUSDT et ETHUSDT sans limite de durée. Délais mesurés :
 
-- **première publication, avec prévision valide** : environ 8 min après la commande, sur une installation neuve ;
-- **premier résultat observé** (une prévision arrivée à échéance) : environ 14 min ;
-- **à la reprise** : premier contrôle réussi après environ 7 min.
+| Étape | Première fois | Reprise |
+|---|---:|---:|
+| Connexion à Binance | 3 min | 2 min 30 s |
+| Première prévision publiée | 8 min | 4 min |
+| Premier contrôle d'acceptation réussi | 13 min | 4 min |
 
-Le contrôle d'acceptation s'exécute après chaque publication et toutes les 60 s. Ses résultats sont dans `.delivery/evidence/<session>/checks-summary.json`.
+Avant la fin du premier horizon de cinq minutes, le contrôle échoue avec « no matched actual outcome yet » : c'est normal, il attend un premier résultat réel. Il s'exécute ensuite après chaque publication et toutes les 60 s ; ses résultats sont dans `.delivery/evidence/<session>/checks-summary.json`.
 
-Limite connue : sur l'installation neuve, la dernière bougie avait 3 min d'âge à sa publication, et aucune absence de prévision valide n'a été détectée lors des contrôles sur 30 min. Sur la pile de référence, plus volumineuse, cet âge atteint 4 min 15 s et aucune prévision n'est valide pendant 42 % du temps. Le tableau de bord les affiche honnêtement comme « EN RETARD ».
+Une prévision est publiée environ 2 min 40 après la clôture de sa minute, dont deux minutes d'attente volontaire des transactions en retard.
 
 ## 6. Arrêter proprement
 
@@ -98,7 +104,7 @@ Depuis une **autre** fenêtre :
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\delivery.ps1 -Action StopLive
 ```
 
-Durée observée : **20 à 50 s**. Données et checkpoints sont conservés. Une nouvelle commande `-Action Live` reprend là où la collecte s'était arrêtée.
+Durée mesurée : **40 s**. Données et checkpoints sont conservés. Une nouvelle commande `-Action Live` reprend là où la collecte s'était arrêtée et redemande à Binance les transactions manquées, jusqu'à 100 000 par marché.
 
 Pour fermer aussi les services :
 
@@ -127,4 +133,4 @@ Verify juge la **dernière session** et ne peut pas tourner pendant Live. Codes 
 - Ne pas lancer deux Live en même temps.
 - Ne pas copier `.delivery/` d'une autre installation.
 
-Détails techniques : [validation par clone neuf](../docs/validation_windows/20261221T030000Z-clean-clone/REPORT.md), [reprise de la pile historique](../docs/validation_windows/20261221T040345Z-reference-resume/REPORT.md) et [limites](LIMITS.md).
+Détails : [validation finale](../docs/VALIDATION_FINALE.md), [démonstration](../docs/DEMONSTRATION.md) et [limites](LIMITS.md).

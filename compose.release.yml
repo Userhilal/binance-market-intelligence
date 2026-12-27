@@ -34,9 +34,10 @@
           "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:19092 --list >/dev/null"
         ],
         "timeout": "15s",
-        "interval": "30s",
+        "interval": "180s",
+        "start_interval": "5s",
         "retries": 5,
-        "start_period": "30s"
+        "start_period": "120s"
       },
       "image": "apache/kafka@sha256:3f7b939115cd4872e9cee9369d80bd69712fde55f9902f46d793f64848dedc75",
       "mem_limit": "1073741824",
@@ -109,6 +110,7 @@
         "./monitoring/superset/init-market.sh:/docker-entrypoint-initdb.d/10-init-market.sh:ro",
         "./monitoring/superset/publish.sql:/scripts/publish.sql:ro",
         "./monitoring/superset/status.sql:/scripts/status.sql:ro",
+        "./monitoring/superset/views.sql:/scripts/views.sql:ro",
         "./monitoring/superset/output:/market-output:ro"
       ],
       "healthcheck": {
@@ -119,7 +121,8 @@
         "interval": "5s",
         "timeout": "5s",
         "retries": 20
-      }
+      },
+      "mem_limit": "268435456"
     },
     "superset": {
       "build": {
@@ -152,7 +155,8 @@
         "--timeout",
         "120",
         "superset.app:create_app()"
-      ]
+      ],
+      "mem_limit": "943718400"
     },
     "binance-exporter": {
       "image": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
@@ -167,13 +171,15 @@
       "volumes": [
         "./monitoring/metrics_server.py:/app/metrics_server.py:ro",
         "./monitoring:/data:ro"
-      ]
+      ],
+      "mem_limit": "100663296"
     },
     "prometheus": {
       "image": "prom/prometheus@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996",
       "volumes": [
         "./monitoring/grafana/prometheus.yml:/etc/prometheus/prometheus.yml:ro"
-      ]
+      ],
+      "mem_limit": "402653184"
     },
     "grafana": {
       "image": "grafana/grafana@sha256:a1701c2180249361737a99a01bc770db39381640e4d631825d38ff4535efa47d",
@@ -181,6 +187,7 @@
         "127.0.0.1:${BMI_GRAFANA_PORT}:3000"
       ],
       "environment": {
+        "GF_USERS_DEFAULT_LANGUAGE": "fr-FR",
         "GF_AUTH_ANONYMOUS_ENABLED": "true",
         "GF_AUTH_ANONYMOUS_ORG_ROLE": "Viewer",
         "GF_AUTH_DISABLE_LOGIN_FORM": "true"
@@ -188,7 +195,8 @@
       "volumes": [
         "./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro",
         "./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro"
-      ]
+      ],
+      "mem_limit": "402653184"
     }
   },
   "volumes": {
@@ -196,5 +204,16 @@
     "lakehouse_data": {},
     "spark_dependencies": {},
     "market_db": {}
+  },
+  "networks": {
+    "default": {
+      "ipam": {
+        "config": [
+          {
+            "subnet": "${BMI_SUBNET:-10.213.117.0/24}"
+          }
+        ]
+      }
+    }
   }
 }

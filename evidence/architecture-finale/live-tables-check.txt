@@ -1,0 +1,17 @@
+binance_trades_realtime_v3: version 2397, 4772 files, 1,271,479 rows
+  valid 1,271,479, distinct valid trades 1,271,479
+binance_trades_realtime_v3: version 1295, 5172 files, 1,271,479 rows
+  PASS  Silver duplicate trades: 0
+  PASS  Silver rejected or mislabelled trades: 0
+  trades present in only one of the two layers: 0
+binance_anomaly_alerts_v3: version 6, 8 files, 8 rows
+binance_anomaly_scores_v3: version 200, 365 files, 552 rows
+binance_candles_1m_v3: version 402, 395 files, 1,039 rows
+  PASS  Gold duplicate candles: 0
+  PASS  Gold duplicate scores: 0
+  PASS  markets missing from the scores: 0
+  PASS  scores whose alert flag is not the union of detectors: 0
+  PASS  non-finite inputs in the 212 scores of the 21-variable models: 0
+  PASS  scores without their source candle: 0
+  PASS  alerts different from the detector hits: 0
+LIVE_TABLES_CHECK_PASSED

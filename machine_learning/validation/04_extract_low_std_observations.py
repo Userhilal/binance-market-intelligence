@@ -15,7 +15,7 @@ spark = (
 spark.sparkContext.setLogLevel("WARN")
 
 df = spark.read.format("delta").load(
-    "/home/jovyan/lakehouse/silver/market_features"
+    "/home/jovyan/lakehouse/gold/market_features"
 )
 
 window = (

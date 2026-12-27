@@ -11,3 +11,5 @@
 *.docx binary
 *.png binary
 *.pdf binary
+# Saved model files are checked by SHA-256: never convert their line endings
+models/** -text

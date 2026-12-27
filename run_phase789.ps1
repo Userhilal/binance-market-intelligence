@@ -13,12 +13,12 @@ try {
     $lock = [System.IO.File]::Open((Join-Path $PSScriptRoot 'monitoring/.phase789.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
     $Root = "/home/jovyan/work"
     $Lake = "/home/jovyan/lakehouse"
-    $Historical = "$Lake/silver/market_features"
+    $Historical = "$Lake/gold/market_features"
     $Stream = "$Lake/gold/binance_candles_1m_v3"
     $Unified = "$Lake/gold/binance_unified_candles"
     $Recent = "$Lake/gold/binance_unified_recent_v1"
-    $Tag = if ($Target -eq "return-1pct") { "return-1pct-v1" } else { "v1" }
-    $Metrics = if ($Target -eq "return-1pct") { "$Root/monitoring/forecast-metrics-return-1pct-v1.json" } else { "$Root/monitoring/forecast-metrics.json" }
+    $Tag = if ($Target -eq "return-1pct") { "return-1pct-v2" } else { "v1" }
+    $Metrics = if ($Target -eq "return-1pct") { "$Root/monitoring/forecast-metrics-return-1pct-v2.json" } else { "$Root/monitoring/forecast-metrics.json" }
     $Model = "$Lake/models/volatility-rf-$Tag"
     $Holdout = "$Lake/gold/binance_volatility_holdout_$Tag"
     $Forecast = "$Lake/gold/binance_volatility_forecast_live_$Tag"
@@ -58,7 +58,7 @@ try {
     switch ($Step) {
         'Recover' { Recover }
         'Converge' { Converge }
-        'Train' { SparkJob machine_learning/forecast/train.py --target $Target --historical-only --candles-path $Historical --model-path $Model --predictions-path $Holdout --report $Metrics }
+        'Train' { SparkJob machine_learning/forecast/train.py --target $Target --features-path $Historical --model-path $Model --predictions-path $Holdout --report $Metrics }
         'VerifyHoldout' { SparkJob machine_learning/forecast/verify_holdout.py --historical-path $Historical --model-path $Model --predictions-path $Holdout --metrics $Metrics --report "$Root/monitoring/holdout-verification-$Tag.json" }
         'RestoreModel' {
             if ($Target -ne 'realized-p90') { throw 'Archived RF belongs to realized-p90; select -Target realized-p90 explicitly. It cannot restore return-1pct.' }

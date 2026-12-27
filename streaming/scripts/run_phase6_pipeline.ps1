@@ -67,12 +67,13 @@ bash scripts/spark_batch.sh streaming/spark/03_run_phase6_pipeline.py \
   --silver-path '/home/jovyan/lakehouse/silver/binance_trades_realtime_v3' \
   --silver-checkpoint '/home/jovyan/lakehouse/checkpoints/binance_silver_realtime_v3' \
   --gold-candles-path '/home/jovyan/lakehouse/gold/binance_candles_1m_v3' \
+  --gold-features-path '/home/jovyan/lakehouse/gold/binance_features_1m_v3' \
   --gold-scores-path '/home/jovyan/lakehouse/gold/binance_anomaly_scores_v3' \
   --gold-alerts-path '/home/jovyan/lakehouse/gold/binance_anomaly_alerts_v3' \
   --gold-checkpoint '/home/jovyan/lakehouse/checkpoints/binance_gold_realtime_v3' \
   --config '/home/jovyan/work/config/anomaly_detection.json' \
   --model-dir '/home/jovyan/work/models/anomaly_detection' \
-  --historical-feature-path '/home/jovyan/lakehouse/silver/market_features' \
+  --historical-feature-path '/home/jovyan/lakehouse/gold/market_features' \
   --starting-offsets '$StartingOffsets' \
   --trigger-seconds $TriggerSeconds \
   --run-seconds $RunSeconds$codegenArg$availableArg \

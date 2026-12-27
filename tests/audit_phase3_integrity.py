@@ -19,7 +19,7 @@ spark.sparkContext.setLogLevel("ERROR")
 
 try:
     df = spark.read.format("delta").load(
-        "/home/jovyan/lakehouse/silver/market_features"
+        "/home/jovyan/lakehouse/gold/market_features"
     ).cache()
 
     total = df.count()

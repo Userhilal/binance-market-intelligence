@@ -24,7 +24,7 @@ class ForwardLabelTests(unittest.TestCase):
     def frame(self, final_close, omit=None):
         rows = [dict(symbol=s, open_time=datetime(2025, 1, 1) + timedelta(minutes=i),
                      close=100.0 if i != 5 else final_close, base_volume=10.0, trade_count=10,
-                     taker_buy_ratio=0.5) for s in ('BTCUSDT', 'ETHUSDT') for i in range(6) if i != omit]
+                     taker_buy_base_asset_volume=5.0,taker_buy_ratio=0.5) for s in ('BTCUSDT', 'ETHUSDT') for i in range(6) if i != omit]
         return self.spark.createDataFrame(rows)
 
     def test_exact_boundary_both_signs_and_below(self):
@@ -47,7 +47,7 @@ class ForwardLabelTests(unittest.TestCase):
         from machine_learning.forecast.score import main as score
         old=datetime.now(timezone.utc).replace(second=0,microsecond=0)-timedelta(days=1)
         frame=self.spark.createDataFrame([dict(symbol=s,open_time=old,close=100.0,
-            base_volume=10.0,trade_count=10,taker_buy_ratio=0.5,data_origin="live_stream")
+            base_volume=10.0,trade_count=10,taker_buy_base_asset_volume=5.0,taker_buy_ratio=0.5,data_origin="live_stream")
             for s in ("BTCUSDT","ETHUSDT")])
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);metrics=root/"metrics.json";output=root/"forecast";ledger=root/"ledger"
@@ -72,7 +72,7 @@ class ForwardLabelTests(unittest.TestCase):
                 return frame.withColumn("probability",array_to_vector(F.array(F.lit(0.9),F.lit(0.1))))
         latest=datetime.now(timezone.utc).replace(second=0,microsecond=0)-timedelta(minutes=1)
         frame=self.spark.createDataFrame([dict(symbol=s,open_time=latest-timedelta(minutes=i),
-            close=100.0,base_volume=10.0,trade_count=10,taker_buy_ratio=0.5,data_origin="live_stream")
+            close=100.0,base_volume=10.0,trade_count=10,taker_buy_base_asset_volume=5.0,taker_buy_ratio=0.5,data_origin="live_stream")
             for s in ("BTCUSDT","ETHUSDT") for i in range(6)])
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);meta=root/"metrics.json";output=root/"forecast";ledger=root/"ledger"

@@ -15,9 +15,9 @@ A candidate is raised when at least two signal families fire, or when the
 absolute 60-minute return Z-score is at least 8.
 
 The 5-minute return Z-score is deliberately excluded from the rule detector.
-The 5-minute and 15-minute return Z-scores are excluded from ML model inputs
-until their near-zero denominator behaviour is resolved and documented.
-Their values remain in the original Silver table for audit.
+The 5-minute and 15-minute return Z-scores are model inputs. Their divisor is
+never below 0.000001, which resolves the near-zero denominator problem, and the
+models read them through a signed log1p transform.
 
 ## Model thresholds
 

@@ -34,9 +34,9 @@ def main():
             bundle = joblib.load(path)
             assert bundle['symbol'] == symbol
             assert bundle['feature_columns'] == ML_FEATURES
-            assert bundle['scaler'].n_features_in_ == 17
-            assert bundle['isolation_forest'].n_features_in_ == 17
-            assert bundle['kmeans'].n_features_in_ == 17
+            assert bundle['scaler'].n_features_in_ == len(ML_FEATURES) == 21
+            assert bundle['isolation_forest'].n_features_in_ == len(ML_FEATURES) == 21
+            assert bundle['kmeans'].n_features_in_ == len(ML_FEATURES) == 21
             bundles[symbol] = {'features': bundle['feature_columns'], 'iforest_threshold': float(bundle['iforest_threshold']), 'kmeans_threshold': float(bundle['kmeans_threshold'])}
         print(json.dumps({'driver': driver, 'workers': workers, 'bundles': bundles}, indent=2))
         print('DRIVER_WORKER_ARTIFACT_PROBE_PASS; historical parity not exercised')

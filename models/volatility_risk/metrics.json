@@ -1,0 +1,111 @@
+{
+  "horizon_minutes": 5,
+  "target": "abs(close[t+5] / close[t] - 1) >= 0.01",
+  "target_kind": "return-1pct",
+  "model_uid": "PipelineModel_167c436ba7dc",
+  "auc_num_bins": 0,
+  "target_end_time_note": "Last target candle open time; its observation is final one minute later.",
+  "cut_times_utc": {
+    "train_end": "2026-08-14 12:00:00",
+    "validation_end": "2026-10-07 06:00:00"
+  },
+  "split_rows": {
+    "validation": 154790,
+    "test": 157670,
+    "train": 738588
+  },
+  "fit_rows": 149291,
+  "negative_sampling_divisor": 5,
+  "candidates_on_validation": [
+    {
+      "weights": "natural",
+      "maxDepth": 7,
+      "validation_pr_auc": 0.02994709544387321,
+      "validation_f1": 0.10208816705336426
+    },
+    {
+      "weights": "balanced",
+      "maxDepth": 7,
+      "validation_pr_auc": 0.03368796207036671,
+      "validation_f1": 0.10382513661202186
+    },
+    {
+      "weights": "balanced",
+      "maxDepth": 10,
+      "validation_pr_auc": 0.030360110060658974,
+      "validation_f1": 0.08743169398907104
+    }
+  ],
+  "selected_candidate": {
+    "weights": "balanced",
+    "maxDepth": 7
+  },
+  "classifier": "Spark MLlib RandomForestClassifier",
+  "thresholds_training_only": {
+    "ETHUSDT": {
+      "fixed_abs_return_5m": 0.01,
+      "past_rv_p90": 0.002703447004937878
+    },
+    "BTCUSDT": {
+      "fixed_abs_return_5m": 0.01,
+      "past_rv_p90": 0.002082106778707691
+    }
+  },
+  "prediction_threshold_selected_on_validation": 0.8893324552336979,
+  "validation_f1_at_selected_threshold": 0.10382513661202186,
+  "test_random_forest": {
+    "rows": 157670,
+    "positives": 387,
+    "tp": 89,
+    "fp": 1685,
+    "fn": 298,
+    "tn": 155598,
+    "accuracy": 0.9874230988774022,
+    "prevalence": 0.002454493562503964,
+    "precision": 0.050169109357384445,
+    "recall": 0.22997416020671835,
+    "f1": 0.08236927348449792,
+    "pr_auc": 0.03434493820053883,
+    "roc_auc": 0.8772073581350833,
+    "brier": 0.08733162650487047
+  },
+  "test_recent_volatility_baseline": {
+    "rows": 157670,
+    "positives": 387,
+    "tp": 227,
+    "fp": 15120,
+    "fn": 160,
+    "tn": 142163,
+    "accuracy": 0.9030887296251665,
+    "prevalence": 0.002454493562503964,
+    "precision": 0.014791164396950544,
+    "recall": 0.58656330749354,
+    "f1": 0.02885470954620567,
+    "pr_auc": 0.03362201513288174,
+    "roc_auc": 0.8464180853022912
+  },
+  "probabilities_calibrated": false,
+  "features": [
+    "simple_return_1m",
+    "log_return_1m",
+    "abs_log_return",
+    "volume_change_1m",
+    "trades_change_1m",
+    "taker_buy_ratio",
+    "hour_utc",
+    "hour_sin",
+    "hour_cos",
+    "volatility_5m",
+    "return_zscore_5m",
+    "volume_zscore_5m",
+    "trades_zscore_5m",
+    "volatility_15m",
+    "return_zscore_15m",
+    "volume_zscore_15m",
+    "trades_zscore_15m",
+    "volatility_60m",
+    "return_zscore_60m",
+    "volume_zscore_60m",
+    "trades_zscore_60m"
+  ]
+}

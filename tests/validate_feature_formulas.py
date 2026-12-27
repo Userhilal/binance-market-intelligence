@@ -125,7 +125,7 @@ try:
                 expected[(symbol, times[i])] = features
 
     df = spark.read.format("delta").load(
-        "/home/jovyan/lakehouse/silver/market_features"
+        "/home/jovyan/lakehouse/gold/market_features"
     )
 
     columns = list(next(iter(expected.values())))

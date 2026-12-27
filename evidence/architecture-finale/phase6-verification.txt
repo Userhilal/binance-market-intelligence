@@ -1,0 +1,62 @@
+========================================================================
+PHASE 6 — END-TO-END STREAMING VERIFICATION
+========================================================================
+Bronze rows:       1,134,116 (valid=1,135,266)
+Bronze rejected:   -1,150
+Quarantined candle counts:
++-------+--------------------+-----+
+| symbol|   quarantine_reason|count|
++-------+--------------------+-----+
+|ETHUSDT|UNCONFIRMED_TRADE...|   11|
+|BTCUSDT|UNCONFIRMED_TRADE...|   11|
++-------+--------------------+-----+
+
+Silver rows:       1,136,517
+Gold 1m candles:   851
+Gold scored rows:  432
+Gold alert rows:   8
+Rows by symbol:
+  Bronze
++-------+------+
+|symbol |count |
++-------+------+
+|BTCUSDT|783607|
+|ETHUSDT|354229|
++-------+------+
+
+  Silver
++-------+------+
+|symbol |count |
++-------+------+
+|BTCUSDT|783909|
+|ETHUSDT|354474|
++-------+------+
+
+  Gold candles
++-------+-----+
+|symbol |count|
++-------+-----+
+|BTCUSDT|429  |
+|ETHUSDT|428  |
++-------+-----+
+
+  Gold scores
++-------+-----+
+|symbol |count|
++-------+-----+
+|BTCUSDT|217  |
+|ETHUSDT|217  |
++-------+-----+
+
+Duplicate-key audit:
+  Bronze: raw append-only audit (duplicates retained by design)
+  Silver (symbol, trade_id):       0
+  Gold candles (symbol, open_time): 0
+  Gold scores (symbol, open_time):  0
+Kafka transport: 8 Delta alert IDs matched.
+PHASE6_BRONZE_SILVER_GOLD_ML_VERIFICATION_PASSED
+Note: alert_total may be zero when no market minute crosses an alert threshold.
+Checking anomaly alert Kafka topic...
+Topic: binance.anomalies.realtime.v1	TopicId: _d-NvhOdQzevmnM3T0aDLg	PartitionCount: 2	ReplicationFactor: 1	Configs: segment.bytes=134217728,retention.ms=2592000000,retention.bytes=1073741824
+	Topic: binance.anomalies.realtime.v1	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: binance.anomalies.realtime.v1	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr:

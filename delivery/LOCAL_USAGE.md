@@ -12,7 +12,7 @@ Ouvrir PowerShell, Docker Desktop Linux étant démarré :
     .\delivery.ps1 -Action Live
 
 Cette commande prépare les services existants puis collecte BTCUSDT et ETHUSDT sans durée automatique. Garder ce terminal ouvert. Le démarrage est terminé quand le journal annonce l'observation « continuous » et que le heartbeat du producteur progresse.
-Le modèle return-1pct-v1 déjà vérifié est chargé ; aucun entraînement.
+Le modèle return-1pct-v2 (21 variables) déjà vérifié est chargé ; aucun entraînement.
 Les checkpoints existants sont repris. Les premières minutes après une coupure peuvent être incomplètes et mises en quarantaine.
 
 - Grafana : http://127.0.0.1:20095/d/binance-health/

@@ -30,7 +30,7 @@ spark.sparkContext.setLogLevel("ERROR")
 
 try:
     df = spark.read.format("delta").load(
-        "/home/jovyan/lakehouse/silver/market_features"
+        "/home/jovyan/lakehouse/gold/market_features"
     )
 
     missing = [c for c in FEATURES if c not in df.columns]

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import sys
 from datetime import datetime, timezone
@@ -20,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
+from machine_learning.features.contract import FLOORED_RETURN_WINDOWS, LOW_STD_FLOOR
 from streaming.common.phase6_contract import BASE_FEATURES, ML_FEATURES, SIGNED_LOG_FEATURES
 from tests import audit_historical as raw
 
@@ -78,7 +78,7 @@ def verify_profiles(symbol, candles):
     print(f"{symbol} 2 PASS  price, returns and volume profiles")
 
 
-def engineer(candles):
+def engineer(candles, floor=LOW_STD_FLOOR):
     """Independent NumPy implementation. All windows end before the observation."""
     times, close, volume, _, trades, taker = candles
     hours = (times // (60 * raw.MINUTE_US)) % 24
@@ -106,11 +106,13 @@ def engineer(candles):
             if name == "return":
                 cols[f"volatility_{n}m"] = std
             diff = values[n:] - prior.mean(axis=1)
+            if name == "return" and floor and n in FLOORED_RETURN_WINDOWS:
+                std = np.maximum(std, floor)
             cols[f"{name}_zscore_{n}m"] = np.r_[np.full(n, np.nan), diff / np.where(std[n:] > 0, std[n:], np.nan)]
     return cols
 
 
-def verify_features(symbol, cols):
+def verify_features(symbol, cols, unfloored):
     audit = load(FEATURES / "feature_audit.json")
     readiness = load(FEATURES / "feature_readiness_audit.json")
     checks = audit["data_quality_checks"]
@@ -119,7 +121,8 @@ def verify_features(symbol, cols):
           "Spark feature audit checks")
     check(audit["feature_rows"] == audit["delta_rows_verified"] == readiness["total_rows"] == 1_051_200,
           "Inconsistent historical feature counts")
-    check(len(cols) == audit["feature_count"] == 21 and set(cols) == set(audit["feature_columns"]),
+    check(len(cols) == audit["feature_count"] == 21
+          and set(cols) == set(audit["feature_columns"]) and audit["feature_columns"] == BASE_FEATURES,
           "Historical feature contract")
     (nulls,) = [r for r in readiness["null_counts_by_symbol"] if r["symbol"] == symbol]
     for name, values in cols.items():
@@ -128,7 +131,7 @@ def verify_features(symbol, cols):
     stability = records(FEATURES / "zscore_stability_audit.csv")
     for n in (5, 15, 60):
         (row,) = [r for r in stability if r["symbol"] == symbol and int(r["window_minutes"]) == n]
-        vol, z = cols[f"volatility_{n}m"], cols[f"return_zscore_{n}m"]
+        vol, z = cols[f"volatility_{n}m"], unfloored[f"return_zscore_{n}m"]
         check(np.isnan(vol).sum() == int(row["insufficient_history_rows"]) == n + 1
               and (vol == 0).sum() == int(row["zero_std_windows"])
               and ((vol > 0) & (vol < 1e-6)).sum() == int(row["positive_std_below_1e-06"])
@@ -179,7 +182,7 @@ def rescore(symbol, cols, test, threshold, path):
     model = joblib.load(path)
     check(model["feature_columns"] == ML_FEATURES, f"{symbol} saved feature order")
     for key in ("symbol", "threshold_quantile", "fit_cutoff_us", "fit_sample_rows",
-                "calibration_sample_rows", "iforest_threshold", "kmeans_threshold"):
+                "calibration_sample_rows", "model_version", "iforest_threshold", "kmeans_threshold"):
         check(model[key] == threshold["kmeans_distance_threshold" if key == "kmeans_threshold" else key],
               f"{symbol} saved model {key}")
     matrix = np.column_stack([cols[name][test] for name in BASE_FEATURES])
@@ -211,11 +214,10 @@ def verify_detectors(symbol, candles, cols, test, rule, flags, models, report, c
         check(np.logical_or.reduce(list(alerts.values())).sum() == int(overlap["any_detector_alerts"])
               and np.logical_and.reduce(list(alerts.values())).sum() == int(overlap["all_three"]),
               f"{symbol} detector overlap")
-        drift = [r for r in records(DETECTION / "monthly_test_reference_delivered_models.csv") if r["symbol"] == symbol]
+        drift = [r for r in records(DETECTION / "monthly_test_score_drift.csv") if r["symbol"] == symbol]
         months = times.astype("datetime64[us]").astype("datetime64[M]")
         check(len(drift) == len(np.unique(months)), f"{symbol} missing monthly test periods")
         for row in drift:
-            check(hashlib.sha256(model_path.read_bytes()).hexdigest() == row["bundle_sha256"], f"{symbol} reference belongs to another model")
             period = months == np.datetime64(row["month"], "M")
             check(period.sum() == int(row["row_count"]), f"{symbol} {row['month']} coverage")
             for detector, prefix in [("rule", "rule"), ("isolation_forest", "iforest"),
@@ -262,7 +264,8 @@ def main():
         candles = read_history(symbol)
         verify_profiles(symbol, candles)
         cols = engineer(candles)
-        verify_features(symbol, cols)
+        # The stability study examined the scores before the floor was introduced.
+        verify_features(symbol, cols, engineer(candles, floor=None))
         test, rule, flags = verify_splits(symbol, candles[0], cols, config, prep)
         verify_detectors(symbol, candles, cols, test, rule, flags, args.models, report, config)
         del candles, cols

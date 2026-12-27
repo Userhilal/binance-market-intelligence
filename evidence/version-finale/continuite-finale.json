@@ -1,0 +1,40 @@
+{
+  "checked_at_utc": "2026-12-27T22:04:06.526254+00:00",
+  "markets": {
+    "BTCUSDT": {
+      "trades": 144461,
+      "first_trade_utc": "2026-12-27T21:11:40.692000000",
+      "last_trade_utc": "2026-12-27T22:03:49.129000000",
+      "by_source": {
+        "binance_spot_websocket": 125532,
+        "binance_spot_rest_gapfill": 18929
+      },
+      "duplicates": 0,
+      "missing_trades": 0,
+      "gaps": [],
+      "live_candles": 49,
+      "candles_different_from_binance": [],
+      "different_count": 0,
+      "minutes_without_live_candle": [],
+      "minutes_without_live_candle_count": 0
+    },
+    "ETHUSDT": {
+      "trades": 82461,
+      "first_trade_utc": "2026-12-27T21:11:41.053000000",
+      "last_trade_utc": "2026-12-27T22:03:47.344000000",
+      "by_source": {
+        "binance_spot_websocket": 74646,
+        "binance_spot_rest_gapfill": 7815
+      },
+      "duplicates": 0,
+      "missing_trades": 0,
+      "gaps": [],
+      "live_candles": 49,
+      "candles_different_from_binance": [],
+      "different_count": 0,
+      "minutes_without_live_candle": [],
+      "minutes_without_live_candle_count": 0
+    }
+  },
+  "passed": true
+}

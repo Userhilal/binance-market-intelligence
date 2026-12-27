@@ -2,8 +2,8 @@
 """Run the complete Phase 6 Binance stream: Kafka -> Bronze -> Silver -> Gold + ML alerts.
 
 This is a continuous Structured Streaming application. It reuses the existing
-Phase 5 Isolation Forest and MiniBatch K-Means bundles and the exact Phase 4/5
-17-feature contract. No synthetic market events are generated.
+Phase 5 Isolation Forest and MiniBatch K-Means bundles and the 21-variable
+contract shared with the historical build and both model branches. No synthetic market events are generated.
 """
 from __future__ import annotations
 
@@ -39,13 +39,15 @@ from pyspark.sql.types import (
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from machine_learning.forecast.score import release_checkpoint  # noqa: E402
+from machine_learning.features.market_features import (  # noqa: E402
+    add_market_features, add_model_inputs, add_rule_alert, finite,
+)
 from streaming.common.phase6_contract import (  # noqa: E402
     BASE_FEATURES,
     ML_FEATURES,
-    SIGNED_LOG_FEATURES,
     SUPPORTED_SYMBOLS,
-    WINDOWS,
 )
+from streaming.common.trade_event import LIVE_SOURCES  # noqa: E402
 
 LOG = logging.getLogger("binance_phase6_pipeline")
 
@@ -115,6 +117,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--silver-path", required=True)
     parser.add_argument("--silver-checkpoint", required=True)
     parser.add_argument("--gold-candles-path", required=True)
+    parser.add_argument("--gold-features-path", default="", help="Optional table holding the 21 live variables of each candle")
     parser.add_argument("--gold-scores-path", required=True)
     parser.add_argument("--gold-alerts-path", required=True)
     parser.add_argument("--gold-checkpoint", required=True)
@@ -132,6 +135,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--forecast-inline", action="store_true", help="Record the existing return-1pct RF immediately after a closed live candle, in this driver")
     parser.add_argument("--health-file", type=Path, help="Optional atomic live status for Prometheus")
     parser.add_argument("--outcome-interval-seconds", type=int, default=300, help="Minimum delay between two evaluations of due forecasts, after publication (0 = deferred evaluation only)")
+    parser.add_argument("--monitoring-interval-seconds", type=int, default=300, help="Minimum delay between two drift/performance reports; needs --gold-features-path and --inline-snapshot (0 = none)")
     parser.add_argument("--max-offsets-per-trigger", type=int, default=0)
     parser.add_argument("--starting-offsets", choices=("earliest", "latest"), default="earliest")
     parser.add_argument("--isolated-output-root", default="",
@@ -195,6 +199,10 @@ def _small_session(spark: SparkSession) -> SparkSession:
                        ("spark.sql.shuffle.partitions", "1"),
                        ("spark.sql.adaptive.enabled", "false"),
                        ("spark.databricks.delta.snapshotPartitions", "1"),
+                       # Files above 32 MB are left alone, so that maintenance stays short.
+                       ("spark.databricks.delta.optimize.minFileSize", str(32 * 1024**2)),
+                       ("spark.databricks.delta.optimize.maxFileSize", str(64 * 1024**2)),
+                       ("spark.databricks.delta.optimize.maxThreads", "1"),
                        ("spark.databricks.delta.schema.autoMerge.enabled", "false")):
         session.conf.set(key, value)
     for key in ("spark.sql.codegen.wholeStage", "spark.sql.codegen.factoryMode"):
@@ -232,9 +240,9 @@ def _load_models(model_dir: str, symbols: Iterable[str]) -> dict[str, dict[str, 
             raise ValueError(f"Model symbol mismatch in {path}")
         if list(bundle.get("feature_columns", [])) != ML_FEATURES:
             raise ValueError(
-                f"Model feature contract mismatch in {path}. Expected Phase 5's 17 features."
+                f"Model feature contract mismatch in {path}. Expected the 21 shared variables."
             )
-        for key in ("scaler", "isolation_forest", "kmeans", "iforest_threshold", "kmeans_threshold"):
+        for key in ("scaler", "isolation_forest", "kmeans", "iforest_threshold", "kmeans_threshold", "model_version"):
             if key not in bundle:
                 raise ValueError(f"Model bundle {path} is missing {key!r}")
         for key in ("iforest_threshold", "kmeans_threshold"):
@@ -376,7 +384,7 @@ def _validate_trades(raw: DataFrame, data_origin: str) -> DataFrame:
         F.col("event.received_at_utc").alias("received_at_utc"),
         (F.col("event").isNull() | F.col("event._corrupt_record").isNotNull()).alias("parse_failed"),
     )
-    expected_source = "binance_vision_trade_replay" if data_origin == "historical_replay" else "binance_spot_websocket"
+    expected_sources = ["binance_vision_trade_replay"] if data_origin == "historical_replay" else list(LIVE_SOURCES)
     price, quantity, quote = [F.expr(f"try_cast({name} AS DECIMAL(38, 18))")
                               for name in ("price", "quantity", "quote_quantity")]
     expected_quote = price.cast("double") * quantity.cast("double")
@@ -389,7 +397,7 @@ def _validate_trades(raw: DataFrame, data_origin: str) -> DataFrame:
     valid = F.coalesce(
         ~F.col("parse_failed")
         & (F.col("schema_version") == 1)
-        & (F.col("source") == expected_source)
+        & (F.col("source").isin(expected_sources))
         & (F.col("event_type") == "trade")
         & F.col("symbol").isin(*SUPPORTED_SYMBOLS)
         & (F.col("kafka_key") == F.col("symbol"))
@@ -425,7 +433,8 @@ def _process_silver_batch(spark: SparkSession, batch: DataFrame, batch_id: int, 
         F.max(F.when(is_valid, F.col("trade_id"))).alias("last")).collect())
     total, valid = sum(r.total for r in summary), sum(r.valid for r in summary)
     if total > valid:
-        _upsert_delta(spark, batch.filter(~is_valid), silver_path.rstrip("/") + "_quarantine",
+        _upsert_delta(spark, batch.filter(~is_valid).withColumn("quarantined_at_utc", F.current_timestamp()),
+                      silver_path.rstrip("/") + "_quarantine",
                       ("kafka_topic", "kafka_partition", "kafka_offset"))
     if not valid:
         if total:
@@ -471,6 +480,37 @@ def _process_silver_batch(spark: SparkSession, batch: DataFrame, batch_id: int, 
     )
 
 
+COMPACTION_SECONDS = 3600
+_next_compaction: dict[str, float] = {}
+
+
+def _compact(spark: SparkSession, *paths: str) -> None:
+    """Merge the small files that streaming leaves behind, at most once an hour per table.
+
+    Two live days left about 5,000 files per table and slowed every lookup. The
+    rows do not change and Delta marks the commit so that streaming readers
+    ignore it. Called between two batches of the query that updates the table;
+    Bronze is only ever appended to, which cannot conflict either.
+    """
+    for path in paths:
+        now = time.monotonic()
+        # The first one waits ten minutes, so that a restart catches up first.
+        if not path or now < _next_compaction.setdefault(path, now + 600):
+            continue
+        _next_compaction[path] = now + COMPACTION_SECONDS
+        try:
+            if not DeltaTable.isDeltaTable(spark, path):
+                continue
+            files = DeltaTable.forPath(spark, path).detail().first()["numFiles"]
+            if files < 50:
+                continue
+            result = DeltaTable.forPath(spark, path).optimize().executeCompaction().first()["metrics"]
+            LOG.info("COMPACTION table=%s files=%d removed=%d added=%d seconds=%.1f", Path(path).name, files,
+                     result["numFilesRemoved"], result["numFilesAdded"], time.monotonic() - now)
+        except Exception:  # maintenance only: it must never stop the collection
+            LOG.exception("Compaction postponed for %s", path)
+
+
 def _committed(path: str) -> int:
     from monitoring.export_snapshot import committed_version
     return committed_version(path)
@@ -492,108 +532,13 @@ def _last_commit_rows(path: str, before: int) -> int | str:
 
 
 def _compute_features(history: DataFrame, new_keys: DataFrame, config: dict[str, Any]) -> DataFrame:
-    order = Window.partitionBy("symbol").orderBy("open_time")
-    enriched = history.withColumns({
-        "_previous_open_time": F.lag("open_time").over(order),
-        "_previous_close": F.lag("close").over(order),
-        "_previous_volume": F.lag("base_volume").over(order),
-        "_previous_trade_count": F.lag("trade_count").over(order)})
-    consecutive = (
-        (F.col("open_time").cast("long") - F.col("_previous_open_time").cast("long") == 60)
-        & F.col("_previous_close").isNotNull()
-    )
-    # One projection per dependency level: the expressions are unchanged, but
-    # Spark analyses the plan a handful of times instead of once per column.
-    enriched = (enriched
-        .withColumns({
-            "_consecutive_minute": consecutive,
-            "simple_return_1m": F.when(consecutive & (F.col("_previous_close") > 0), F.col("close") / F.col("_previous_close") - 1.0),
-            "log_return_1m": F.when(consecutive & (F.col("_previous_close") > 0), F.log(F.col("close") / F.col("_previous_close"))),
-            "volume_change_1m": F.when(consecutive & (F.col("_previous_volume") > 0), (F.col("base_volume") / F.col("_previous_volume")) - 1.0),
-            "trades_change_1m": F.when(consecutive & (F.col("_previous_trade_count") > 0), (F.col("trade_count") / F.col("_previous_trade_count")) - 1.0),
-            "hour_utc": F.hour("open_time"),
-            "_volume_for_stats": F.when(consecutive, F.col("base_volume")),
-            "_trades_for_stats": F.when(consecutive, F.col("trade_count"))})
-        .withColumns({
-            "abs_log_return": F.abs("log_return_1m"),
-            "hour_sin": F.sin(F.lit(2.0 * math.pi) * F.col("hour_utc") / F.lit(24.0)),
-            "hour_cos": F.cos(F.lit(2.0 * math.pi) * F.col("hour_utc") / F.lit(24.0))}))
-
-    rolling_columns = {}
-    for minutes in WINDOWS:
-        rolling = Window.partitionBy("symbol").orderBy("open_time").rowsBetween(-minutes, -1)
-        return_count = F.count("log_return_1m").over(rolling)
-        return_mean = F.avg("log_return_1m").over(rolling)
-        return_std = F.stddev_samp("log_return_1m").over(rolling)
-        volume_count = F.count("_volume_for_stats").over(rolling)
-        volume_mean = F.avg("_volume_for_stats").over(rolling)
-        volume_std = F.stddev_samp("_volume_for_stats").over(rolling)
-        trades_count = F.count("_trades_for_stats").over(rolling)
-        trades_mean = F.avg("_trades_for_stats").over(rolling)
-        trades_std = F.stddev_samp("_trades_for_stats").over(rolling)
-        rolling_columns |= {
-            f"volatility_{minutes}m": F.when(F.col("_consecutive_minute") & (return_count == minutes), return_std),
-            f"volume_zscore_{minutes}m": F.when(
-                F.col("_consecutive_minute") & (volume_count == minutes) & (volume_std > 0),
-                (F.col("base_volume") - volume_mean) / volume_std),
-            f"trades_zscore_{minutes}m": F.when(
-                F.col("_consecutive_minute") & (trades_count == minutes) & (trades_std > 0),
-                (F.col("trade_count") - trades_mean) / trades_std),
-            # The short return Z-scores are diagnostic columns only. The trained
-            # 17-element vector deliberately excludes these unstable inputs.
-            f"return_zscore_{minutes}m": F.when(
-                F.col("_consecutive_minute") & (return_count == minutes) & (return_std > 0),
-                (F.col("log_return_1m") - return_mean) / return_std)}
-
-    enriched = enriched.withColumns(rolling_columns | {
-        "taker_buy_ratio": F.when(F.col("base_volume") > 0, F.col("taker_buy_base_asset_volume") / F.col("base_volume"))})
-
-    model_columns = {}
-    for name in BASE_FEATURES:
-        source = F.col(name).cast("double")
-        if name in SIGNED_LOG_FEATURES:
-            transformed = F.signum(source) * F.log1p(F.abs(source))
-        else:
-            transformed = source
-        model_columns[f"ml__{name}"] = transformed
-    enriched = enriched.withColumns(model_columns)
-
-    z_threshold = float(config["rule_zscore_threshold"])
-    extreme_threshold = float(config["extreme_price_zscore_threshold"])
-    low_std_floor = float(config["low_std_floor_decimal"])
-    price_usable = F.col("volatility_60m") >= F.lit(low_std_floor)
-    # Phase 4 records the floor as a diagnostic only. Preserve its exact rule.
-    price_strength = F.abs(F.col("return_zscore_60m"))
-    volume_strength = F.greatest(F.col("volume_zscore_15m"), F.col("volume_zscore_60m"))
-    activity_strength = F.greatest(F.col("trades_zscore_15m"), F.col("trades_zscore_60m"))
-    enriched = (enriched
-        .withColumns({
-            "price_zscore_usable": price_usable.cast("int"),
-            "rule_price_signal": (price_strength >= z_threshold).cast("int"),
-            "rule_volume_signal": (volume_strength >= z_threshold).cast("int"),
-            "rule_activity_signal": (activity_strength >= z_threshold).cast("int")})
-        .withColumn(
-            "rule_score",
-            F.col("rule_price_signal") + F.col("rule_volume_signal") + F.col("rule_activity_signal"),
-        )
-        .withColumn(
-            "rule_alert",
-            ((F.col("rule_score") >= 2) | (price_strength >= extreme_threshold)).cast("int"),
-        ))
-
-    feature_valid = None
-    for name in ML_FEATURES:
-        numeric = F.col(name).cast("double")
-        condition = numeric.isNotNull() & ~F.isnan(numeric) & ~numeric.isin(float("inf"), float("-inf"))
-        feature_valid = condition if feature_valid is None else (feature_valid & condition)
-
-    new_features = (enriched
-        .join(new_keys, on=["symbol", "open_time"], how="inner")
-        .filter(feature_valid))
-    return new_features.drop(
-        "_previous_open_time", "_previous_close", "_previous_volume", "_previous_trade_count",
-        "_consecutive_minute", "_volume_for_stats", "_trades_for_stats",
-    )
+    """The 21 variables, model inputs and Z-score rule for the new candles only."""
+    rows = add_rule_alert(
+        add_model_inputs(add_market_features(history)),
+        float(config["rule_zscore_threshold"]), float(config["extreme_price_zscore_threshold"]),
+    ).withColumn("price_zscore_usable",
+                 (F.col("volatility_60m") >= F.lit(float(config["low_std_floor_decimal"]))).cast("int"))
+    return rows.join(new_keys, on=["symbol", "open_time"], how="inner").filter(finite(ML_FEATURES))
 
 
 def _score_batch(rows: list[Any], bundle: dict[str, Any], source_columns: list[str]) -> Iterable[tuple[Any, ...]]:
@@ -829,6 +774,11 @@ def _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup)
         # Scores and alerts are only ever written after their candle, so their
         # keys can already exist only when the candle itself was replayed.
         _insert_or_merge(spark, scored, args.gold_scores_path, ("symbol", "open_time"), replayed)
+        if args.gold_features_path:
+            _insert_or_merge(spark, scored.select(
+                "symbol", "open_time", "data_origin", "open", "high", "low", "close", "base_volume", "quote_volume",
+                "trade_count", *BASE_FEATURES, F.current_timestamp().alias("computed_at_utc")),
+                args.gold_features_path, ("symbol", "open_time"), replayed)
         if alert_rows:
             alerts = scored.filter(F.col("anomaly_alert"))
             _insert_or_merge(spark, alerts, args.gold_alerts_path, ("symbol", "open_time"), replayed)
@@ -859,26 +809,32 @@ def _write_gold(spark, batch, batch_id, args, config, model_broadcasts, cleanup)
         # After publication, so that it never delays fresh candles or forecasts.
         if args.forecast_inline and _evaluate_due_forecasts(spark, history, known, args):
             measured("due_outcomes")
+        if _monitor_models(spark, args):
+            measured("model_monitoring")
 
 
 LAKE = "/home/jovyan/lakehouse"
-RF_MODEL_PATH = LAKE + "/models/volatility-rf-return-1pct-v1"
-FORECAST_LIVE_PATH = LAKE + "/gold/binance_volatility_forecast_live_return-1pct-v1"
-FORECAST_LEDGER_PATH = LAKE + "/gold/binance_volatility_forecast_ledger_return-1pct-v1"
-OUTCOMES_PATH = LAKE + "/gold/binance_volatility_outcomes_return-1pct-v1"
-OUTCOME_REPORT = str(ROOT / "monitoring/live-outcomes-return-1pct-v1.json")
+RF_MODEL_PATH = LAKE + "/models/volatility-rf-return-1pct-v2"
+FORECAST_LIVE_PATH = LAKE + "/gold/binance_volatility_forecast_live_return-1pct-v2"
+FORECAST_LEDGER_PATH = LAKE + "/gold/binance_volatility_forecast_ledger_return-1pct-v2"
+OUTCOMES_PATH = LAKE + "/gold/binance_volatility_outcomes_return-1pct-v2"
+OUTCOME_REPORT = str(ROOT / "monitoring/live-outcomes-return-1pct-v2.json")
 SNAPSHOT_OUTPUT = str(ROOT / "monitoring/snapshot.json")
 PROVENANCE_OUTPUT = str(ROOT / "monitoring/live-provenance.json")
+MONITORING_OUTPUT = str(ROOT / "monitoring/model-monitoring.json")
+MONITORING_HISTORY = LAKE + "/gold/binance_model_monitoring"
 CANONICAL_AUDIT = ROOT / "monitoring/convergence-recent.json"
 
 
 def _isolate_outputs(root: str, files: str) -> None:
     """Redirect every forecast and dashboard write of this driver (experiments only)."""
     global FORECAST_LIVE_PATH, FORECAST_LEDGER_PATH, OUTCOMES_PATH, OUTCOME_REPORT, SNAPSHOT_OUTPUT, PROVENANCE_OUTPUT
+    global MONITORING_OUTPUT, MONITORING_HISTORY
     root, files = root.rstrip("/"), (files or root).rstrip("/")
     FORECAST_LIVE_PATH, FORECAST_LEDGER_PATH, OUTCOMES_PATH = (root + "/forecast_live", root + "/forecast_ledger", root + "/outcomes")
     OUTCOME_REPORT, SNAPSHOT_OUTPUT = files + "/live-outcomes.json", files + "/snapshot.json"
     PROVENANCE_OUTPUT = files + "/live-provenance.json"
+    MONITORING_OUTPUT, MONITORING_HISTORY = files + "/model-monitoring.json", root + "/model_monitoring"
 
 
 def _write_live_provenance(args) -> None:
@@ -915,7 +871,7 @@ def _issue_forecasts(spark, history, known, args) -> list[dict[str, Any]]:
     published: list[dict[str, Any]] = []
     forecast_score.main([
         "--candles-path", args.gold_candles_path, "--model-path", RF_MODEL_PATH,
-        "--metrics", str(ROOT / "monitoring/forecast-metrics-return-1pct-v1.json"),
+        "--metrics", str(ROOT / "monitoring/forecast-metrics-return-1pct-v2.json"),
         "--output-path", FORECAST_LIVE_PATH, "--ledger-path", FORECAST_LEDGER_PATH,
     ], session=spark, candles_frame=history, model_cache=args._forecast_models, published=published)
     args._forecast_view_empty = not published
@@ -946,20 +902,41 @@ def _evaluate_due_forecasts(spark, history, known, args) -> bool:
     return True
 
 
-def _prepare_live_view(spark, args) -> None:
+def _monitor_models(spark, args) -> bool:
+    """Drift, alert rates and realized performance of both branches, every few minutes."""
+    if not (args.monitoring_interval_seconds and args.gold_features_path) or time.monotonic() < args._next_monitoring:
+        return False
+    args._next_monitoring = time.monotonic() + args.monitoring_interval_seconds
+    from monitoring import model_monitor
+    try:
+        model_monitor.publish(spark, model_monitor.parse([
+            "--features", args.gold_features_path, "--scores", args.gold_scores_path,
+            "--predictions", FORECAST_LEDGER_PATH, "--candles", args.gold_candles_path, "--silver", args.silver_path,
+            "--output", MONITORING_OUTPUT, "--history", MONITORING_HISTORY]))
+    except Exception:  # follow-up only: it must never stop the collection
+        LOG.exception("Model monitoring unavailable; retry after the interval")
+        return False
+    return True
+
+
+def _prepare_live_view(spark, args, bundles) -> None:
     """Load the dashboard rows and unevaluated forecasts once, before the queries start."""
     from monitoring import export_snapshot as dashboard
     _write_live_provenance(args)
     args._view_args = dashboard.parse([
         "--candles", args.gold_candles_path, "--scores", args.gold_scores_path, "--alerts", args.gold_alerts_path,
         "--candle-view", "trade_derived_gold", "--forward-predictions", FORECAST_LIVE_PATH, "--issued", FORECAST_LEDGER_PATH, "--outcomes", OUTCOMES_PATH,
-        "--metrics", str(ROOT / "monitoring/forecast-metrics-return-1pct-v1.json"),
+        "--metrics", str(ROOT / "monitoring/forecast-metrics-return-1pct-v2.json"),
         "--convergence-audit", PROVENANCE_OUTPUT,
         "--live-outcome-report", OUTCOME_REPORT,
         "--output", SNAPSHOT_OUTPUT])
     args._live_view = dashboard.LiveView(dashboard.load_tables(args._view_args, spark))
+    # The dashboard draws each score against the threshold stored with its model.
+    args._live_view.base["detector_thresholds"] = {
+        symbol: {"iforest_threshold": float(bundle["iforest_threshold"]), "kmeans_threshold": float(bundle["kmeans_threshold"])}
+        for symbol, bundle in bundles.items()}
     args._pending_outcomes = set()
-    args._next_outcomes = 0.0
+    args._next_outcomes = args._next_monitoring = 0.0
     if DeltaTable.isDeltaTable(spark, FORECAST_LEDGER_PATH):
         ledger = spark.read.format("delta").load(FORECAST_LEDGER_PATH).where(
             (F.col("recorded_at_utc") < F.col("outcome_due_at"))
@@ -982,13 +959,15 @@ def score_features(spark, features, model_broadcasts):
             StructField("iforest_alert", IntegerType(), False),
             StructField("kmeans_distance_score", DoubleType(), False),
             StructField("kmeans_alert", IntegerType(), False),
+            StructField("model_version", StringType(), False),
         ]
     )
     values: list[tuple[Any, ...]] = []
     for symbol in SUPPORTED_SYMBOLS:
         selected = [row for row in rows if row.symbol == symbol]
         if selected:
-            values.extend(_score_batch(selected, model_broadcasts[symbol].value, source_columns))
+            bundle = model_broadcasts[symbol].value
+            values.extend(row + (str(bundle["model_version"]),) for row in _score_batch(selected, bundle, source_columns))
     scored = spark.createDataFrame(values, schema=score_schema).coalesce(1)
 
     sources = F.concat_ws(
@@ -1033,6 +1012,9 @@ def report_status(path, queries, state):
                 "max_event_time": progress.get("eventTime", {}).get("max"),
                 "rows_per_second": progress.get("inputRowsPerSecond"),
                 "batch_ms": progress.get("batchDuration"),
+                "kafka_messages_behind": next(
+                    (float(source["metrics"]["maxOffsetsBehindLatest"]) for source in progress.get("sources", [])
+                     if (source.get("metrics") or {}).get("maxOffsetsBehindLatest") is not None), None),
                 "durations_ms": progress.get("durationMs", {}),
                 "sources": [{key: source.get(key) for key in ("description", "startOffset", "endOffset", "latestOffset", "numInputRows", "metrics")}
                             for source in progress.get("sources", [])],
@@ -1120,20 +1102,33 @@ def main() -> None:
             from pyspark.ml import PipelineModel
             from machine_learning.forecast.volatility import FEATURES as RF_FEATURES
             from machine_learning.forecast.contract import RETURN_TARGET
-            path = "/home/jovyan/lakehouse/models/volatility-rf-return-1pct-v1"
-            meta = json.loads((ROOT/"monitoring/forecast-metrics-return-1pct-v1.json").read_text(encoding="utf-8"))
+            path = RF_MODEL_PATH
+            meta = json.loads((ROOT/"monitoring/forecast-metrics-return-1pct-v2.json").read_text(encoding="utf-8"))
             clock = time.monotonic()
             model = PipelineModel.load(path)
             if model.uid != meta.get("model_uid") or meta.get("features") != RF_FEATURES or meta.get("target_kind") != RETURN_TARGET:
-                raise ValueError("Startup RF/report UID, ten-feature contract or return-1pct target differs")
+                raise ValueError("Startup RF/report UID, 21-variable contract or return-1pct target differs")
             args._forecast_models = {path:model}
             LOG.info("RF_STARTUP_READY uid=%s seconds=%.3f; producer may start only after query readiness",model.uid,time.monotonic()-clock)
 
 
         args._small_session = _small_session(spark)
         if args.inline_snapshot:
-            _prepare_live_view(args._small_session, args)
+            _prepare_live_view(args._small_session, args, bundles)
             LOG.info("LIVE_VIEW_READY pending_outcomes=%d", len(args._pending_outcomes))
+
+        maintained = args.data_origin == "live_stream" and not args.isolated_output_root
+
+        def silver_batch(df, batch_id):
+            _process_silver_batch(spark, df, batch_id, args.silver_path)
+            if maintained:
+                _compact(args._small_session, args.bronze_path, args.silver_path)
+
+        def gold_batch(df, batch_id):
+            _process_gold_batch(spark, df, batch_id, args, config, broadcasts)
+            if maintained:
+                _compact(args._small_session, args.gold_candles_path, args.gold_scores_path, args.gold_features_path,
+                         FORECAST_LEDGER_PATH, OUTCOMES_PATH)
 
         # Build the writers before scheduling any work. For bounded replay
         # each reader must start only after its upstream Delta commits finish.
@@ -1158,14 +1153,14 @@ def main() -> None:
             .queryName("binance_phase6_silver_to_gold_ml")
             .outputMode("append")
             .option("checkpointLocation", args.gold_checkpoint)
-            .foreachBatch(lambda df, bid: _process_gold_batch(spark, df, bid, args, config, broadcasts)))
+            .foreachBatch(gold_batch))
 
         bronze_stream = spark.readStream.format("delta").load(args.bronze_path)
         silver_query = (bronze_stream.writeStream
             .queryName("binance_phase6_bronze_to_silver")
             .outputMode("append")
             .option("checkpointLocation", args.silver_checkpoint)
-            .foreachBatch(lambda df, bid: _process_silver_batch(spark, df, bid, args.silver_path)))
+            .foreachBatch(silver_batch))
 
         bronze_stream_df = _build_bronze_stream(spark, args)
         # Spark's default file sink is Parquet. Without explicit Delta output,

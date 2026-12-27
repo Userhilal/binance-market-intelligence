@@ -1,18 +1,34 @@
-# Exigences encore ouvertes
+# Limites connues
 
-La candidate n’est pas déclarée entièrement conforme.
+Version du 27 décembre 2026 (21 variables, modèles `return-1pct-v2`). Les résultats positifs sont dans [VALIDATION_FINALE.md](../docs/VALIDATION_FINALE.md) ; cette page ne liste que ce qui reste limité.
 
-Mise à jour du 21 décembre : un clone neuf de `429a623` a passé Install, Start, Live (30 min de régime établi, 61 contrôles sur 61 réussis), StopLive, reprise, Verify (code 0) et Stop, **sur ce PC uniquement**, avec des tables neuves ([rapport](../docs/validation_windows/20261221T030000Z-clean-clone/REPORT.md)). La pile de référence, plus volumineuse, restait sans prévision valide pendant 42 % du temps. Lors de sa reprise, elle est restée non conforme de 04:03 à 04:45 : 1 contrôle réussi sur 74, celui de 04:45 qui clôt le démarrage. Elle a ensuite réussi 225 contrôles sur 231 jusqu'à 06:41, date de la mise en veille du PC, et le contrôle final a échoué ([rapport](../docs/validation_windows/20261221T040345Z-reference-resume/REPORT.md)) ; le watermark de 30 s n'est pas appliqué ([expérience](../docs/validation_windows/20261221T020800Z-watermark/REPORT.md)).
+## Modèles
 
-- Le gate live précédent a échoué sur la fraîcheur, les prévisions et les résultats à horizon échu pour les deux paires. Une observation bornée ne suffit pas à lever cette réserve. Les résultats du clone propre doivent être lus séparément.
-- Les anciennes preuves comportent 54 bougies clôturées par paire, avec des lacunes ; elles ne démontrent pas 60 minutes continues. Une alerte naturelle a été observée, mais lors du rattrapage : ce n’est pas une preuve de faible latence.
-- Divergence de 7 groupes sur 8 des détecteurs : origine établie le 20 décembre 2026. Le fichier mensuel archivé vient d’un entraînement antérieur ; les modèles livrés concordent avec `model_comparison.csv`. Voir [le statut des références](../docs/anomaly_detection/REFERENCE_STATUS.md). L’entraînement d’origine n’est pas reproductible à l’identique (échantillonnage sans ordre). Pas d’accuracy/F1 d’anomalies sans labels fiables.
-- RF `return-1pct` : 387 positifs sur 157 670 observations test. Précision ≈ 0,0513, rappel ≈ 0,2067, F1 ≈ 0,0822. Aire sous la courbe précision-rappel (Spark `areaUnderPR`) ≈ 0,02690 contre 0,03361 pour le baseline : aucune supériorité globale annoncée. Le holdout est distinct du live. Sur une période indépendante (1–19 décembre 2026, 601 positifs), précision moyenne (scikit-learn `average_precision_score`) 0,071 contre 0,104 pour la volatilité récente : le RF classe moins bien les minutes que ce repère simple. L’unique candidat essayé (0,064, même définition) n’a pas été retenu : [rapport](../docs/experiments/rf-all-positives-20261220.json). Ces deux métriques ont des définitions et des périodes différentes : ne pas comparer 0,027 à 0,071 ([définitions](../docs/experiments/METRICS.md)).
-- Les dates réellement livrées sont décembre 2025–novembre 2026 ; aucune expérience 2024 n’est revendiquée. Les expériences `realized-p90` sont conservées séparément ; leur ancien modèle n’est pas restaurable depuis les seules métadonnées archivées.
-- Alertes Kafka : livraison au moins une fois. Après une reprise, une alerte peut être réémise avec le même `alert_id` ; le consommateur doit dédoublonner sur cette clé. Dans Delta, Silver est unique par (symbol, trade_id) et Gold par (symbol, open_time).
-- Aucune garantie exactly-once globale ni disponibilité production n’est affirmée. Les alertes sont informatives, sans ordre de trading.
-- Hind doit exécuter la checklist sur une autre machine avant fusion. Le succès d’un test local ne vaut pas acceptation par le binôme.
+- **Risque à cinq minutes : beaucoup de fausses alertes.** Sur le test, 387 minutes positives sur 157 670. Précision 5,0 %, rappel 23,0 %, F1 0,082. Une simple règle de volatilité récente obtient une PR-AUC équivalente (0,034). Le modèle classe les minutes selon leur risque ; il n’annonce pas un mouvement de façon fiable.
+- **Le modèle précédent (10 variables) faisait moins bien que cette règle simple** sur une période indépendante, du 1er au 19 décembre 2026 ([rapport](../docs/experiments/rf-all-positives-20261220.json)). Cette comparaison n’a pas été refaite avec le modèle actuel.
+- **Probabilités non calibrées.** Elles servent à classer et à comparer au seuil, pas à lire « x chances sur cent ».
+- **Détecteurs d’anomalies : aucune étiquette humaine.** Accuracy, précision, rappel et F1 sont mesurés contre une référence de marché (amplitude de la minute au-delà du 99,5e percentile de l’entraînement).
+- **Entraînement des détecteurs non reproductible à l’identique** : Spark tire l’échantillon sans ordre garanti. Les modèles livrés sont figés et contrôlés par SHA-256. Le Random Forest, lui, utilise un tirage déterministe.
+- **Coupure entraînement / validation** : le 14 août 2026 à 12:00, soit 70,3 % des lignes au lieu de 70 % exactement. Sans effet sur l’ordre du temps ni sur l’étanchéité des périodes.
+- **Dérive et performance en direct** : affichées à partir de 100 observations, donc après plus d’une heure et demie de collecte, et vraiment parlantes après 24 heures.
 
-Ces points doivent figurer dans le rapport/PPT ; ne pas substituer les snapshots archivés aux résultats actuels. Contributions Asmaa : corrections et validation documentées dans les commits, avec assistance Codex à déclarer selon les consignes académiques. Les contributions existantes du binôme restent attribuées à leurs auteurs.
+## Temps réel
 
-Validation du clone propre : la collecte de dix minutes a livré 45 955 événements sans échec ; le gate exécuté le 20 décembre 2026 à 03:31 UTC échoue sur les bougies/scores trop anciens, les prévisions absentes et les outcomes absents pour les deux paires. Le modèle refuse les inférences tardives au lieu de les antidater. La configuration testée (3 CPU, 7,76 Gio Docker, autres projets actifs) ne constitue pas un minimum validé pour satisfaire ce gate.
+- **Une prévision arrive environ 2 min 40 après la clôture de la minute**, dont deux minutes d’attente volontaire des transactions en retard. Il reste donc environ deux minutes de préavis sur cinq.
+- **Un second calcul Spark à côté du direct le ralentit.** Mesuré le 27 décembre avec trois suites de tests lancées pendant la collecte : aucune transaction perdue, mais des prévisions publiées trop tard pendant plusieurs minutes (4 contrôles périodiques en échec sur 15), puis retour à la normale environ deux minutes après la fin des tests. Les tableaux affichaient bien « EN RETARD ». Ne rien lancer de lourd pendant la démonstration.
+- **La veille du PC arrête la collecte.** Au retour, le producteur rattrape jusqu’à 100 000 transactions par marché. Au-delà, le trou reste visible et n’est jamais comblé par une estimation.
+- **Une coupure de Spark plus longue que la conservation de Kafka** (24 heures, 1 Gio par partition) n’a pas été testée.
+- **Alertes Kafka livrées au moins une fois.** Après une reprise, une alerte peut être réémise avec le même `alert_id` : un consommateur doit dédoublonner sur cette clé. Dans Delta, Silver et Gold restent uniques.
+- **Un seul PC** : un broker Kafka, un nœud Spark, aucune haute disponibilité.
+
+## Installation
+
+- Testée sur un seul PC (24 Go, 3 processeurs et 7,8 Gio pour Docker). L’essai sur une autre machine reste à faire ([checklist](HIND_CHECKLIST.md)).
+- Durée d’observation de la version finale : quelques heures, pas plusieurs jours.
+
+## Tableaux de bord
+
+- Superset 4.1 affiche les nombres des axes au format anglais (`49,800`) et quelques libellés non traduits (« More filters »).
+- Grafana garde quelques libellés anglais (« Last 1 hour », « Refresh »).
+
+Aucun ordre de trading n’est passé et aucune donnée n’est inventée : une valeur absente reste affichée comme absente.
