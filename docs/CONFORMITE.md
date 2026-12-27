@@ -1,8 +1,8 @@
 # Matrice de conformité à l’architecture finale
 
-Référence : schéma « Binance Market Intelligence » de Hind HILAL et Asmae EL RHERARI. État constaté les 26 et 27 décembre 2026. Chaque ligne renvoie au code et à une preuve d’exécution.
+Référence : schéma « Binance Market Intelligence » de Hind HILAL et Asmae EL RHERARI. Ce document explique ce qui a été corrigé par rapport au schéma, les 26 et 27 décembre 2026. Les essais de la version finale, installée et lancée avec `delivery.ps1`, sont dans la [matrice de validation](VALIDATION_FINALE.md).
 
-La mise en conformité a d’abord été construite et exécutée en direct dans une copie de travail, le 26 décembre. Elle a ensuite été fusionnée ici avec la version livrée (`delivery.ps1`), dont le pilote Spark, l’installation et les contrôles sont conservés. « En direct » désigne la première exécution ; les [contrôles après fusion](../evidence/architecture-finale/README.md) sont listés à part.
+La mise en conformité a d’abord été construite et exécutée en direct dans une copie de travail, le 26 décembre. Elle a ensuite été fusionnée ici avec la version livrée (`delivery.ps1`), dont le pilote Spark, l’installation et les contrôles sont conservés. Les preuves de ce tableau viennent de cette première exécution, sauf mention contraire.
 
 ## Sources et ingestion
 
@@ -42,8 +42,8 @@ La mise en conformité a d’abord été construite et exécutée en direct dans
 | Composant du schéma | Avant | Correction | État final | Preuve |
 |---|---|---|---|---|
 | Alertes Delta et Kafka | Conforme | – | Conforme | Chaque alerte Delta retrouvée dans Kafka |
-| Superset : prix, volumes, anomalies, risque | Conforme | – | Conforme | [capture](../evidence/architecture-finale/superset-marche.png), tableau construit par `monitoring/superset/bootstrap_market.py` |
-| Grafana : débit, latence, erreurs, état des jobs | **Incomplet** : ni retard Kafka, ni quarantaine, ni suivi des modèles | Panneaux ajoutés à « État des données » et tableau « Suivi des modèles » | Conforme. Panneaux du producteur vides tant que la version fusionnée ne fait pas elle-même la collecte | [capture](../evidence/architecture-finale/grafana-technique.png) |
+| Superset : prix, volumes, anomalies, risque | Conforme | – | Conforme | [capture finale](../evidence/version-finale/superset-vue-ensemble.jpg), tableau construit par `monitoring/superset/bootstrap_market.py` |
+| Grafana : débit, latence, erreurs, état des jobs | **Incomplet** : ni retard Kafka, ni quarantaine, ni suivi des modèles | Panneaux ajoutés à « État des données » et tableau « Suivi des modèles » | Conforme | [capture finale](../evidence/version-finale/grafana-etat-coupure-kafka.jpg) |
 
 ## Chiffres affichés sur le schéma
 
@@ -52,7 +52,7 @@ La mise en conformité a d’abord été construite et exécutée en direct dans
 | 1 051 200 bougies | 365 jours × 1 440 minutes × 2 marchés, recomptées dans les archives et dans Delta | Exact |
 | 122 lignes exclues | 61 minutes de démarrage par marché : les fenêtres de 60 minutes n’ont pas encore assez de passé. Ce ne sont pas des doublons. | Exact, à formuler ainsi |
 | 21 variables | Liste unique dans le contrat | Exact |
-| Période 01/01/2024 → 31/12/2024 | Les données couvrent le 01/12/2025 → 30/11/2026. L’année 2024 est bissextile et donnerait 1 054 080 bougies. | **À corriger sur l’image** |
+| Période 01/01/2024 → 31/12/2024 | Les données couvrent le 01/12/2025 → 30/11/2026. L’année 2024 est bissextile et donnerait 1 054 080 bougies. | **Faux sur l’image d’origine**, corrigé dans la [copie](architecture-finale-corrigee.png) |
 
 ## Résultats des modèles sur la période de test
 
@@ -71,15 +71,21 @@ La mise en conformité a d’abord été construite et exécutée en direct dans
 - L’Accuracy est élevée partout parce que les événements sont rares : elle ne prouve rien à elle seule.
 - Le modèle et son seuil ont été choisis sur la validation ; le test n’a été lu qu’une fois.
 
+## Quelles variables comptent pour le risque ?
+
+Importance dans le Random Forest livré, et pouvoir de classement de chaque variable seule sur le test (ROC-AUC ; 0,5 = hasard). Calcul : `diagnostics/variable_relevance.py`, [tableau complet](risk_variable_relevance.csv).
+
+| Variable | Importance | AUC seule |
+|---|---:|---:|
+| Volatilité 15 min | 36,6 % | 0,858 |
+| Volatilité 5 min | 17,5 % | 0,826 |
+| Volatilité 60 min | 15,4 % | 0,854 |
+| Rendement absolu de la minute | 9,6 % | 0,763 |
+| Z-score des transactions, 60 min | 3,3 % | 0,716 |
+| Les 16 autres ensemble | 17,6 % | 0,51 à 0,68 |
+
+La volatilité récente explique l’essentiel du risque. Les autres variables apportent peu au classifieur, mais servent aux détecteurs d’anomalies (volume et activité inhabituels). Les 21 sont conservées pour garder un contrat unique.
+
 ## Limites
 
-- **La version fusionnée n’a pas encore tourné en continu avec `delivery.ps1` (Install, Start, Live).** Chaque partie a été vérifiée séparément, sur de vraies données. L’essai complet demande d’arrêter la collecte en cours, car le PC n’a pas la mémoire pour deux piles Spark.
-- Les captures montrent les tableaux de la première exécution en direct, sauf `grafana-modeles-fusion.jpg`, prise sur les tableaux de cette branche.
-- Le rattrapage par l’API s’arrête à 100 000 transactions par marché. Une mise en veille de plusieurs heures dépasse cette limite : le 27 décembre, le trou de 00:30 à 11:40 UTC environ et un second dans l’après-midi n’ont pas été comblés. Il faut désactiver la veille du PC pendant la collecte.
-- Aucun regroupement automatique des petits fichiers Delta. Après une journée, les tables Bronze et Silver comptent environ 5 000 fichiers chacune, ce qui ralentit les lectures. Pour une collecte de plusieurs jours, il faudra ajouter un `OPTIMIZE` périodique.
-- Le classifieur de risque sert à classer les minutes selon leur risque, pas à annoncer un mouvement de façon fiable.
-- En direct, une prévision n’est comparée au prix réel que si elle a été émise avant la fin des cinq minutes. Le watermark prend deux minutes, puis le traitement ajoute une à deux minutes : le 26 décembre vers 23:42 UTC, la prévision arrivait 2 min 50 à 3 min 20 après la clôture. Quand le PC est surchargé, elle peut arriver trop tard ; elle est alors conservée, mais exclue de la performance. Sur 134 prévisions, 18 avaient été émises à temps à cette heure-là : 72 dataient du rattrapage après l’arrêt volontaire de Spark, les autres d’une période de surcharge, corrigée depuis.
-- Tout tourne sur un seul PC avec 7,9 Go de mémoire pour Docker : un seul broker Kafka, un seul nœud Spark, sans haute disponibilité.
-- Parmi les prévisions déjà comparées au prix réel, aucune minute n’a connu de mouvement d’au moins 1 % : la précision et le rappel réels du classifieur ne sont pas encore mesurables.
-- La dérive s’affiche après 100 minutes de direct avec les nouveaux modèles. Première mesure le 27 décembre, sur 104 minutes : très forte pour la volatilité sur 60 minutes (PSI de 4,9 pour BTCUSDT et 4,0 pour ETHUSDT). C’est attendu sur une fenêtre aussi courte : deux heures calmes ne ressemblent pas à neuf mois de marché. L’indicateur devient parlant sur 24 heures.
-- Les prévisions et le suivi ont été observés pendant quelques heures, pas sur plusieurs jours.
+Elles sont tenues à jour dans [delivery/LIMITS.md](../delivery/LIMITS.md).

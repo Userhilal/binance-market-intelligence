@@ -142,8 +142,8 @@ def layout(title, status_chart, charts, extra, help_text):
 
     overview, detail = 'TAB-OVERVIEW', 'TAB-DETAIL'
     tab(overview, 'Vue d’ensemble')
-    row(overview, 'ROW-CARTES', [extra['cards']], 40)
-    row(overview, 'ROW-LIVE-STATE', [status_chart], 30)
+    row(overview, 'ROW-CARTES', [extra['cards']], 37)
+    row(overview, 'ROW-LIVE-STATE', [status_chart], 27)
     header(overview, 'HEADER-MARCHE', 'Marché · prix et volumes')
     row(overview, 'ROW-PRIX', [charts[(s, 'close_usdt')] for s in SYMBOLS], 44)
     row(overview, 'ROW-VOLUME', [charts[(s, 'base_volume')] for s in SYMBOLS], 40)
