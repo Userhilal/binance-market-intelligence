@@ -3,7 +3,10 @@ import asyncio
 import tempfile
 import unittest
 from pathlib import Path
-from streaming.producer.binance_trade_producer import watch_control
+try:
+    from streaming.producer.binance_trade_producer import watch_control
+except ModuleNotFoundError as exc:  # the producer runs on Windows, not in the Spark container
+    raise unittest.SkipTest(f"Producer libraries are not installed here: {exc}")
 
 class ProducerControlTests(unittest.IsolatedAsyncioTestCase):
     async def test_stop_file_wins_when_health_write_is_locked(self):
