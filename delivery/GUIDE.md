@@ -2,7 +2,7 @@
 
 > Pour démarrer, suivre [DEMARRAGE.md](DEMARRAGE.md), le guide unique. Ce document détaille chaque action.
 
-État Git constaté le 20 décembre 2026 : PR #2 (`asmaa/release-v1`) publiée puis fusionnée dans `main` (commit de fusion `443e31d`), **avant** la validation de Hind, qui reste à faire. Des corrections locales postérieures ne sont pas encore publiées. Ce guide est la **procédure de référence** ; les autres guides du dépôt sont historiques. Pas d’étiquette finale avant l’acceptation de Hind. Voir [limites](LIMITS.md), [checklist](HIND_CHECKLIST.md), [preuves du live corrigé](../docs/validation_windows/20261220T190000Z/REPORT.md) et [usage continu](LOCAL_USAGE.md).
+Version actuelle : 21 variables, modèles `return-1pct-v2`. Voir les [limites](LIMITS.md), la [validation finale](../docs/VALIDATION_FINALE.md), la [checklist pour une autre machine](HIND_CHECKLIST.md) et l’[usage continu](LOCAL_USAGE.md).
 
 ## Prérequis
 
@@ -72,10 +72,8 @@ Le contrôleur n’utilise que le clone, son package et ses volumes nommés `<pr
 
 Conserver pour Hind : commit `git rev-parse HEAD`, résultats Install/Start/Demo/Verify/Stop/Resume, fichiers `demo-latest.json`, `live-latest.json` et `verify-latest.json`, erreurs, nombres par paire et provenance, durée observée, état du gate et captures prises réellement. Relire les journaux avant partage : ne pas transmettre `.env`, mots de passe, cookies ou journaux d’authentification.
 
-## Résultats de la candidate
+## Résultats mesurés
 
-Preuves historiques et récentes : les rapports datés de `docs/validation_windows/` sont conservés tels quels, échecs compris ; le plus récent fait foi, les précédents montrent l’historique.
+Les mesures de la version actuelle sont dans [VALIDATION_FINALE.md](../docs/VALIDATION_FINALE.md). Les rapports datés de `docs/validation_windows/` décrivent les versions des 19, 20 et 21 décembre ; ils sont conservés tels quels, échecs compris.
 
-Sur le PC d’Asmaa (20 décembre 2026, Live corrigé) : gate live réussi 50 fois sur 57 entre 19:28 et 20:27 UTC (83 sur 92 depuis le lancement jusqu’à 21:03), sans échec après la première réussite ; bougies publiées environ 3 minutes après leur clôture ; toutes les prévisions enregistrées avant leur échéance. Détails : [rapport](../docs/validation_windows/20261220T190000Z/REPORT.md). Limite constatée ensuite : ce gate n’était exécuté qu’au moment des publications. Recalculée entre deux publications sur la même session (19:38–21:56 UTC), la dernière bougie a dépassé 5 minutes pendant 1 494 s sur 8 273 (environ 18 %). D’où le contrôle périodique décrit plus haut. Live suivant, avec ce contrôle (23:01–23:40) : 31 contrôles après publication sur 31 réussis, mais seulement 15 contrôles périodiques sur 38 ; bougie publiée environ 260 s après sa clôture ; aucune accumulation Spark après correction. Les tableaux de bord affichent donc souvent EN RETARD ([rapport du 20 décembre](../docs/validation_windows/20261220T225307Z/REPORT.md)). Après correction du ledger et passage du driver à 3 cœurs (21 décembre, 01:12–01:47), il n'y a toujours pas de prévision valide pendant 42 % du temps : le watermark de 2 min et le CPU disponible sont les limites démontrées ([rapport le plus récent](../docs/validation_windows/20261221T005538Z/REPORT.md)). Ce résultat n’est pas encore reproduit sur une autre machine. Le [bilan du clone propre](../docs/validation_windows/20261219T235903Z/VALIDATION_REPORT.md), antérieur aux corrections, échouait sur le gate.
-
-La reprise locale de cette session a été testée pendant 180 s, avec conservation des trois identités de requêtes, nouveaux run_id et audit sans doublon. Le scénario Hind garde 600 s. La rétention Kafka configurée est de 24 h, avec 1 Gio par partition ; une reprise après expiration de cette rétention n’est pas validée ici. Aucun checkpoint ne doit être effacé pour masquer une perte d’offset.
+La rétention Kafka est de 24 h, avec 1 Gio par partition ; une reprise après expiration de cette rétention n’est pas validée. Ne jamais effacer un checkpoint pour masquer une perte d’offset.

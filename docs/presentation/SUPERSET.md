@@ -8,29 +8,33 @@ Capture réelle exportée par Superset (« Download as Image ») à 20:49 UTC : 
 
 Le tableau de bord est entièrement reconstruit à chaque `Start` par
 `monitoring/superset/bootstrap_market.py` (titres, options des graphiques, disposition, couleurs, libellés des colonnes)
+`monitoring/superset/presentation.py` (onglets, filtres, style), `views.sql` (cartes, chandeliers, alertes)
 et `monitoring/superset/status.sql` (synthèse calculée par PostgreSQL à chaque actualisation).
 Une modification faite à la main dans l'interface Superset est écrasée au lancement suivant.
 
 Pour appliquer sans redémarrer le live :
 
 ```powershell
-docker exec bmi-rc1-validation-20261220-market-db-1 psql -q -U binance_admin -d binance -v ON_ERROR_STOP=1 -f /scripts/status.sql
-.\.venv\Scripts\python.exe monitoring/superset/bootstrap_market.py --env-file .delivery/.env --port 20096 --report .delivery/evidence/superset-bootstrap.json
+docker exec bmi-rc1-market-db-1 psql -q -U binance_admin -d binance -v ON_ERROR_STOP=1 -f /scripts/views.sql -f /scripts/status.sql
+.\.venv\Scripts\python.exe monitoring/superset/bootstrap_market.py --env-file .delivery/.env --port 19096 --report .delivery/evidence/superset-bootstrap.json
 ```
 
 Ensuite, **fermer** les anciens onglets Superset et rouvrir le tableau de bord. Superset 4.1 réenregistre les couleurs
 qu'il a chargées quand on quitte une page : un onglet ouvert avant la mise à jour peut remettre les anciennes couleurs.
 Dans ce cas, relancer la seconde commande, puis rouvrir l'onglet.
 
-## Organisation
+## Organisation (version du 27 décembre 2026)
 
-| Section | Contenu |
+Deux filtres en haut : **Marché détaillé** (pour l’onglet « Analyse détaillée ») et **Période affichée** (toutes les courbes, une heure par défaut, environ huit heures disponibles).
+
+| Onglet | Contenu |
 |---|---|
-| En-tête | objectif, BTC/USDT et ETH/USDT, heures UTC ; aide repliable « Aide à la lecture » |
-| Synthèse | état 🟢 ACTUELLE · 🟠 EN RETARD · ⚪ ARRÊTÉE / INTERROMPUE / SANS SIGNAL · 🔴 EN ÉCHEC, dernière bougie, âge, publication, validité de la prévision et préavis réel, sources, heure de vérification |
-| Marché | prix de clôture (échelle ajustée aux données, sans départ forcé à zéro), volume par minute en BTC et en ETH |
-| Détection | anomalies : un point par minute analysée (0 ou 1) ; aucun point = minute non analysée |
-| Prévision | « encore valide » (échéance non passée à l'actualisation) et « historique émis » ; estimation non calibrée |
+| Vue d’ensemble | Cartes BTC et ETH (prix, variation sur 1 h, risque et seuil, détection, volume), état de la collecte, puis prix, volumes, anomalies et risque des deux marchés côte à côte |
+| Analyse détaillée | Chandeliers OHLCV des 60 dernières minutes, score de chaque détecteur avec son seuil, risque avec son seuil de décision, transactions par minute, alertes récentes, bougies en chiffres |
+
+- Superset 4.1 n’a pas de graphique en chandeliers. Il est dessiné par une vue PostgreSQL (`monitoring/superset/views.sql`) et affiché par un tableau standard. Survoler une bougie donne ses valeurs exactes. Creuse : hausse ; pleine : baisse ; teinte claire : bougie officielle REST ; triangle : anomalie signalée ; vide : minute non reçue.
+- Le composant « Handlebars » n’est pas utilisé : il exige une autorisation d’exécution de scripts que la politique de sécurité de Superset refuse.
+- Une valeur trop ancienne est annoncée comme telle (« Analyse en attente », « Aucune valide »), jamais remplacée.
 
 Couleurs constantes : BTC orange brûlé `#C2410C`, ETH indigo `#4338CA` ; la teinte claire marque la série secondaire du même marché
 (historique émis, ou bougie complétée par REST). Les minutes manquantes restent vides (rééchantillonnage sans interpolation).
