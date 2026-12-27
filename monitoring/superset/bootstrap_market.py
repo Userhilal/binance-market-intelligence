@@ -264,7 +264,8 @@ def main():
             request('PUT', f'chart/{chart_id}', slice_name=name, viz_type=viz, params=json.dumps(params), cache_timeout=-1)
             charts[key] = (chart_id, name)
 
-        views = {table: view_dataset(table) for table in ('summary_cards', 'candle_chart', 'recent_alerts')}
+        views = {table: view_dataset(table) for table in ('summary_cards', 'candle_chart', 'recent_alerts', 'candles')}
+        label_columns(views['candles'], presentation.CANDLE_LABELS)
         label_columns(views['recent_alerts'], presentation.ALERT_LABELS)
         extra = {}
         for key, (name, source, viz, params) in presentation.extra_charts(dataset, views).items():
