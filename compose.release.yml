@@ -186,6 +186,7 @@
         "127.0.0.1:${BMI_GRAFANA_PORT}:3000"
       ],
       "environment": {
+        "GF_USERS_DEFAULT_LANGUAGE": "fr-FR",
         "GF_AUTH_ANONYMOUS_ENABLED": "true",
         "GF_AUTH_ANONYMOUS_ORG_ROLE": "Viewer",
         "GF_AUTH_DISABLE_LOGIN_FORM": "true"

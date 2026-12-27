@@ -47,7 +47,7 @@
                   "color": "gray"
                 },
                 "1": {
-                  "text": "En retard / heartbeat absent",
+                  "text": "En retard",
                   "color": "orange"
                 },
                 "2": {
@@ -91,8 +91,8 @@
     },
     {
       "type": "stat",
-      "title": "WebSocket Binance",
-      "description": "Connexion au flux public",
+      "title": "WebSocket",
+      "description": "Connexion au flux public de Binance",
       "datasource": {
         "type": "prometheus",
         "uid": "binance-prometheus"
@@ -164,8 +164,8 @@
     },
     {
       "type": "stat",
-      "title": "Requêtes Spark actives",
-      "description": "Trois requêtes : Bronze, Silver, Gold et modèles",
+      "title": "Flux Spark",
+      "description": "Trois requêtes actives : Bronze, Silver, Gold avec les modèles",
       "datasource": {
         "type": "prometheus",
         "uid": "binance-prometheus"
@@ -245,7 +245,7 @@
     },
     {
       "type": "stat",
-      "title": "Contexte REST",
+      "title": "API REST",
       "description": "Bougies officielles utilisées pour le démarrage et les réparations",
       "datasource": {
         "type": "prometheus",
@@ -318,8 +318,8 @@
     },
     {
       "type": "stat",
-      "title": "Dernière transaction reçue",
-      "description": "Âge de la dernière transaction WebSocket",
+      "title": "Transaction",
+      "description": "Âge de la dernière transaction reçue par WebSocket",
       "datasource": {
         "type": "prometheus",
         "uid": "binance-prometheus"
@@ -385,8 +385,8 @@
     },
     {
       "type": "stat",
-      "title": "Dernière bougie clôturée",
-      "description": "Âge de la bougie la plus ancienne des deux marchés",
+      "title": "Bougie",
+      "description": "Âge de la dernière bougie clôturée, sur le marché le plus en retard",
       "datasource": {
         "type": "prometheus",
         "uid": "binance-prometheus"
@@ -452,8 +452,8 @@
     },
     {
       "type": "stat",
-      "title": "Dernière publication",
-      "description": "Âge des résultats envoyés aux tableaux",
+      "title": "Publication",
+      "description": "Âge des derniers résultats envoyés aux tableaux",
       "datasource": {
         "type": "prometheus",
         "uid": "binance-prometheus"
@@ -549,7 +549,7 @@
       "transformations": [],
       "fieldConfig": {
         "defaults": {
-          "unit": "cps",
+          "unit": "suffix:/s",
           "noValue": "Aucune mesure",
           "custom": {
             "drawStyle": "line",
@@ -626,7 +626,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "noValue": "Aucune mesure",
           "custom": {
             "drawStyle": "line",
@@ -792,7 +792,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "noValue": "Aucune mesure",
           "custom": {
             "drawStyle": "line",
@@ -919,7 +919,7 @@
     {
       "type": "timeseries",
       "title": "Fraîcheur des bougies",
-      "description": "La limite de 300 s est l’échéance d’une prévision",
+      "description": "Limite à 300 s : échéance d’une prévision. L’échelle s’arrête à 15 minutes ; au-delà, voir la case « Bougie ».",
       "datasource": {
         "type": "prometheus",
         "uid": "binance-prometheus"
@@ -978,7 +978,8 @@
                 "value": 300
               }
             ]
-          }
+          },
+          "max": 900
         },
         "overrides": [
           {
@@ -1047,8 +1048,8 @@
     },
     {
       "type": "stat",
-      "title": "Reconnexions WebSocket",
-      "description": "Depuis le démarrage du producteur",
+      "title": "Reconnexions",
+      "description": "WebSocket, depuis le démarrage du producteur",
       "datasource": {
         "type": "prometheus",
         "uid": "binance-prometheus"
@@ -1109,8 +1110,8 @@
     },
     {
       "type": "stat",
-      "title": "Transactions rattrapées",
-      "description": "Lues sur l’API officielle après une coupure",
+      "title": "Rattrapées",
+      "description": "Transactions lues sur l’API officielle après une coupure",
       "datasource": {
         "type": "prometheus",
         "uid": "binance-prometheus"
@@ -1167,7 +1168,7 @@
     },
     {
       "type": "stat",
-      "title": "Envois Kafka à refaire",
+      "title": "Renvois Kafka",
       "description": "Transactions renvoyées après un refus de Kafka",
       "datasource": {
         "type": "prometheus",
@@ -1229,8 +1230,8 @@
     },
     {
       "type": "stat",
-      "title": "Transactions perdues",
-      "description": "Jamais confirmées par Kafka",
+      "title": "Perdues",
+      "description": "Transactions jamais confirmées par Kafka",
       "datasource": {
         "type": "prometheus",
         "uid": "binance-prometheus"
@@ -1291,8 +1292,8 @@
     },
     {
       "type": "stat",
-      "title": "Événements trop tardifs",
-      "description": "Écartés par le watermark, dernier lot",
+      "title": "Trop tardives",
+      "description": "Transactions écartées par le watermark, dernier lot",
       "datasource": {
         "type": "prometheus",
         "uid": "binance-prometheus"
@@ -1353,8 +1354,8 @@
     },
     {
       "type": "stat",
-      "title": "Bougies en quarantaine",
-      "description": "Minutes incomplètes, isolées et remplacées par REST",
+      "title": "Quarantaine",
+      "description": "Minutes incomplètes, isolées puis remplacées par la bougie officielle",
       "datasource": {
         "type": "prometheus",
         "uid": "binance-prometheus"
