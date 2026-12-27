@@ -2,7 +2,10 @@ import unittest
 from unittest import mock
 
 from streaming.common.trade_event import GAP_FILL_SOURCE, LIVE_SOURCES, normalize_rest_trade
-from streaming.producer import gap_fill
+try:
+    from streaming.producer import gap_fill
+except ModuleNotFoundError as exc:  # the producer runs on Windows, not in the Spark container
+    raise unittest.SkipTest(f"Producer libraries are not installed here: {exc}")
 
 
 def row(trade_id, time=1798308723526):
