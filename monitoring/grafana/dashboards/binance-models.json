@@ -2,7 +2,7 @@
   "title": "Binance · Suivi des modèles",
   "uid": "binance-models",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "timezone": "utc",
   "refresh": "30s",
   "time": {
@@ -52,9 +52,46 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "noValue": "Pas encore de mesure"
+          "noValue": "Pas encore de mesure",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": 60000
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "BTCUSDT"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8743B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ETHUSDT"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7C83F2"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -93,9 +130,46 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "noValue": "Pas encore de mesure"
+          "noValue": "Pas encore de mesure",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": 60000
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "BTCUSDT"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8743B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ETHUSDT"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7C83F2"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -319,7 +393,7 @@
     {
       "id": 8,
       "title": "Prévisions vérifiées et mouvements ≥ 1 %",
-      "description": "rows : prévisions vérifiées ; positives : mouvements réellement observés.",
+      "description": "Prévisions comparées au prix réel, et mouvements d’au moins 1 % observés.",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -357,7 +431,50 @@
         },
         "graphMode": "none",
         "colorMode": "value"
-      }
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^rows (.*)$",
+            "renamePattern": "Vérifiées $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^positives (.*)$",
+            "renamePattern": "Mouvements $1"
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "links": [
+    {
+      "type": "link",
+      "title": "Technique",
+      "url": "/d/binance-health",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": true
+    },
+    {
+      "type": "link",
+      "title": "Marché",
+      "url": "/d/binance-market",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": true
+    },
+    {
+      "type": "link",
+      "title": "Modèles",
+      "url": "/d/binance-models",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": true
+    }
+  ],
+  "graphTooltip": 1
 }

@@ -13,7 +13,8 @@ class SupersetMarketTests(unittest.TestCase):
     def test_real_snapshot_counts_and_clocks(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "market.csv"
-            self.assertEqual(export(EVIDENCE, path), 4398)
+            # 1,144 candles x 6 measures, 62 scores x 3, 24 forecasts x 2 and the holdout points.
+            self.assertEqual(export(EVIDENCE, path), 9098)
             with path.open(encoding="utf-8") as file:
                 rows = list(csv.DictReader(file))
         self.assertFalse(any(r["data_origin"] == "live_stream" for r in rows))
@@ -26,7 +27,7 @@ class SupersetMarketTests(unittest.TestCase):
     def test_missing_scores_are_never_treated_as_negatives(self):
         src = json.loads(EVIDENCE.read_text(encoding="utf-8"))
         rows = list(observations({"generated_at": src["generated_at"], "candles": src["candles"]}))
-        self.assertEqual({r[3] for r in rows}, {"close_usdt", "base_volume"})
+        self.assertEqual({r[3] for r in rows}, {"close_usdt", "base_volume", "open_usdt", "high_usdt", "low_usdt", "trade_count"})
 
     def test_invalid_timestamp_and_inconsistent_duplicate_rejected(self):
         with self.assertRaises(ValueError):

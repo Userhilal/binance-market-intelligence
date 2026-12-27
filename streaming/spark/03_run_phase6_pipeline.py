@@ -199,6 +199,10 @@ def _small_session(spark: SparkSession) -> SparkSession:
                        ("spark.sql.shuffle.partitions", "1"),
                        ("spark.sql.adaptive.enabled", "false"),
                        ("spark.databricks.delta.snapshotPartitions", "1"),
+                       # Files above 32 MB are left alone, so that maintenance stays short.
+                       ("spark.databricks.delta.optimize.minFileSize", str(32 * 1024**2)),
+                       ("spark.databricks.delta.optimize.maxFileSize", str(64 * 1024**2)),
+                       ("spark.databricks.delta.optimize.maxThreads", "1"),
                        ("spark.databricks.delta.schema.autoMerge.enabled", "false")):
         session.conf.set(key, value)
     for key in ("spark.sql.codegen.wholeStage", "spark.sql.codegen.factoryMode"):
@@ -474,6 +478,37 @@ def _process_silver_batch(spark: SparkSession, batch: DataFrame, batch_id: int, 
         "Silver micro-batch=%d | valid candidates=%d | inserted=%s | invalid Bronze rows=%d",
         batch_id, valid, _last_commit_rows(silver_path, before), total - valid,
     )
+
+
+COMPACTION_SECONDS = 3600
+_next_compaction: dict[str, float] = {}
+
+
+def _compact(spark: SparkSession, *paths: str) -> None:
+    """Merge the small files that streaming leaves behind, at most once an hour per table.
+
+    Two live days left about 5,000 files per table and slowed every lookup. The
+    rows do not change and Delta marks the commit so that streaming readers
+    ignore it. Called between two batches of the query that updates the table;
+    Bronze is only ever appended to, which cannot conflict either.
+    """
+    for path in paths:
+        now = time.monotonic()
+        # The first one waits ten minutes, so that a restart catches up first.
+        if not path or now < _next_compaction.setdefault(path, now + 600):
+            continue
+        _next_compaction[path] = now + COMPACTION_SECONDS
+        try:
+            if not DeltaTable.isDeltaTable(spark, path):
+                continue
+            files = DeltaTable.forPath(spark, path).detail().first()["numFiles"]
+            if files < 50:
+                continue
+            result = DeltaTable.forPath(spark, path).optimize().executeCompaction().first()["metrics"]
+            LOG.info("COMPACTION table=%s files=%d removed=%d added=%d seconds=%.1f", Path(path).name, files,
+                     result["numFilesRemoved"], result["numFilesAdded"], time.monotonic() - now)
+        except Exception:  # maintenance only: it must never stop the collection
+            LOG.exception("Compaction postponed for %s", path)
 
 
 def _committed(path: str) -> int:
@@ -884,7 +919,7 @@ def _monitor_models(spark, args) -> bool:
     return True
 
 
-def _prepare_live_view(spark, args) -> None:
+def _prepare_live_view(spark, args, bundles) -> None:
     """Load the dashboard rows and unevaluated forecasts once, before the queries start."""
     from monitoring import export_snapshot as dashboard
     _write_live_provenance(args)
@@ -896,6 +931,10 @@ def _prepare_live_view(spark, args) -> None:
         "--live-outcome-report", OUTCOME_REPORT,
         "--output", SNAPSHOT_OUTPUT])
     args._live_view = dashboard.LiveView(dashboard.load_tables(args._view_args, spark))
+    # The dashboard draws each score against the threshold stored with its model.
+    args._live_view.base["detector_thresholds"] = {
+        symbol: {"iforest_threshold": float(bundle["iforest_threshold"]), "kmeans_threshold": float(bundle["kmeans_threshold"])}
+        for symbol, bundle in bundles.items()}
     args._pending_outcomes = set()
     args._next_outcomes = args._next_monitoring = 0.0
     if DeltaTable.isDeltaTable(spark, FORECAST_LEDGER_PATH):
@@ -1063,7 +1102,7 @@ def main() -> None:
             from pyspark.ml import PipelineModel
             from machine_learning.forecast.volatility import FEATURES as RF_FEATURES
             from machine_learning.forecast.contract import RETURN_TARGET
-            path = "/home/jovyan/lakehouse/models/volatility-rf-return-1pct-v2"
+            path = RF_MODEL_PATH
             meta = json.loads((ROOT/"monitoring/forecast-metrics-return-1pct-v2.json").read_text(encoding="utf-8"))
             clock = time.monotonic()
             model = PipelineModel.load(path)
@@ -1075,8 +1114,21 @@ def main() -> None:
 
         args._small_session = _small_session(spark)
         if args.inline_snapshot:
-            _prepare_live_view(args._small_session, args)
+            _prepare_live_view(args._small_session, args, bundles)
             LOG.info("LIVE_VIEW_READY pending_outcomes=%d", len(args._pending_outcomes))
+
+        maintained = args.data_origin == "live_stream" and not args.isolated_output_root
+
+        def silver_batch(df, batch_id):
+            _process_silver_batch(spark, df, batch_id, args.silver_path)
+            if maintained:
+                _compact(args._small_session, args.bronze_path, args.silver_path)
+
+        def gold_batch(df, batch_id):
+            _process_gold_batch(spark, df, batch_id, args, config, broadcasts)
+            if maintained:
+                _compact(args._small_session, args.gold_candles_path, args.gold_scores_path, args.gold_features_path,
+                         FORECAST_LEDGER_PATH, OUTCOMES_PATH)
 
         # Build the writers before scheduling any work. For bounded replay
         # each reader must start only after its upstream Delta commits finish.
@@ -1101,14 +1153,14 @@ def main() -> None:
             .queryName("binance_phase6_silver_to_gold_ml")
             .outputMode("append")
             .option("checkpointLocation", args.gold_checkpoint)
-            .foreachBatch(lambda df, bid: _process_gold_batch(spark, df, bid, args, config, broadcasts)))
+            .foreachBatch(gold_batch))
 
         bronze_stream = spark.readStream.format("delta").load(args.bronze_path)
         silver_query = (bronze_stream.writeStream
             .queryName("binance_phase6_bronze_to_silver")
             .outputMode("append")
             .option("checkpointLocation", args.silver_checkpoint)
-            .foreachBatch(lambda df, bid: _process_silver_batch(spark, df, bid, args.silver_path)))
+            .foreachBatch(silver_batch))
 
         bronze_stream_df = _build_bronze_stream(spark, args)
         # Spark's default file sink is Parquet. Without explicit Delta output,

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import http.client
 import json
 import logging
 import os
@@ -147,7 +148,8 @@ async def run() -> int:
         }
     )
 
-    state: dict[str, int] = {"enqueued": 0, "delivered": 0, "failed": 0}
+    state: dict[str, int] = {"enqueued": 0, "delivered": 0, "failed": 0, "retried": 0}
+    undelivered: list[tuple[bytes, bytes]] = []
     stop_event = asyncio.Event()
     loop = asyncio.get_running_loop()
     if args.duration_seconds:
@@ -166,8 +168,10 @@ async def run() -> int:
 
     def on_delivery(error: Any, message: Any) -> None:
         if error is not None:
-            state["failed"] += 1
-            LOG.error("Kafka delivery failed: %s", error)
+            # Sent again by the main loop; Silver removes the rare duplicate.
+            if not undelivered:
+                LOG.error("Kafka delivery failed, trades kept for a new attempt: %s", error)
+            undelivered.append((message.key(), message.value()))
             return
         state["delivered"] += 1
         if state["delivered"] % args.log_every == 0:
@@ -205,6 +209,17 @@ async def run() -> int:
             stop_event.set()
     control_task.add_done_callback(control_finished)
 
+    def resend() -> None:
+        """Queue again, unchanged, the trades that Kafka did not acknowledge."""
+        while undelivered:
+            key, payload = undelivered[0]
+            try:
+                producer.produce(topic=topic, key=key, value=payload, on_delivery=on_delivery)
+            except BufferError:
+                return
+            undelivered.pop(0)
+            state["retried"] += 1
+
     async def publish(event: dict[str, Any]) -> bool:
         payload = json.dumps(event, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         while True:
@@ -229,7 +244,7 @@ async def run() -> int:
         """Publish the real trades missed during an interruption, from the official REST API."""
         try:
             missed = await asyncio.to_thread(fetch, *fetch_args)
-        except (OSError, ValueError, KeyError) as exc:
+        except (OSError, ValueError, KeyError, http.client.HTTPException) as exc:
             LOG.error("Gap not recovered (%s): %s", reason, exc)
             return
         for item in missed:
@@ -273,6 +288,7 @@ async def run() -> int:
                         if args.stop_file and args.stop_file.exists():
                             stop_event.set()
                             break
+                        resend()
                         try:
                             raw_message = await asyncio.wait_for(
                                 websocket.recv(), timeout=1.0
@@ -329,6 +345,10 @@ async def run() -> int:
         await asyncio.gather(control_task, return_exceptions=True)
         LOG.info("Flushing Kafka producer...")
         remaining = producer.flush(30)
+        if undelivered:
+            resend()
+            remaining = producer.flush(30)
+        state["failed"] += len(undelivered)
         if remaining:
             LOG.error("%d Kafka message(s) remained undelivered after flush", remaining)
         LOG.info(
